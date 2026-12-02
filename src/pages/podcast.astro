@@ -4,8 +4,8 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
 ---
 
 <BaseLayout
-  title="再创播客 · REGENESIS Podcast — 孟凡康"
-  description="「再创丨Regenesis」播客专栏：聚焦合成生物学、BioAI 与前沿硬科技产业观察。"
+  title="再创丨Regenesis 播客 — 孟凡康"
+  description="「再创丨Regenesis」播客专栏：聚焦合成生物学、人工智能与前沿生物技术产业观察。"
   activePath="podcast"
   ogImage="/og/podcast.png"
 >
@@ -17,7 +17,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
       <h1 class="page-title">{podcastShow.name} 播客</h1>
       <p class="page-lead">
         {podcastShow.tagline}<br />
-        由 {podcastShow.hosts} 共同主持，聚焦合成生物学、BioAI 与生物技术产业化。
+        聚焦合成生物学、人工智能与生物技术产业化。
       </p>
     </div>
   </section>
@@ -29,7 +29,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
           <span class="section-num">EPISODES</span>
           <h2 class="section-heading">节目单集（{String(podcastEpisodes.length).padStart(2, '0')}）</h2>
         </div>
-        <span class="mono-label">HOSTS · {podcastShow.hosts}</span>
+        <span class="mono-label">小宇宙 · {podcastShow.name}</span>
       </div>
 
       <div class="ep-list">
@@ -49,7 +49,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
 
             <div class="ep-content">
               <div class="ep-meta">
-                <span class="mono-label">HOSTS: {item.hosts}</span>
+                <span class="mono-label">{item.ep}</span>
                 <span class="mono-label ep-meta-date">{item.date}</span>
               </div>
               <h3 class="ep-title">

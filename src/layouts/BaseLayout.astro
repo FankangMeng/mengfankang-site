@@ -16,7 +16,7 @@ interface Props {
 
 const {
   title,
-  description = '孟凡康（Fankang Meng）个人品牌网站 — 合成生物学、BioAI 物理经济学、自动化实验室与再创 REGENESIS。',
+  description = '孟凡康（Fankang Meng）个人品牌网站 — 合成生物学、人工智能与深空生命工程，「再创丨Regenesis」创办者与主编。',
   activePath = 'home',
   hasMath = false,
   ogType = 'website',
@@ -46,7 +46,7 @@ const jsonLd =
         },
         publisher: {
           '@type': 'Organization',
-          name: 'REGENESIS · 再创',
+          name: '再创丨Regenesis',
           url: siteUrl,
         },
         mainEntityOfPage: canonicalURL,
@@ -59,7 +59,7 @@ const jsonLd =
         alternateName: 'Fankang Meng',
         url: siteUrl,
         image: `${siteUrl}/images/fankang-avatar.webp`,
-        jobTitle: '联合创始人兼首席科学家 / 再创 REGENESIS 创办者与主编',
+        jobTitle: '涌源合生联合创始人兼首席科学家 / 再创丨Regenesis 创办者与主编',
         description,
       };
 ---
@@ -74,14 +74,14 @@ const jsonLd =
     <meta name="theme-color" content="#EFEFE9" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="孟凡康 · REGENESIS RSS" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="孟凡康 · 再创丨Regenesis RSS" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <title>{title}</title>
 
     <!-- Open Graph / WeChat / LinkedIn Share Card -->
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="孟凡康 · REGENESIS" />
+    <meta property="og:site_name" content="孟凡康 · 再创丨Regenesis" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
@@ -140,13 +140,13 @@ const jsonLd =
     <!-- Primary Swiss Header -->
     <header class="site-header">
       <div class="lab-shell header-inner">
-        <a href="/" class="brand-lockup" aria-label="孟凡康 · REGENESIS 首页">
+        <a href="/" class="brand-lockup" aria-label="孟凡康 · 再创丨Regenesis 首页">
           <RegenesisMark size={38} withBadge={true} />
           <div class="brand-text">
             <span class="brand-wordmark">
-              <span class="accent-r">R</span>EGENESIS · 孟凡康
+              再创丨<span class="accent-r">R</span>egenesis · 孟凡康
             </span>
-            <span class="brand-sub">SYNTHETIC BIOLOGY × BIO-AI</span>
+            <span class="brand-sub">SYNTHETIC BIOLOGY × AI × SPACE</span>
           </div>
         </a>
 
@@ -178,13 +178,13 @@ const jsonLd =
           <div class="footer-cell">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
               <RegenesisMark size={32} withBadge={true} />
-              <span class="brand-wordmark" style="font-size:0.9rem;">
-                <span class="accent-r">R</span>EGENESIS · 再创
+              <span class="brand-wordmark" style="font-size:0.92rem;">
+                再创丨<span class="accent-r">R</span>egenesis
               </span>
             </div>
             <p style="margin:0;max-width:38ch;font-size:0.9rem;color:var(--ink-secondary);line-height:1.75;">
               机器，正在生物化；而生物，正在工程化。<br />
-              记录合成生物学、BioAI、自动化实验室与深空生命工程的长期思考。
+              记录合成生物学、人工智能与深空生命工程的长期思考。
             </p>
           </div>
 
@@ -202,7 +202,7 @@ const jsonLd =
           <div class="footer-cell">
             <div class="mono-label" style="margin-bottom:0.85rem;">SIGNAL // 联系与订阅</div>
             <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.55rem;font-size:0.9rem;color:var(--ink-secondary);">
-              <li>微信公众号：<strong style="color:var(--ink-primary);">再创丨REGENESIS</strong></li>
+              <li>微信公众号：<strong style="color:var(--ink-primary);">再创丨Regenesis</strong></li>
               <li>播客平台：<strong style="color:var(--ink-primary);">小宇宙 · 再创丨Regenesis</strong></li>
               <li>
                 学术主页：<a
@@ -212,17 +212,73 @@ const jsonLd =
                   style="color:var(--ink-primary);text-decoration:underline;text-underline-offset:3px;"
                 >Google Scholar ↗</a>
               </li>
-              <li>微信联络：<span style="font-family:var(--font-mono);font-size:0.82rem;">mengfankang2014</span></li>
-              <li>域名邮箱：<span style="font-family:var(--font-mono);font-size:0.82rem;">hi@mengfankang.com</span></li>
             </ul>
+
+            <div class="footer-qr-card">
+              <button
+                type="button"
+                class="qr-plate qr-zoom-trigger"
+                aria-label="放大微信二维码（mengfankang2014）"
+              >
+                <img
+                  src="/images/wechat-qr.webp"
+                  alt="孟凡康微信二维码"
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                />
+              </button>
+              <div class="footer-qr-meta">
+                <div class="mono-label" style="color:var(--signal);">● WECHAT</div>
+                <div class="footer-qr-id">mengfankang2014</div>
+                <div class="footer-qr-hint">微信扫码交流</div>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="footer-bottom">
           <span>© 2026 FANKANG MENG · MENGFANKANG.COM</span>
-          <span>REGENESIS ARCHIVE</span>
+          <span>再创丨Regenesis</span>
         </div>
       </div>
     </footer>
+
+    <script>
+      function initQrLightbox() {
+        document.querySelectorAll<HTMLElement>('.qr-zoom-trigger').forEach((btn) => {
+          if (btn.dataset.qrBound) return;
+          btn.dataset.qrBound = '1';
+          btn.addEventListener('click', () => {
+            const overlay = document.createElement('div');
+            overlay.className = 'qr-lightbox-overlay';
+            overlay.innerHTML = `
+              <div class="qr-lightbox-card specimen-frame" role="dialog" aria-label="微信二维码">
+                <div class="qr-lightbox-head">
+                  <span class="mono-label" style="color:var(--signal);">● WECHAT // QR</span>
+                  <span class="mono-label">mengfankang2014</span>
+                </div>
+                <div class="qr-lightbox-img-wrap">
+                  <img src="/images/wechat-qr.webp" alt="孟凡康微信二维码" width="240" height="240" />
+                </div>
+                <div class="qr-lightbox-foot">微信扫一扫，添加孟凡康</div>
+              </div>
+            `;
+            const close = () => {
+              overlay.remove();
+              document.removeEventListener('keydown', onKey);
+            };
+            const onKey = (ev: KeyboardEvent) => {
+              if (ev.key === 'Escape') close();
+            };
+            overlay.addEventListener('click', close);
+            document.addEventListener('keydown', onKey);
+            document.body.appendChild(overlay);
+          });
+        });
+      }
+      initQrLightbox();
+      document.addEventListener('astro:page-load', initQrLightbox);
+    </script>
   </body>
 </html>

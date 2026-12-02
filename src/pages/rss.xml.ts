@@ -8,9 +8,9 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: '孟凡康 · REGENESIS（再创）',
+    title: '孟凡康 · 再创丨Regenesis',
     description:
-      '机器，正在生物化；而生物，正在工程化。记录合成生物学、BioAI 物理经济学、自动化实验室与深空生命工程的长期思考。',
+      '机器，正在生物化；而生物，正在工程化。记录合成生物学、人工智能与深空生命工程的长期思考。',
     site: context.site ?? 'https://mengfankang.com',
     xmlns: {
       atom: 'http://www.w3.org/2005/Atom',
@@ -22,7 +22,7 @@ export async function GET(context: APIContext) {
       description: essay.data.summary,
       link: `/essays/${essay.id}/`,
       categories: [essay.data.category, ...essay.data.tags],
-      author: `${essay.data.author} (hi@mengfankang.com)`,
+      author: essay.data.author,
     })),
   });
 }

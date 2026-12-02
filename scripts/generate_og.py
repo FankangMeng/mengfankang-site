@@ -201,16 +201,18 @@ def render_card(
     f_author = load_font(SANS_MED, 21)
     draw.text((m + 32, bot_y + 21), "孟凡康 · Fankang Meng", fill=INK, font=f_author)
 
-    # Brand lockup bottom right: R (red) + EGENESIS (mono) + · 再创 (CJK sans)
-    f_brand_en = load_font(MONO, 21)
-    f_brand_zh = load_font(SANS_MED, 21)
-    r_w = draw.textlength("R", font=f_brand_en)
-    en_w = draw.textlength("EGENESIS", font=f_brand_en)
-    zh_w = draw.textlength(" · 再创", font=f_brand_zh)
-    bx = W - m - 32 - (r_w + en_w + zh_w)
-    draw.text((bx, bot_y + 21), "R", fill=SIGNAL, font=f_brand_en)
-    draw.text((bx + r_w, bot_y + 21), "EGENESIS", fill=INK, font=f_brand_en)
-    draw.text((bx + r_w + en_w, bot_y + 21), " · 再创", fill=INK, font=f_brand_zh)
+    # Brand lockup bottom right: 再创丨 + R (red) + egenesis
+    f_brand = load_font(SANS_MED, 21)
+    zh_part = "再创丨"
+    r_part = "R"
+    en_part = "egenesis"
+    zh_w = draw.textlength(zh_part, font=f_brand)
+    r_w = draw.textlength(r_part, font=f_brand)
+    en_w = draw.textlength(en_part, font=f_brand)
+    bx = W - m - 32 - (zh_w + r_w + en_w)
+    draw.text((bx, bot_y + 21), zh_part, fill=INK, font=f_brand)
+    draw.text((bx + zh_w, bot_y + 21), r_part, fill=SIGNAL, font=f_brand)
+    draw.text((bx + zh_w + r_w, bot_y + 21), en_part, fill=INK, font=f_brand)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(out_path, "PNG", optimize=True)
@@ -240,7 +242,7 @@ def main() -> int:
         code="MFK-01",
         category="个人品牌档案",
         title="机器，正在生物化；而生物，正在工程化。",
-        subtitle="孟凡康（Fankang Meng）· 合成生物学、BioAI 物理经济学、自动化实验室与再创 REGENESIS",
+        subtitle="孟凡康（Fankang Meng）· 合成生物学、人工智能与深空生命工程 · 再创丨Regenesis",
         date_str="2026",
         show_avatar=True,
     )
@@ -258,7 +260,7 @@ def main() -> int:
         code="AUDIO",
         category="再创播客",
         title="再创丨Regenesis Podcast",
-        subtitle="与科学家与生物技术创业者一起，拆解合成生物学、BioAI 与硬科技产业化背后的真实逻辑。",
+        subtitle="聚焦合成生物学、人工智能与前沿生物技术产业化观察。",
         date_str="小宇宙 FM",
         show_avatar=False,
     )
@@ -267,7 +269,7 @@ def main() -> int:
         code="DOSSIER",
         category="个人档案",
         title="孟凡康 · Fankang Meng",
-        subtitle="帝国理工生物工程博士 · 涌源合生联合创始人兼首席科学家 · 再创 REGENESIS 创办者与主编",
+        subtitle="帝国理工学院生物工程博士 · 涌源合生联合创始人兼首席科学家 · 再创丨Regenesis 创办者与主编",
         date_str="MENGFANKANG.COM",
         show_avatar=True,
     )

@@ -11,7 +11,7 @@ sourceUrl: 'https://mp.weixin.qq.com/s?__biz=MzA3OTQzMDYyMQ==&mid=2449656121&idx
 coverImage: '/images/essays/peter-schultz-pioneer/fig_01.webp'
 ---
 
-*作者：Peter G. Schultz｜整理：范锐｜审校：孟凡康*
+*作者：Peter G. Schultz｜审校：孟凡康*
 
 ## 引言
 

@@ -218,7 +218,7 @@ img {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.95rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   color: var(--ink-primary);
 }
 
@@ -595,6 +595,116 @@ img {
 .footer-cell + .footer-cell {
   padding-left: 2rem;
   border-left: 1px solid var(--rule);
+}
+
+/* Swiss Specimen WeChat QR */
+.footer-qr-card {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.qr-plate {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+  cursor: zoom-in;
+  transition: border-color 0.2s ease, transform 0.2s var(--ease-expo);
+}
+
+.qr-plate::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 8px;
+  height: 2px;
+  background: var(--signal);
+}
+
+.qr-plate:hover {
+  border-color: var(--signal);
+  transform: translateY(-1px);
+}
+
+.qr-plate img {
+  display: block;
+  width: 78px;
+  height: 78px;
+  image-rendering: crisp-edges;
+}
+
+.footer-qr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.footer-qr-id {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.footer-qr-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.qr-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(13, 11, 11, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  cursor: zoom-out;
+}
+
+.qr-lightbox-card {
+  padding: 1.25rem 1.35rem;
+  width: min(310px, 100%);
+  text-align: center;
+}
+
+.qr-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.qr-lightbox-img-wrap {
+  background: #ffffff;
+  border: 1px solid var(--rule-mid);
+  padding: 12px;
+  display: inline-block;
+}
+
+.qr-lightbox-img-wrap img {
+  display: block;
+  width: 224px;
+  height: 224px;
+}
+
+.qr-lightbox-foot {
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
 }
 
 .footer-bottom {

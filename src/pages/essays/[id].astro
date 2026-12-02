@@ -31,7 +31,7 @@ function formatDate(d: Date) {
 ---
 
 <BaseLayout
-  title={`${essay.data.title} — 孟凡康 · REGENESIS`}
+  title={`${essay.data.title} — 孟凡康 · 再创丨Regenesis`}
   description={essay.data.summary}
   activePath="essays"
   hasMath={true}
@@ -54,7 +54,7 @@ function formatDate(d: Date) {
           <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
         </div>
 
-        <div class="essay-header-grid">
+        <div class="essay-header-stack">
           <div class="essay-title-col reveal">
             {essay.data.series && (
               <div class="series-pill">
@@ -66,25 +66,25 @@ function formatDate(d: Date) {
             {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
           </div>
 
-          <dl class="essay-meta-table reveal reveal-d1">
-            <div class="meta-row">
+          <dl class="essay-meta-bar reveal reveal-d1">
+            <div class="meta-cell">
               <dt class="mono-label">DATE</dt>
               <dd>{formatDate(essay.data.date)}</dd>
             </div>
-            <div class="meta-row">
+            <div class="meta-cell">
               <dt class="mono-label">CATEGORY</dt>
               <dd>{essay.data.category}</dd>
             </div>
-            <div class="meta-row">
+            <div class="meta-cell">
               <dt class="mono-label">READING</dt>
               <dd>{essay.data.readingMinutes} 分钟阅读</dd>
             </div>
-            <div class="meta-row">
+            <div class="meta-cell">
               <dt class="mono-label">AUTHOR</dt>
               <dd>{essay.data.author}</dd>
             </div>
             {essay.data.sourceUrl && (
-              <div class="meta-row">
+              <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
                 <dd>
                   <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
@@ -169,7 +169,7 @@ function formatDate(d: Date) {
             </div>
             <div class="author-vi-bio">
               <p>
-                帝国理工生物工程博士，再创创办者 &amp; 主编。现为涌源合生联合创始人兼首席科学家。深耕生物技术领域，同时也是航天领域的业余爱好者，希望结合生物技术拓展人类文明足迹。
+                帝国理工学院生物工程博士，「再创丨Regenesis」创办者与主编，现为涌源合生联合创始人兼首席科学家。专注合成生物学、人工智能与太空探索交叉领域，希望结合生物技术拓展人类文明足迹。
               </p>
             </div>
             <div class="author-vi-mark">
@@ -322,11 +322,14 @@ function formatDate(d: Date) {
     color: var(--signal);
   }
 
-  .essay-header-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.85fr);
-    gap: 2.5rem;
-    align-items: end;
+  .essay-header-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .essay-title-col {
+    max-width: 920px;
   }
 
   .series-pill {
@@ -351,31 +354,42 @@ function formatDate(d: Date) {
   }
 
   .essay-subtitle {
-    margin: 1rem 0 0;
+    margin: 0.9rem 0 0;
     font-size: 1.04rem;
     color: var(--ink-secondary);
     line-height: 1.65;
   }
 
-  .essay-meta-table {
+  .essay-meta-bar {
     margin: 0;
-    border-top: 1px solid var(--rule-strong);
-  }
-
-  .meta-row {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.62rem 0;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule);
-    font-size: 0.86rem;
   }
 
-  .meta-row dd {
+  .meta-cell {
+    flex: 1 1 130px;
+    padding: 0.8rem 1.15rem 0.8rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-cell + .meta-cell {
+    padding-left: 1.15rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .meta-cell--source {
+    flex: 1.25 1 160px;
+  }
+
+  .meta-cell dd {
     margin: 0;
+    font-size: 0.88rem;
     font-weight: 500;
-    text-align: right;
+    color: var(--ink-primary);
   }
 
   .wechat-link {
@@ -582,9 +596,30 @@ function formatDate(d: Date) {
 
   @media (max-width: 980px) {
     .essay-header {
-      padding: 1.5rem 0 2rem;
+      padding: 1.5rem 0 1.85rem;
     }
-    .essay-header-grid,
+    .essay-meta-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: none;
+    }
+    .meta-cell {
+      padding: 0.68rem 0.75rem 0.68rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .meta-cell + .meta-cell {
+      padding-left: 0;
+      border-left: none;
+    }
+    .meta-cell:nth-child(even) {
+      padding-left: 0.9rem;
+      border-left: 1px solid var(--rule);
+    }
+    .meta-cell--source {
+      grid-column: 1 / -1;
+      padding-left: 0 !important;
+      border-left: none !important;
+    }
     .reading-grid {
       grid-template-columns: 1fr;
       gap: 1.5rem;

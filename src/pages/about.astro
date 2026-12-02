@@ -5,8 +5,8 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
 ---
 
 <BaseLayout
-  title="关于孟凡康 · Fankang Meng — MENGFANKANG.COM"
-  description="孟凡康（Fankang Meng）：帝国理工学院生物工程博士，涌源合生联合创始人兼首席科学家，「再创 REGENESIS」创办者与主编。"
+  title="关于孟凡康 · Fankang Meng — 再创丨Regenesis"
+  description="孟凡康（Fankang Meng）：帝国理工学院生物工程博士，涌源合生联合创始人兼首席科学家，「再创丨Regenesis」创办者与主编。"
   activePath="about"
   ogImage="/og/about.png"
 >
@@ -23,7 +23,7 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
           </p>
           <div class="about-prose">
             <p>
-              帝国理工学院（Imperial College London）生物工程博士，长期专注于合成生物学、基因线路与自动化分子克隆平台研究。目前担任<strong>涌源合生</strong>联合创始人兼首席科学家，同时创办并主编前沿内容品牌<strong>「再创 REGENESIS」</strong>。
+              帝国理工学院生物工程博士，长期专注于合成生物学、人工智能与太空探索的交叉前沿。目前担任<strong>涌源合生</strong>联合创始人兼首席科学家，同时创办并主编前沿内容品牌<strong>「再创丨Regenesis」</strong>。
             </p>
             <p>
               这个网站（<code>mengfankang.com</code>）是我个人的长期思想档案库——用来系统整理跨越多年的深度文章、科研笔记、产业观察与播客对谈，摆脱平台算法与时间流的冲刷，让经得起时间检验的思考持续沉淀。
@@ -48,10 +48,6 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
           </div>
           <div class="about-card-meta">
             <div class="meta-line">
-              <span class="mono-label">DOMAIN</span>
-              <span>mengfankang.com</span>
-            </div>
-            <div class="meta-line">
               <span class="mono-label">SCHOLAR</span>
               <a
                 href={googleScholarUrl}
@@ -63,20 +59,31 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
               </a>
             </div>
             <div class="meta-line">
-              <span class="mono-label">WECHAT</span>
-              <span>mengfankang2014</span>
-            </div>
-            <div class="meta-line">
               <span class="mono-label">PUBLICATION</span>
-              <span>再创丨REGENESIS</span>
-            </div>
-            <div class="meta-line">
-              <span class="mono-label">EMAIL</span>
-              <span>hi@mengfankang.com</span>
+              <span>再创丨Regenesis</span>
             </div>
             <div class="meta-line">
               <span class="mono-label">FEED</span>
               <a href="/rss.xml" class="meta-link">/rss.xml ↗</a>
+            </div>
+          </div>
+          <div class="about-qr-block">
+            <button
+              type="button"
+              class="qr-plate qr-zoom-trigger"
+              aria-label="放大微信二维码（mengfankang2014）"
+            >
+              <img
+                src="/images/wechat-qr.webp"
+                alt="孟凡康微信二维码"
+                width="84"
+                height="84"
+              />
+            </button>
+            <div class="about-qr-meta">
+              <span class="mono-label" style="color:var(--signal);">● WECHAT</span>
+              <span class="about-qr-id">mengfankang2014</span>
+              <span class="about-qr-hint">微信扫码交流</span>
             </div>
           </div>
         </aside>
@@ -107,7 +114,7 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
         <div class="dossier-row">
           <div class="mono-label">PUBLICATION</div>
           <div>
-            <h3>再创 REGENESIS · 创办者 &amp; 主编</h3>
+            <h3>再创丨Regenesis · 创办者 &amp; 主编</h3>
             <p>围绕「机器正在生物化，而生物正在工程化」的核心命题，持续输出前沿论文精读、科技评论、行业深度分析与播客节目。</p>
           </div>
         </div>
@@ -115,7 +122,7 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
         <div class="dossier-row">
           <div class="mono-label">ACADEMIA</div>
           <div>
-            <h3>帝国理工学院（Imperial College London）· 生物工程博士</h3>
+            <h3>帝国理工学院 · 生物工程博士</h3>
             <p>在 Tom Ellis Lab 从事酵母合成多细胞系统、标准化分子克隆与自动化实验流程（Slowpoke）研究。</p>
           </div>
         </div>
@@ -299,6 +306,39 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
     color: var(--signal);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  .about-qr-block {
+    margin-top: 0.35rem;
+    padding: 0.95rem 0 0.25rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  .about-qr-block .qr-plate img {
+    width: 82px;
+    height: 82px;
+  }
+
+  .about-qr-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    min-width: 0;
+  }
+
+  .about-qr-id {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .about-qr-hint {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
   }
 
   .dossier-section {
