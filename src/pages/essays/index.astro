@@ -1,0 +1,487 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allEssays = (await getCollection('essays')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const categories = ['全部', '深度专题', '科技评论', '前沿进展', '人物史话', '随笔与演讲'];
+
+function formatDate(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}.${m}.${day}`;
+}
+---
+
+<BaseLayout
+  title="文章与思考 — 孟凡康 · REGENESIS"
+  description="孟凡康 2018–2026 合成生物学、BioAI、自动化实验室、人物史话与演讲全量文章索引。"
+  activePath="essays"
+  ogImage="/og/essays.png"
+>
+  <section class="page-hero">
+    <div class="lab-shell">
+      <div class="mono-label" style="color:var(--signal);margin-bottom:0.85rem;">
+        ● WRITING // 2018 – 2026
+      </div>
+      <h1 class="page-title">文章与思考</h1>
+      <p class="page-lead">
+        记录自 2018 年以来关于合成生物学、BioAI 物理经济学、自动化实验室、学科先驱与星际生命工程的长文与评论，共 {allEssays.length} 篇。
+      </p>
+    </div>
+  </section>
+
+  <section class="archive-section">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">INDEX</span>
+          <h2 class="section-heading">全部文章</h2>
+        </div>
+        <span class="mono-label" id="archive-count">
+          {String(allEssays.length).padStart(2, '0')} / {String(allEssays.length).padStart(2, '0')}
+        </span>
+      </div>
+
+      <!-- Mobile-friendly Horizontal Scroll Filter Pills + Search -->
+      <div class="archive-controls">
+        <div class="filter-pills" role="tablist" aria-label="按文章分类筛选">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class={`filter-btn ${idx === 0 ? 'is-active' : ''}`}
+              data-category={cat}
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="search-box">
+          <span class="mono-label search-prefix">SEARCH</span>
+          <input
+            type="search"
+            id="archive-search"
+            placeholder="检索标题或关键词..."
+            aria-label="搜索文章"
+          />
+        </div>
+      </div>
+
+      <div class="ledger-table" id="essay-ledger">
+        <div class="ledger-head">
+          <span>ID</span>
+          <span>DATE</span>
+          <span>CATEGORY</span>
+          <span>TITLE &amp; ABSTRACT</span>
+          <span style="text-align:right;">READ</span>
+        </div>
+
+        {allEssays.map((essay) => (
+          <a
+            href={`/essays/${essay.id}`}
+            class="ledger-row"
+            data-category={essay.data.category}
+            data-search={`${essay.data.title} ${essay.data.summary} ${essay.data.tags.join(' ')} ${essay.data.category}`.toLowerCase()}
+          >
+            <div class="col-id">
+              <span class="row-dot"></span>
+              <span>{essay.data.idCode}</span>
+            </div>
+            <div class="col-date">{formatDate(essay.data.date)}</div>
+            <div class="col-cat">
+              <span class="cat-badge">{essay.data.category}</span>
+            </div>
+            <div class="col-title">
+              <div class="row-title">
+                {essay.data.title}
+                {essay.data.featured && <span class="featured-tag">精选</span>}
+              </div>
+              <p class="row-summary">{essay.data.summary}</p>
+              <div class="row-tags">
+                {essay.data.tags.map((tag) => (
+                  <span>#{tag}</span>
+                ))}
+              </div>
+            </div>
+            <div class="col-read">
+              <span class="read-time">{essay.data.readingMinutes}m</span>
+              <span class="read-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+
+        <div id="archive-empty" class="archive-empty" hidden>
+          <span class="mono-label">NO MATCHES</span>
+          <p>没有找到符合条件的文章，请尝试更换分类或清空关键词。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initArchiveFilter() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const searchInput = document.getElementById('archive-search') as HTMLInputElement | null;
+    const rows = document.querySelectorAll<HTMLAnchorElement>('.ledger-row');
+    const countEl = document.getElementById('archive-count');
+    const emptyEl = document.getElementById('archive-empty');
+
+    if (!rows.length) return;
+
+    let activeCategory = '全部';
+    let query = '';
+    const total = rows.length;
+
+    const applyFilter = () => {
+      let visible = 0;
+      rows.forEach((row) => {
+        const cat = row.dataset.category || '';
+        const text = row.dataset.search || '';
+        const matchCat = activeCategory === '全部' || cat === activeCategory;
+        const matchQuery = !query || text.includes(query);
+        const show = matchCat && matchQuery;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${String(visible).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        activeCategory = btn.dataset.category || '全部';
+        applyFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      query = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      applyFilter();
+    });
+  }
+
+  initArchiveFilter();
+  document.addEventListener('astro:page-load', initArchiveFilter);
+</script>
+
+<style>
+  .page-hero {
+    padding: clamp(2.25rem, 4.5vw, 3.25rem) 0 clamp(2rem, 3.5vw, 2.75rem);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--bg-surface);
+  }
+
+  .page-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.8vw, 3rem);
+    line-height: 1.2;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    max-width: 62ch;
+    color: var(--ink-secondary);
+    line-height: 1.8;
+    font-size: 0.98rem;
+  }
+
+  .archive-section {
+    padding: 2rem 0 3rem;
+  }
+
+  .archive-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    flex-shrink: 0;
+    appearance: none;
+    border: 1px solid var(--rule-mid);
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 0.48rem 0.95rem;
+    min-height: 38px;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+    background: var(--bg-recessed);
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-mid);
+    min-width: 280px;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--ink-primary);
+  }
+
+  .search-prefix {
+    flex-shrink: 0;
+  }
+
+  .search-box input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 16px; /* Prevents iOS Safari zoom on input focus */
+    color: var(--ink-primary);
+    outline: none;
+  }
+
+  .ledger-table {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 96px 108px 108px 1fr 84px;
+    gap: 1rem;
+    padding: 0.72rem 0.75rem;
+    border-bottom: 1px solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 96px 108px 108px 1fr 84px;
+    gap: 1rem;
+    align-items: start;
+    padding: 1.35rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 0.22s var(--ease-expo);
+  }
+
+  .ledger-row:last-of-type {
+    border-bottom: none;
+  }
+
+  .ledger-row:hover {
+    background: var(--bg-surface);
+  }
+
+  .col-id {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding-top: 0.25rem;
+  }
+
+  .row-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rule-mid);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ledger-row:hover .row-dot {
+    background: var(--signal);
+    transform: scale(1.25);
+  }
+
+  .col-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    padding-top: 0.25rem;
+  }
+
+  .col-cat {
+    padding-top: 0.15rem;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 500;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .row-title {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.42;
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .ledger-row:hover .row-title {
+    color: var(--signal);
+  }
+
+  .featured-tag {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    padding: 0.1rem 0.42rem;
+    background: var(--signal);
+    color: #fff;
+    letter-spacing: 0.05em;
+  }
+
+  .row-summary {
+    margin: 0.45rem 0 0.6rem;
+    font-size: 0.89rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+
+  .row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .col-read {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .read-arrow {
+    display: inline-block;
+    transition: transform 0.25s var(--ease-expo), color 0.2s ease;
+  }
+
+  .ledger-row:hover .read-arrow {
+    transform: translateX(4px);
+    color: var(--signal);
+  }
+
+  .archive-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--ink-secondary);
+  }
+
+  /* Responsive / Mobile-First Card Stacking */
+  @media (max-width: 960px) {
+    .archive-controls {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .search-box {
+      min-width: 0;
+      width: 100%;
+    }
+    .ledger-head {
+      display: none;
+    }
+    .ledger-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 1.25rem 0.25rem;
+      position: relative;
+    }
+    .col-id,
+    .col-date,
+    .col-cat {
+      padding-top: 0;
+    }
+    .col-id {
+      font-size: 0.74rem;
+    }
+    .col-date {
+      position: absolute;
+      top: 1.28rem;
+      left: 5.5rem;
+      font-size: 0.74rem;
+    }
+    .col-cat {
+      position: absolute;
+      top: 1.15rem;
+      right: 0.25rem;
+    }
+    .row-title {
+      font-size: 1.06rem;
+      margin-top: 0.25rem;
+    }
+    .col-read {
+      justify-content: flex-start;
+      padding-top: 0.15rem;
+      font-size: 0.74rem;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 · 页面未找到 — 孟凡康 · REGENESIS" activePath="home">
+  <section style="padding:6rem 0;">
+    <div class="lab-shell" style="max-width:680px;">
+      <div class="mono-label" style="color:var(--signal);margin-bottom:0.85rem;">
+        ● STATUS 404 // NOT FOUND
+      </div>
+      <h1 style="margin:0 0 1rem;font-family:var(--font-serif);font-size:clamp(2rem,4vw,3rem);line-height:1.2;">
+        页面不存在或已迁移
+      </h1>
+      <p style="margin:0 0 2rem;color:var(--ink-secondary);line-height:1.8;">
+        你访问的路径在档案库中未找到记录。可以返回首页浏览全部文章，或查看再创播客与个人档案。
+      </p>
+      <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+        <a href="/" class="btn-primary">返回首页 →</a>
+        <a href="/essays" class="btn-ghost">浏览全部文章</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

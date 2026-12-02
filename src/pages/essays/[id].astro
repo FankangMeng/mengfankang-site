@@ -1,0 +1,618 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RegenesisMark from '../../components/RegenesisMark.astro';
+
+export async function getStaticPaths() {
+  const essays = (await getCollection('essays')).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  return essays.map((essay, idx) => ({
+    params: { id: essay.id },
+    props: {
+      essay,
+      prevEssay: idx < essays.length - 1 ? essays[idx + 1] : null,
+      nextEssay: idx > 0 ? essays[idx - 1] : null,
+    },
+  }));
+}
+
+const { essay, prevEssay, nextEssay } = Astro.props;
+const { Content, headings } = await render(essay);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+function formatDate(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}.${m}.${day}`;
+}
+---
+
+<BaseLayout
+  title={`${essay.data.title} — 孟凡康 · REGENESIS`}
+  description={essay.data.summary}
+  activePath="essays"
+  hasMath={true}
+  ogType="article"
+  ogImage={`/og/${essay.id}.png`}
+  publishedTime={essay.data.date.toISOString()}
+  tags={essay.data.tags}
+>
+  <!-- Fixed 2px Signal-Red Reading Progress Rail -->
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-bar" id="reading-progress"></div>
+  </div>
+
+  <!-- Essay Swiss Header Block -->
+  <article class="essay-article">
+    <header class="essay-header">
+      <div class="lab-shell">
+        <div class="breadcrumb-bar">
+          <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
+          <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
+        </div>
+
+        <div class="essay-header-grid">
+          <div class="essay-title-col reveal">
+            {essay.data.series && (
+              <div class="series-pill">
+                <span class="signal-dot"></span>
+                <span>系列专题：{essay.data.series}</span>
+              </div>
+            )}
+            <h1 class="essay-title">{essay.data.title}</h1>
+            {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
+          </div>
+
+          <dl class="essay-meta-table reveal reveal-d1">
+            <div class="meta-row">
+              <dt class="mono-label">DATE</dt>
+              <dd>{formatDate(essay.data.date)}</dd>
+            </div>
+            <div class="meta-row">
+              <dt class="mono-label">CATEGORY</dt>
+              <dd>{essay.data.category}</dd>
+            </div>
+            <div class="meta-row">
+              <dt class="mono-label">READING</dt>
+              <dd>{essay.data.readingMinutes} 分钟阅读</dd>
+            </div>
+            <div class="meta-row">
+              <dt class="mono-label">AUTHOR</dt>
+              <dd>{essay.data.author}</dd>
+            </div>
+            {essay.data.sourceUrl && (
+              <div class="meta-row">
+                <dt class="mono-label">SOURCE</dt>
+                <dd>
+                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                    微信公众号原文 ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2-Column Reading Layout -->
+    <div class="lab-shell">
+      <div class="reading-grid">
+        <!-- Sticky Left TOC & Metadata Rail -->
+        <aside class="reading-rail">
+          <div class="sticky-rail">
+            {tocHeadings.length > 0 && (
+              <nav class="toc-box" aria-label="文章目录">
+                <div class="mono-label toc-head">OUTLINE // 目录</div>
+                <ol class="toc-list">
+                  {tocHeadings.map((h) => (
+                    <li class={`toc-item toc-depth-${h.depth}`}>
+                      <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
+            <div class="rail-tags">
+              <div class="mono-label" style="margin-bottom:0.65rem;">KEYWORDS // 标签</div>
+              <div class="tag-cloud">
+                {essay.data.tags.map((tag) => (
+                  <span class="tag-chip">#{tag}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Reading Column -->
+        <div class="reading-body">
+          {tocHeadings.length > 0 && (
+            <details class="mobile-toc">
+              <summary class="mobile-toc-summary">
+                <span class="mono-label" style="color:var(--ink-primary);">OUTLINE // 目录（{tocHeadings.length} 节）</span>
+                <span class="mono-label mobile-toc-icon">+</span>
+              </summary>
+              <ol class="mobile-toc-list">
+                {tocHeadings.map((h) => (
+                  <li class={`toc-item toc-depth-${h.depth}`}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          <!-- VI-Inspired Author Signature Banner (echoing 作者信息.png) -->
+          <section class="author-vi-banner specimen-frame" aria-label="作者信息">
+            <div class="author-vi-left">
+              <img
+                src="/images/fankang-avatar.webp"
+                alt="孟凡康"
+                width="128"
+                height="128"
+                class="author-avatar"
+              />
+              <div>
+                <div class="author-name">孟凡康</div>
+                <div class="mono-label">WeChat@mengfankang2014</div>
+              </div>
+            </div>
+            <div class="author-vi-bio">
+              <p>
+                帝国理工生物工程博士，再创创办者 &amp; 主编。现为涌源合生联合创始人兼首席科学家。深耕生物技术领域，同时也是航天领域的业余爱好者，希望结合生物技术拓展人类文明足迹。
+              </p>
+            </div>
+            <div class="author-vi-mark">
+              <RegenesisMark size={42} withBadge={true} />
+            </div>
+          </section>
+
+          <!-- Prev / Next Navigation -->
+          <nav class="essay-pager" aria-label="上下篇切换">
+            {prevEssay ? (
+              <a href={`/essays/${prevEssay.id}`} class="pager-cell">
+                <span class="mono-label">← EARLIER // {prevEssay.data.idCode}</span>
+                <strong>{prevEssay.data.title}</strong>
+              </a>
+            ) : (
+              <div class="pager-cell pager-cell--empty">
+                <span class="mono-label">← EARLIER</span>
+                <span>已是归档首篇</span>
+              </div>
+            )}
+
+            {nextEssay ? (
+              <a href={`/essays/${nextEssay.id}`} class="pager-cell pager-cell--next">
+                <span class="mono-label">NEWER // {nextEssay.data.idCode} →</span>
+                <strong>{nextEssay.data.title}</strong>
+              </a>
+            ) : (
+              <div class="pager-cell pager-cell--next pager-cell--empty">
+                <span class="mono-label">NEWER →</span>
+                <span>已是最新文章</span>
+              </div>
+            )}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  function initReader() {
+    const progressBar = document.getElementById('reading-progress');
+    const updateProgress = () => {
+      if (!progressBar) return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressBar.style.width = `${pct}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // TOC Active Scroll Spy
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (!links.length) return;
+
+    const headingEls = links
+      .map((a) => document.getElementById(a.dataset.tocLink || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            links.forEach((l) => l.classList.remove('is-current'));
+            const active = links.find((l) => l.dataset.tocLink === entry.target.id);
+            active?.classList.add('is-current');
+          }
+        });
+      },
+      { rootMargin: '-90px 0px -70% 0px' }
+    );
+
+    headingEls.forEach((el) => observer.observe(el));
+
+    // Lightweight Click-to-Zoom for High-Res Essay Figures
+    const imgs = document.querySelectorAll<HTMLImageElement>('.prose img');
+    imgs.forEach((img) => {
+      img.addEventListener('click', () => {
+        const overlay = document.createElement('div');
+        overlay.style.cssText =
+          'position:fixed;inset:0;z-index:100;background:rgba(13,11,11,0.88);display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out;';
+        const frame = document.createElement('div');
+        frame.style.cssText =
+          'background:#f7f7f2;padding:1.25rem;border:1px solid rgba(255,255,255,0.22);max-width:95vw;max-height:92vh;display:flex;align-items:center;justify-content:center;';
+        const full = document.createElement('img');
+        full.src = img.src;
+        full.alt = img.alt;
+        full.style.cssText =
+          'max-width:100%;max-height:86vh;object-fit:contain;mix-blend-mode:multiply;';
+        frame.appendChild(full);
+        overlay.appendChild(frame);
+        const close = () => {
+          overlay.remove();
+          document.removeEventListener('keydown', onKey);
+        };
+        const onKey = (ev: KeyboardEvent) => {
+          if (ev.key === 'Escape') close();
+        };
+        overlay.addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+      });
+    });
+  }
+
+  initReader();
+  document.addEventListener('astro:page-load', initReader);
+</script>
+
+<style>
+  .progress-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--signal);
+    transition: width 0.08s linear;
+  }
+
+  .essay-header {
+    padding: 2rem 0 2.5rem;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--bg-surface);
+  }
+
+  .breadcrumb-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .back-link {
+    color: var(--ink-primary);
+    transition: color 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: var(--signal);
+  }
+
+  .essay-header-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.85fr);
+    gap: 2.5rem;
+    align-items: end;
+  }
+
+  .series-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    margin-bottom: 1rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--rule-mid);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .essay-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3.2vw, 2.7rem);
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+  }
+
+  .essay-subtitle {
+    margin: 1rem 0 0;
+    font-size: 1.04rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .essay-meta-table {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.62rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.86rem;
+  }
+
+  .meta-row dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .wechat-link {
+    color: var(--signal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Reading Grid */
+  .reading-grid {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-top: 3rem;
+  }
+
+  .sticky-rail {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .toc-box {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 0.9rem;
+  }
+
+  .toc-head {
+    margin-bottom: 0.85rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+
+  .toc-item a {
+    display: block;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    padding-left: 0.65rem;
+    border-left: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .toc-depth-3 a {
+    padding-left: 1.35rem;
+    font-size: 0.78rem;
+  }
+
+  .toc-item a:hover,
+  .toc-item a.is-current {
+    color: var(--ink-primary);
+    border-left-color: var(--signal);
+    font-weight: 500;
+  }
+
+  .rail-tags {
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag-chip {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.22rem 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule);
+    color: var(--ink-secondary);
+  }
+
+  .reading-body {
+    max-width: 740px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mobile-toc {
+    display: none;
+    margin-bottom: 2rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-mid);
+  }
+
+  .mobile-toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+  }
+
+  .mobile-toc-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-toc[open] .mobile-toc-icon {
+    transform: rotate(45deg);
+  }
+
+  .mobile-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 1rem 1rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  /* Author VI Signature Banner */
+  .author-vi-banner {
+    margin-top: 4rem;
+    padding: 1.6rem 1.75rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .author-vi-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .author-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 15%;
+    border: 1px solid var(--rule-mid);
+  }
+
+  .author-name {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+
+  .author-vi-bio p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  /* Pager */
+  .essay-pager {
+    margin-top: 2.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .pager-cell {
+    padding: 1.35rem 1.25rem 1.35rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: background-color 0.2s ease;
+  }
+
+  .pager-cell--next {
+    padding: 1.35rem 0 1.35rem 1.25rem;
+    border-left: 1px solid var(--rule);
+    text-align: right;
+  }
+
+  .pager-cell strong {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .pager-cell:not(.pager-cell--empty):hover strong {
+    color: var(--signal);
+  }
+
+  .pager-cell--empty {
+    color: var(--ink-muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 980px) {
+    .essay-header {
+      padding: 1.5rem 0 2rem;
+    }
+    .essay-header-grid,
+    .reading-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .reading-grid {
+      padding-top: 1.75rem;
+    }
+    .reading-rail {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+    .author-vi-banner {
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+    }
+    .author-vi-mark {
+      display: none;
+    }
+    .essay-pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-cell--next {
+      padding-left: 0;
+      border-left: none;
+      border-top: 1px solid var(--rule);
+      text-align: left;
+    }
+  }
+</style>

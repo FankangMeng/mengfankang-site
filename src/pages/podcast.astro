@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { podcastEpisodes, podcastShow } from '../data/podcast';
+---
+
+<BaseLayout
+  title="再创播客 · REGENESIS Podcast — 孟凡康"
+  description="「再创丨Regenesis」播客专栏：聚焦合成生物学、BioAI 与前沿硬科技产业观察。"
+  activePath="podcast"
+  ogImage="/og/podcast.png"
+>
+  <section class="page-hero">
+    <div class="lab-shell">
+      <div class="mono-label" style="color:var(--signal);margin-bottom:0.85rem;">
+        ● AUDIO LOG // REGENESIS PODCAST
+      </div>
+      <h1 class="page-title">{podcastShow.name} 播客</h1>
+      <p class="page-lead">
+        {podcastShow.tagline}<br />
+        由 {podcastShow.hosts} 共同主持，聚焦合成生物学、BioAI 与生物技术产业化。
+      </p>
+    </div>
+  </section>
+
+  <section class="episodes-section">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">EPISODES</span>
+          <h2 class="section-heading">节目单集（{String(podcastEpisodes.length).padStart(2, '0')}）</h2>
+        </div>
+        <span class="mono-label">HOSTS · {podcastShow.hosts}</span>
+      </div>
+
+      <div class="ep-list">
+        {podcastEpisodes.map((item) => (
+          <article class="ep-row" id={item.id}>
+            <div class="ep-plate specimen-frame">
+              <div class="ep-plate-top">
+                <span class="signal-dot"></span>
+                <span class="mono-label">{item.date}</span>
+              </div>
+              <div class="ep-plate-num">{item.ep}</div>
+              <div class="ep-plate-foot">
+                <span class="mono-label">DURATION</span>
+                <span class="mono-label" style="color:var(--ink-primary);">{item.duration}</span>
+              </div>
+            </div>
+
+            <div class="ep-content">
+              <div class="ep-meta">
+                <span class="mono-label">HOSTS: {item.hosts}</span>
+                <span class="mono-label ep-meta-date">{item.date}</span>
+              </div>
+              <h3 class="ep-title">
+                {item.xiaoyuzhouUrl ? (
+                  <a href={item.xiaoyuzhouUrl} target="_blank" rel="noopener noreferrer">
+                    {item.title}
+                  </a>
+                ) : (
+                  item.title
+                )}
+              </h3>
+              <p class="ep-summary">{item.summary}</p>
+
+              <div class="inline-player">
+                <div class="player-label">
+                  <span class="signal-dot"></span>
+                  <span class="mono-label" style="color:var(--ink-primary);">AUDIO // {item.ep} · {item.duration}</span>
+                </div>
+                <audio controls preload="none" class="audio-el">
+                  <source src={item.audioUrl} type="audio/mpeg" />
+                  你的浏览器不支持音频播放。
+                </audio>
+              </div>
+
+              {item.xiaoyuzhouUrl && (
+                <div class="ep-actions">
+                  <a
+                    href={item.xiaoyuzhouUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-primary ep-cta"
+                  >
+                    <span>小宇宙 FM ↗</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(2.25rem, 4.5vw, 3.25rem) 0 clamp(2rem, 3.5vw, 2.75rem);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--bg-surface);
+  }
+
+  .page-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    line-height: 1.2;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    max-width: 64ch;
+    color: var(--ink-secondary);
+    line-height: 1.82;
+    font-size: 0.96rem;
+  }
+
+  .episodes-section {
+    padding: 2rem 0 2.5rem;
+  }
+
+  .ep-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ep-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2.5rem;
+    padding: 2.2rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+    scroll-margin-top: 84px;
+  }
+
+  .ep-plate {
+    padding: 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.4rem;
+  }
+
+  .ep-plate-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ep-plate-num {
+    font-family: var(--font-display);
+    font-size: 2.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink-primary);
+  }
+
+  .ep-plate-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ep-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .ep-title {
+    margin: 0 0 0.7rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 2vw, 1.34rem);
+    line-height: 1.42;
+  }
+
+  .ep-title a:hover {
+    color: var(--signal);
+  }
+
+  .ep-summary {
+    margin: 0 0 1.15rem;
+    color: var(--ink-secondary);
+    line-height: 1.75;
+    max-width: 64ch;
+    font-size: 0.94rem;
+  }
+
+  .inline-player {
+    margin: 0 0 1.1rem;
+    padding: 0.8rem 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-mid);
+    max-width: 560px;
+  }
+
+  .player-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .audio-el {
+    width: 100%;
+    height: 38px;
+  }
+
+  .ep-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .ep-cta {
+    padding: 0.52rem 1.05rem;
+    font-size: 0.84rem;
+  }
+
+  /* Compact Horizontal Plate on Mobile */
+  @media (max-width: 760px) {
+    .ep-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1.65rem 0;
+    }
+    .ep-plate {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      gap: 0.75rem;
+    }
+    .ep-plate-top {
+      padding-bottom: 0;
+      border-bottom: none;
+      gap: 0.5rem;
+    }
+    .ep-plate-num {
+      font-size: 1.2rem;
+      order: -1;
+    }
+    .ep-plate-foot {
+      padding-top: 0;
+      border-top: none;
+      gap: 0.4rem;
+    }
+    .ep-plate-foot > .mono-label:first-child {
+      display: none;
+    }
+    .ep-meta-date {
+      display: none;
+    }
+    .inline-player {
+      max-width: 100%;
+    }
+    .ep-cta {
+      width: 100%;
+    }
+  }
+</style>

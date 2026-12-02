@@ -1,0 +1,1066 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RegenesisMark from '../components/RegenesisMark.astro';
+import { podcastEpisodes } from '../data/podcast';
+import { googleScholarUrl } from '../data/publications';
+
+const allEssays = (await getCollection('essays')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const flagshipEssay =
+  allEssays.find((e) => e.id === 'bioai-physical-economics') ?? allEssays[0];
+
+// Curated featured essays for the homepage (excluding the flagship spotlighted right above)
+const selectedEssays = allEssays
+  .filter((e) => e.id !== flagshipEssay.id && e.data.featured)
+  .slice(0, 6);
+
+function formatDate(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}.${m}.${day}`;
+}
+---
+
+<BaseLayout
+  title="孟凡康 · REGENESIS — 合成生物学与 BioAI 个人档案"
+  description="孟凡康（Fankang Meng）个人品牌网站 — 帝国理工生物工程博士、涌源合生联合创始人兼首席科学家、再创 REGENESIS 创办者。记录合成生物学、BioAI 物理经济学、自动化实验室与深空生命工程的长期思考。"
+  activePath="home"
+  ogImage="/og/home.png"
+>
+  <!-- ====================================================================
+       01 // HERO MANIFESTO (Asymmetric 12-col Swiss Grid)
+       ==================================================================== -->
+  <section class="hero-section">
+    <div class="lab-shell">
+      <div class="hero-grid">
+        <div class="hero-main reveal">
+          <div class="hero-eyebrow">
+            <span class="signal-dot"></span>
+            <span class="mono-label" style="color:var(--ink-primary);">FANKANG MENG · 孟凡康</span>
+            <span class="mono-label hero-eyebrow-sub">BIO-ENGINEERING / BIO-AI / SPACE BIOTECH</span>
+          </div>
+
+          <h1 class="hero-headline">
+            机器，正在生物化；<br />
+            而生物，<span class="hero-highlight">正在工程化。</span>
+          </h1>
+
+          <p class="hero-lead">
+            帝国理工生物工程博士，「再创 REGENESIS」创办者与主编，现为涌源合生联合创始人兼首席科学家。长期记录合成生物学、BioAI 物理经济学、自动化实验室与深空生命工程的深度思考与一线观察。
+          </p>
+
+          <div class="hero-actions">
+            <a href="/essays" class="btn-primary">
+              <span>浏览全部文章</span>
+              <span style="font-family:var(--font-mono);">→ {String(allEssays.length).padStart(2, '0')}</span>
+            </a>
+            <a href={`/essays/${flagshipEssay.id}`} class="btn-ghost">
+              <span>生物 AI 的物理经济学</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="hero-ledger">
+            <div class="ledger-item">
+              <span class="mono-label">IDENTITY</span>
+              <span class="ledger-val">PhD, Imperial College</span>
+            </div>
+            <div class="ledger-item">
+              <span class="mono-label">VENTURE</span>
+              <span class="ledger-val">涌源合生 Co-Founder &amp; CSO</span>
+            </div>
+            <div class="ledger-item">
+              <span class="mono-label">PUBLICATION</span>
+              <span class="ledger-val">再创 REGENESIS 主编</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-specimen reveal reveal-d2">
+          <div class="specimen-frame profile-card">
+            <div class="specimen-header">
+              <span class="mono-label">SPECIMEN // MFK-01</span>
+              <span class="mono-label" style="color:var(--signal);">● ACTIVE</span>
+            </div>
+
+            <div class="profile-identity">
+              <div class="avatar-ring">
+                <img
+                  src="/images/fankang-avatar.webp"
+                  alt="孟凡康肖像"
+                  width="208"
+                  height="208"
+                  class="avatar-circle"
+                />
+              </div>
+              <div class="profile-meta">
+                <div class="profile-name">孟凡康</div>
+                <div class="mono-label" style="color:var(--ink-secondary);margin-top:2px;">FANKANG MENG, PhD</div>
+                <div class="profile-role">生物工程 · 合成生物学 · 航天爱好者</div>
+              </div>
+            </div>
+
+            <div class="specimen-caption">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                <span class="mono-label">MISSION VECTOR</span>
+                <RegenesisMark size={20} withBadge={false} />
+              </div>
+              <p style="margin:0.45rem 0 0;font-size:0.86rem;color:var(--ink-secondary);line-height:1.65;">
+                「深耕生物技术领域，同时也是航天领域的业余爱好者。希望结合生物技术拓展人类文明足迹。」
+              </p>
+            </div>
+
+            <div class="profile-links">
+              <a href="/about#publications" class="mono-label profile-link">学术发表 ↗</a>
+              <a
+                href={googleScholarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mono-label profile-link"
+              >
+                Google Scholar ↗
+              </a>
+              <a href="/rss.xml" class="mono-label profile-link">RSS ↗</a>
+            </div>
+          </div>
+
+          <div class="dbtl-strip">
+            <div class="dbtl-cell">
+              <span class="dbtl-code">01 / D</span>
+              <span class="dbtl-name">Design</span>
+              <span class="dbtl-unit">硅基 · ms</span>
+            </div>
+            <div class="dbtl-cell dbtl-cell--active">
+              <span class="dbtl-code">02 / B</span>
+              <span class="dbtl-name">Build</span>
+              <span class="dbtl-unit">DNA 合成</span>
+            </div>
+            <div class="dbtl-cell dbtl-cell--active">
+              <span class="dbtl-code">03 / T</span>
+              <span class="dbtl-name">Test</span>
+              <span class="dbtl-unit">高通量测量</span>
+            </div>
+            <div class="dbtl-cell">
+              <span class="dbtl-code">04 / L</span>
+              <span class="dbtl-name">Learn</span>
+              <span class="dbtl-unit">AI 模型</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       02 // FEATURED MONOGRAPH
+       ==================================================================== -->
+  <section class="monograph-section reveal reveal-d2">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">01 // FEATURED MONOGRAPH</span>
+          <h2 class="section-heading">重点长文专题</h2>
+        </div>
+        <span class="mono-label">{flagshipEssay.data.idCode} · 2026.11</span>
+      </div>
+
+      <div class="monograph-grid">
+        <div class="monograph-left">
+          <div class="monograph-meta-row">
+            <span class="vi-date-stamp" aria-label="发布日期 2026年11月27日">
+              <span class="stamp-day">27</span>
+              <span class="stamp-month">/11</span>
+              <span class="stamp-year">2026</span>
+            </span>
+            <div>
+              <div class="mono-label" style="color:var(--signal);margin-bottom:0.35rem;">
+                ● FLAGSHIP ESSAY · BIO-AI PHYSICAL ECONOMICS
+              </div>
+              <h3 class="monograph-title">
+                <a href={`/essays/${flagshipEssay.id}`}>《{flagshipEssay.data.title}》</a>
+              </h3>
+              <p class="monograph-sub">{flagshipEssay.data.subtitle}</p>
+            </div>
+          </div>
+
+          <p class="monograph-desc">{flagshipEssay.data.summary}</p>
+
+          <div class="monograph-pillars">
+            <div class="pillar-item">
+              <span class="mono-label" style="color:var(--signal);">PART I // BUILD</span>
+              <strong>物理 Token 的经济学</strong>
+              <span>拆解自然序列的“幸存者偏差”与长链 DNA 合成的八个数量级断层。</span>
+            </div>
+            <div class="pillar-item">
+              <span class="mono-label" style="color:var(--signal);">PART II // TEST</span>
+              <strong>重新发明生物学测量</strong>
+              <span>破除机械臂自动化幻觉，构建多保真度分层实验与校准体系。</span>
+            </div>
+          </div>
+
+          <div class="monograph-cta-row">
+            <a href={`/essays/${flagshipEssay.id}`} class="btn-primary">
+              <span>阅读全文</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            {flagshipEssay.data.sourceUrl && (
+              <a
+                href={flagshipEssay.data.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ghost"
+              >
+                <span>微信公众号原文 ↗</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        <a href={`/essays/${flagshipEssay.id}`} class="monograph-visual">
+          <div class="visual-label mono-label">FIG 01 // DIGITAL-PHYSICAL IMPEDANCE MISMATCH</div>
+          <div class="visual-frame">
+            <img
+              src="/images/essays/bioai-physical-economics/fig_01.webp"
+              alt="生物 AI 的物理经济学：数字-物理失配"
+            />
+          </div>
+          <div class="formula-banner">
+            <span class="mono-label">FIRST-PRINCIPLES EQUATION</span>
+            <p class="formula-text">
+              BioAI 学习速率 ∝ [ 单位有效信息增益 / (Build 成本 + Test 成本) ] × (1 / 闭环延迟)
+            </p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       03 // CURATED SELECTED ESSAYS (Concise Homepage Preview -> /essays)
+       ==================================================================== -->
+  <section id="writing" class="selected-section reveal reveal-d3">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">02 // SELECTED WRITING</span>
+          <h2 class="section-heading">精选文章</h2>
+        </div>
+        <a href="/essays" class="mono-label section-more-link">
+          ALL {String(allEssays.length).padStart(2, '0')} ESSAYS →
+        </a>
+      </div>
+
+      <div class="ledger-table">
+        <div class="ledger-head">
+          <span>ID</span>
+          <span>DATE</span>
+          <span>CATEGORY</span>
+          <span>TITLE &amp; ABSTRACT</span>
+          <span style="text-align:right;">READ</span>
+        </div>
+
+        {selectedEssays.map((essay) => (
+          <a href={`/essays/${essay.id}`} class="ledger-row">
+            <div class="col-id">
+              <span class="row-dot"></span>
+              <span>{essay.data.idCode}</span>
+            </div>
+            <div class="col-date">{formatDate(essay.data.date)}</div>
+            <div class="col-cat">
+              <span class="cat-badge">{essay.data.category}</span>
+            </div>
+            <div class="col-title">
+              <div class="row-title">{essay.data.title}</div>
+              <p class="row-summary">{essay.data.summary}</p>
+            </div>
+            <div class="col-read">
+              <span class="read-time">{essay.data.readingMinutes}m</span>
+              <span class="read-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="section-footer-cta">
+        <span class="mono-label">2018 – 2026 · 共收录 {allEssays.length} 篇文章</span>
+        <a href="/essays" class="btn-ghost">
+          <span>查看全部文章</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       04 // REGENESIS PODCAST
+       ==================================================================== -->
+  <section class="podcast-section reveal reveal-d4">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">03 // REGENESIS PODCAST</span>
+          <h2 class="section-heading">再创播客</h2>
+        </div>
+        <a href="/podcast" class="mono-label section-more-link">
+          ALL {String(podcastEpisodes.length).padStart(2, '0')} EPISODES →
+        </a>
+      </div>
+
+      <div class="podcast-ledger">
+        {podcastEpisodes.slice(0, 5).map((ep) => (
+          <a href={`/podcast#${ep.id}`} class="podcast-ledger-row">
+            <span class="mono-label pod-row-ep">{ep.ep}</span>
+            <span class="mono-label pod-row-date">{ep.date}</span>
+            <strong class="pod-row-title">{ep.title}</strong>
+            <span class="mono-label pod-row-dur">{ep.duration}</span>
+            <span class="pod-arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="podcast-footer-note">
+        <p>
+          <strong>「再创 REGENESIS」播客</strong>由孟凡康与范锐共同主持，聚焦合成生物学产业观察、科学家创业与 BioAI 前沿。
+        </p>
+        <a href="/podcast" class="btn-ghost">进入播客专栏 →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-more-link {
+    color: var(--ink-primary);
+    transition: color 0.15s ease;
+  }
+  .section-more-link:hover {
+    color: var(--signal);
+  }
+
+  /* ---------------- HERO ---------------- */
+  .hero-section {
+    padding: clamp(1.75rem, 5vw, 4.5rem) 0 clamp(2rem, 4vw, 3.8rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+    gap: clamp(1.75rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-headline {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 4.4vw, 3.85rem);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+  }
+
+  .hero-highlight {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-highlight::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0.12em;
+    bottom: 0.08em;
+    height: 4px;
+    background: var(--signal);
+  }
+
+  .hero-lead {
+    margin: 1.5rem 0 1.85rem;
+    max-width: 58ch;
+    font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+    line-height: 1.82;
+    color: var(--ink-secondary);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 2.35rem;
+  }
+
+  .hero-ledger {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ledger-item {
+    padding: 0.95rem 1rem 0.95rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .ledger-item + .ledger-item {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .ledger-val {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  /* Specimen Right Column */
+  .hero-specimen {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .profile-card {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .specimen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.7rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .avatar-ring {
+    flex-shrink: 0;
+    width: 92px;
+    height: 92px;
+    padding: 4px;
+    border-radius: 50%;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+  }
+
+  .avatar-circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+    transition: transform 0.45s var(--ease-expo);
+  }
+
+  .profile-card:hover .avatar-circle {
+    transform: scale(1.03);
+  }
+
+  .profile-name {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .profile-role {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  .specimen-caption {
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .profile-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+  }
+
+  .profile-link {
+    color: var(--ink-primary);
+    transition: color 0.15s ease;
+    padding: 0.2rem 0;
+  }
+
+  .profile-link:hover {
+    color: var(--signal);
+  }
+
+  .dbtl-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-surface);
+  }
+
+  .dbtl-cell {
+    padding: 0.65rem 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .dbtl-cell + .dbtl-cell {
+    border-left: 1px solid var(--rule);
+  }
+
+  .dbtl-cell--active {
+    background: var(--signal-soft);
+  }
+
+  .dbtl-code {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--ink-muted);
+  }
+
+  .dbtl-cell--active .dbtl-code {
+    color: var(--signal);
+    font-weight: 600;
+  }
+
+  .dbtl-name {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .dbtl-unit {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  /* ---------------- FEATURED MONOGRAPH ---------------- */
+  .monograph-section {
+    padding: 1.25rem 0 3.25rem;
+  }
+
+  .monograph-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--bg-surface);
+  }
+
+  .monograph-left {
+    padding: clamp(1.35rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.35rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .monograph-meta-row {
+    display: flex;
+    gap: 1.4rem;
+    align-items: flex-start;
+  }
+
+  .vi-date-stamp {
+    flex-shrink: 0;
+    width: 78px;
+    padding: 0.6rem 0.65rem;
+    background: var(--bg-ink-block);
+    color: var(--ink-inverse);
+    outline: 2px solid var(--cobalt-stamp);
+    outline-offset: 4px;
+    font-family: var(--font-display);
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .stamp-day {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .stamp-month {
+    font-size: 1.55rem;
+    font-weight: 700;
+  }
+
+  .stamp-year {
+    align-self: flex-end;
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    opacity: 0.85;
+  }
+
+  .monograph-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.38rem, 2.3vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .monograph-title a:hover {
+    color: var(--signal);
+  }
+
+  .monograph-sub {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .monograph-desc {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--ink-secondary);
+    line-height: 1.75;
+  }
+
+  .monograph-pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pillar-item {
+    padding: 0.9rem 0.9rem 0.9rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+  }
+
+  .pillar-item + .pillar-item {
+    padding-left: 1rem;
+    padding-right: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .pillar-item strong {
+    font-size: 0.92rem;
+  }
+
+  .pillar-item span:last-child {
+    font-size: 0.81rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .monograph-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .monograph-visual {
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.1rem;
+    background: var(--bg-canvas);
+    transition: background-color 0.25s var(--ease-expo);
+  }
+
+  .monograph-visual:hover {
+    background: var(--bg-recessed);
+  }
+
+  .visual-frame {
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-surface);
+    padding: 0.85rem;
+    overflow: hidden;
+  }
+
+  .visual-frame img {
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+    transition: transform 0.5s var(--ease-expo);
+  }
+
+  .monograph-visual:hover .visual-frame img {
+    transform: scale(1.015);
+  }
+
+  .formula-banner {
+    padding: 0.9rem 1.05rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--signal);
+  }
+
+  .formula-text {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-primary);
+    line-height: 1.6;
+  }
+
+  /* ---------------- SELECTED ESSAYS ---------------- */
+  .selected-section {
+    padding: 1rem 0 3.5rem;
+  }
+
+  .ledger-table {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 96px 108px 108px 1fr 84px;
+    gap: 1rem;
+    padding: 0.72rem 0.75rem;
+    border-bottom: 1px solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 96px 108px 108px 1fr 84px;
+    gap: 1rem;
+    align-items: start;
+    padding: 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 0.22s var(--ease-expo);
+  }
+
+  .ledger-row:last-of-type {
+    border-bottom: none;
+  }
+
+  .ledger-row:hover {
+    background: var(--bg-surface);
+  }
+
+  .col-id {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding-top: 0.22rem;
+  }
+
+  .row-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rule-mid);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ledger-row:hover .row-dot {
+    background: var(--signal);
+    transform: scale(1.25);
+  }
+
+  .col-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    padding-top: 0.22rem;
+  }
+
+  .col-cat {
+    padding-top: 0.14rem;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 500;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .row-title {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.42;
+    color: var(--ink-primary);
+  }
+
+  .ledger-row:hover .row-title {
+    color: var(--signal);
+  }
+
+  .row-summary {
+    margin: 0.4rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+
+  .col-read {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding-top: 0.22rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .read-arrow {
+    display: inline-block;
+    transition: transform 0.25s var(--ease-expo), color 0.2s ease;
+  }
+
+  .ledger-row:hover .read-arrow {
+    transform: translateX(4px);
+    color: var(--signal);
+  }
+
+  .section-footer-cta {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* ---------------- PODCAST ---------------- */
+  .podcast-section {
+    padding: 0.75rem 0 2rem;
+  }
+
+  .podcast-ledger {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .podcast-ledger-row {
+    display: grid;
+    grid-template-columns: 76px 110px 1fr 72px 24px;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.15rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 0.2s var(--ease-expo);
+  }
+
+  .podcast-ledger-row:last-child {
+    border-bottom: none;
+  }
+
+  .podcast-ledger-row:hover {
+    background: var(--bg-surface);
+  }
+
+  .pod-row-ep {
+    color: var(--signal);
+    font-weight: 600;
+  }
+
+  .pod-row-title {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink-primary);
+  }
+
+  .pod-row-dur {
+    text-align: right;
+  }
+
+  .podcast-ledger-row:hover .pod-row-title,
+  .podcast-ledger-row:hover .pod-arrow {
+    color: var(--signal);
+  }
+
+  .pod-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  .podcast-footer-note {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .podcast-footer-note p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    max-width: 58ch;
+    line-height: 1.65;
+  }
+
+  /* ---------------- RESPONSIVE / MOBILE ---------------- */
+  @media (max-width: 980px) {
+    .hero-grid,
+    .monograph-grid {
+      grid-template-columns: 1fr;
+    }
+    .monograph-left {
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ledger-head {
+      display: none;
+    }
+    .ledger-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 1.2rem 0.25rem;
+      position: relative;
+    }
+    .col-id,
+    .col-date,
+    .col-cat {
+      padding-top: 0;
+    }
+    .col-id {
+      font-size: 0.74rem;
+    }
+    .col-date {
+      position: absolute;
+      top: 1.22rem;
+      left: 5.5rem;
+      font-size: 0.74rem;
+    }
+    .col-cat {
+      position: absolute;
+      top: 1.1rem;
+      right: 0.25rem;
+    }
+    .row-title {
+      font-size: 1.05rem;
+      margin-top: 0.2rem;
+    }
+    .col-read {
+      justify-content: flex-start;
+      padding-top: 0.1rem;
+      font-size: 0.74rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-eyebrow-sub {
+      display: none;
+    }
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .hero-ledger,
+    .monograph-pillars {
+      grid-template-columns: 1fr;
+    }
+    .ledger-item + .ledger-item,
+    .pillar-item + .pillar-item {
+      padding-left: 0;
+      border-left: none;
+      border-top: 1px solid var(--rule);
+    }
+    .avatar-ring {
+      width: 76px;
+      height: 76px;
+    }
+    .dbtl-strip {
+      grid-template-columns: 1fr 1fr;
+    }
+    .dbtl-cell:nth-child(3) {
+      border-left: none;
+      border-top: 1px solid var(--rule);
+    }
+    .dbtl-cell:nth-child(4) {
+      border-top: 1px solid var(--rule);
+    }
+    .monograph-meta-row {
+      gap: 1rem;
+    }
+    .vi-date-stamp {
+      width: 64px;
+      padding: 0.45rem 0.5rem;
+    }
+    .stamp-day {
+      font-size: 1.45rem;
+    }
+    .stamp-month {
+      font-size: 1.25rem;
+    }
+    .monograph-cta-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .podcast-ledger-row {
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 0.35rem 0.75rem;
+      padding: 1.1rem 0.25rem;
+    }
+    .pod-row-ep {
+      grid-column: 1;
+    }
+    .pod-row-date {
+      grid-column: 2;
+    }
+    .pod-row-dur {
+      grid-column: 3;
+      text-align: left;
+    }
+    .pod-arrow {
+      grid-column: 4;
+    }
+    .pod-row-title {
+      grid-column: 1 / -1;
+      font-size: 0.98rem;
+    }
+    .section-footer-cta,
+    .podcast-footer-note {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

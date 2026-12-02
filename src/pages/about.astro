@@ -1,0 +1,479 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RegenesisMark from '../components/RegenesisMark.astro';
+import { googleScholarUrl, selectedPublications } from '../data/publications';
+---
+
+<BaseLayout
+  title="关于孟凡康 · Fankang Meng — MENGFANKANG.COM"
+  description="孟凡康（Fankang Meng）：帝国理工学院生物工程博士，涌源合生联合创始人兼首席科学家，「再创 REGENESIS」创办者与主编。"
+  activePath="about"
+  ogImage="/og/about.png"
+>
+  <section class="about-hero">
+    <div class="lab-shell">
+      <div class="about-grid">
+        <div class="about-intro reveal">
+          <div class="mono-label" style="color:var(--signal);margin-bottom:0.85rem;">
+            ● DOSSIER // PERSONAL PROFILE
+          </div>
+          <h1 class="about-title">孟凡康 · Fankang Meng</h1>
+          <p class="about-quote">
+            「深耕生物技术领域，同时也是航天领域的业余爱好者。希望结合生物技术拓展人类文明足迹。」
+          </p>
+          <div class="about-prose">
+            <p>
+              帝国理工学院（Imperial College London）生物工程博士，长期专注于合成生物学、基因线路与自动化分子克隆平台研究。目前担任<strong>涌源合生</strong>联合创始人兼首席科学家，同时创办并主编前沿内容品牌<strong>「再创 REGENESIS」</strong>。
+            </p>
+            <p>
+              这个网站（<code>mengfankang.com</code>）是我个人的长期思想档案库——用来系统整理跨越多年的深度文章、科研笔记、产业观察与播客对谈，摆脱平台算法与时间流的冲刷，让经得起时间检验的思考持续沉淀。
+            </p>
+          </div>
+        </div>
+
+        <aside class="about-card specimen-frame reveal reveal-d1">
+          <div class="about-avatar-header">
+            <div class="about-avatar-ring">
+              <img
+                src="/images/fankang-avatar.webp"
+                alt="孟凡康肖像"
+                width="260"
+                height="260"
+                class="about-avatar"
+              />
+            </div>
+            <div class="mono-label" style="margin-top:0.85rem;color:var(--ink-primary);">
+              ID // MFK-2026
+            </div>
+          </div>
+          <div class="about-card-meta">
+            <div class="meta-line">
+              <span class="mono-label">DOMAIN</span>
+              <span>mengfankang.com</span>
+            </div>
+            <div class="meta-line">
+              <span class="mono-label">SCHOLAR</span>
+              <a
+                href={googleScholarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="meta-link"
+              >
+                Google Scholar ↗
+              </a>
+            </div>
+            <div class="meta-line">
+              <span class="mono-label">WECHAT</span>
+              <span>mengfankang2014</span>
+            </div>
+            <div class="meta-line">
+              <span class="mono-label">PUBLICATION</span>
+              <span>再创丨REGENESIS</span>
+            </div>
+            <div class="meta-line">
+              <span class="mono-label">EMAIL</span>
+              <span>hi@mengfankang.com</span>
+            </div>
+            <div class="meta-line">
+              <span class="mono-label">FEED</span>
+              <a href="/rss.xml" class="meta-link">/rss.xml ↗</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 // RESEARCH & VENTURES -->
+  <section class="dossier-section">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">01 // RESEARCH &amp; VENTURES</span>
+          <h2 class="section-heading">核心关注领域与经历</h2>
+        </div>
+        <RegenesisMark size={26} withBadge={false} />
+      </div>
+
+      <div class="dossier-rows">
+        <div class="dossier-row">
+          <div class="mono-label">VENTURE</div>
+          <div>
+            <h3>涌源合生 · 联合创始人兼首席科学家</h3>
+            <p>聚焦合成生物学底层工程能力与产业落地，探索 DNA 构建、高通量表征与 AI 驱动的生物制造新范式。</p>
+          </div>
+        </div>
+
+        <div class="dossier-row">
+          <div class="mono-label">PUBLICATION</div>
+          <div>
+            <h3>再创 REGENESIS · 创办者 &amp; 主编</h3>
+            <p>围绕「机器正在生物化，而生物正在工程化」的核心命题，持续输出前沿论文精读、科技评论、行业深度分析与播客节目。</p>
+          </div>
+        </div>
+
+        <div class="dossier-row">
+          <div class="mono-label">ACADEMIA</div>
+          <div>
+            <h3>帝国理工学院（Imperial College London）· 生物工程博士</h3>
+            <p>在 Tom Ellis Lab 从事酵母合成多细胞系统、标准化分子克隆与自动化实验流程（Slowpoke）研究。</p>
+          </div>
+        </div>
+
+        <div class="dossier-row">
+          <div class="mono-label">LONG-TERM HORIZON</div>
+          <div>
+            <h3>空间生物技术与星际文明</h3>
+            <p>关注深空探索中的原位资源利用（ISRU）、封闭生态循环与“比特传输”驱动的按需生物制造体系。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 // SELECTED PUBLICATIONS -->
+  <section id="publications" class="publications-section">
+    <div class="lab-shell">
+      <div class="section-bar">
+        <div class="section-title-group">
+          <span class="section-num">02 // SELECTED PUBLICATIONS</span>
+          <h2 class="section-heading">代表性学术发表</h2>
+        </div>
+        <a
+          href={googleScholarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mono-label scholar-head-link"
+        >
+          GOOGLE SCHOLAR ↗
+        </a>
+      </div>
+
+      <div class="pub-list">
+        {selectedPublications.map((pub) => (
+          <article class="pub-row">
+            <div class="pub-left">
+              <span class="mono-label pub-year">{pub.year}</span>
+              <span class={`pub-journal ${pub.featured ? 'pub-journal--featured' : ''}`}>
+                {pub.journal}
+              </span>
+            </div>
+
+            <div class="pub-main">
+              <h3 class="pub-title">
+                <a href={pub.doiUrl} target="_blank" rel="noopener noreferrer">
+                  {pub.title}
+                </a>
+              </h3>
+              <p class="pub-authors">
+                {pub.authors.map((author, idx) => (
+                  <>
+                    {author === pub.highlightAuthor ? (
+                      <strong>{author}</strong>
+                    ) : (
+                      <span>{author}</span>
+                    )}
+                    {idx < pub.authors.length - 1 && ', '}
+                  </>
+                ))}
+              </p>
+              <div class="pub-links">
+                <a
+                  href={pub.doiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mono-label pub-link"
+                >
+                  DOI ↗
+                </a>
+                {pub.essaySlug && (
+                  <a href={`/essays/${pub.essaySlug}`} class="mono-label pub-link pub-link--essay">
+                    {pub.essayLabel ?? '相关文章'} →
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="pub-footer">
+        <span class="mono-label">* Co-first authorship · 完整引用与发表列表见 Google Scholar</span>
+        <a
+          href={googleScholarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost"
+        >
+          <span>访问 Google Scholar 主页 ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 clamp(2.25rem, 4.5vw, 3.5rem);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--bg-surface);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 0.85fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .about-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    line-height: 1.22;
+  }
+
+  .about-quote {
+    margin: 1.35rem 0 1.65rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--signal);
+    background: var(--bg-canvas);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--ink-primary);
+  }
+
+  .about-prose p {
+    margin: 0 0 1.15rem;
+    color: var(--ink-secondary);
+    line-height: 1.85;
+    max-width: 60ch;
+  }
+
+  .about-card {
+    padding: 1.4rem 1.25rem 1rem;
+  }
+
+  .about-avatar-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 1.2rem;
+  }
+
+  .about-avatar-ring {
+    width: 124px;
+    height: 124px;
+    padding: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+  }
+
+  .about-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+
+  .about-card-meta {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.58rem 0;
+    border-top: 1px solid var(--rule);
+    font-size: 0.84rem;
+    font-family: var(--font-mono);
+  }
+
+  .meta-link {
+    color: var(--signal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dossier-section {
+    padding: 2.5rem 0 1.5rem;
+  }
+
+  .dossier-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dossier-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1.5rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .dossier-row h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.14rem;
+  }
+
+  .dossier-row p {
+    margin: 0;
+    color: var(--ink-secondary);
+    line-height: 1.78;
+    max-width: 64ch;
+  }
+
+  /* Selected Publications */
+  .publications-section {
+    padding: 1.75rem 0 2.5rem;
+  }
+
+  .scholar-head-link {
+    color: var(--ink-primary);
+    transition: color 0.15s ease;
+  }
+
+  .scholar-head-link:hover {
+    color: var(--signal);
+  }
+
+  .pub-list {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .pub-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1.5rem;
+    padding: 1.45rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+    transition: background-color 0.2s var(--ease-expo);
+  }
+
+  .pub-row:last-child {
+    border-bottom: none;
+  }
+
+  .pub-row:hover {
+    background: var(--bg-surface);
+  }
+
+  .pub-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding-top: 0.15rem;
+  }
+
+  .pub-year {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .pub-journal {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-style: italic;
+    padding: 0.18rem 0.55rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--rule-mid);
+    color: var(--ink-primary);
+  }
+
+  .pub-journal--featured {
+    border-left: 3px solid var(--signal);
+    background: var(--bg-surface);
+  }
+
+  .pub-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-primary);
+  }
+
+  .pub-title a:hover {
+    color: var(--signal);
+  }
+
+  .pub-authors {
+    margin: 0.45rem 0 0.75rem;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+
+  .pub-authors strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-mid);
+    text-underline-offset: 3px;
+  }
+
+  .pub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .pub-link {
+    color: var(--ink-primary);
+    padding: 0.15rem 0;
+    border-bottom: 1px solid var(--rule-mid);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .pub-link:hover {
+    color: var(--signal);
+    border-bottom-color: var(--signal);
+  }
+
+  .pub-link--essay {
+    color: var(--signal);
+    border-bottom-color: var(--signal);
+  }
+
+  .pub-footer {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid,
+    .dossier-row,
+    .pub-row {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .pub-left {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .pub-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
