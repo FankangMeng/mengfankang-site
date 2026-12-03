@@ -1,0 +1,64 @@
+---
+import '../../styles/daap.css';
+
+interface Props {
+  items: { label: string; text: string }[];
+  title?: string;
+}
+const { items, title = '要点' } = Astro.props;
+---
+
+<section class="daap daap-summary" aria-label={title}>
+  <div class="daap-kicker"><span class="daap-n">{title}</span><span>SUMMARY</span></div>
+  <ol class="daap-summary__list">
+    {items.map((it, i) => (
+      <li>
+        <span class="daap-summary__n">{String(i + 1).padStart(2, '0')}</span>
+        <div>
+          <div class="daap-summary__label">{it.label}</div>
+          <div class="daap-summary__text">{it.text}</div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style is:global>
+  .feature-prose .daap-summary {
+    margin-block: 2.2rem 2.6rem;
+    padding: 1.25rem 1.4rem 0.4rem;
+    background: var(--bg-surface);
+    border-top: 2px solid var(--ink-primary);
+    border-bottom: 1px solid var(--rule-mid);
+  }
+  .feature-prose .daap-summary .daap-summary__list {
+    margin-top: 0.7rem;
+    display: grid;
+  }
+  .feature-prose .daap-summary .daap-summary__list > li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.4rem 0.8rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .feature-prose .daap-summary .daap-summary__list > li:first-child { border-top: 0; }
+  .feature-prose .daap-summary .daap-summary__n {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--d-red-text);
+    padding-top: 0.28rem;
+  }
+  .feature-prose .daap-summary .daap-summary__label {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.04rem;
+    line-height: 1.5;
+  }
+  .feature-prose .daap-summary .daap-summary__text {
+    font-size: 0.94rem;
+    line-height: 1.8;
+    color: var(--d-ink-2);
+    margin-top: 0.1rem;
+  }
+</style>

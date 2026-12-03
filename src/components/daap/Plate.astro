@@ -1,0 +1,55 @@
+---
+import '../../styles/daap.css';
+
+interface Props {
+  name: string; // public/images/essays/bio-data-as-a-product/<name>.webp 与 <name>-tall.webp
+  alt: string;
+  caption: string;
+  index?: string;
+  wide?: [number, number];
+  tall?: [number, number];
+}
+const { name, alt, caption, index, wide = [2160, 600], tall = [1080, 560] } = Astro.props;
+const base = '/images/essays/bio-data-as-a-product';
+---
+
+<figure class="daap daap-plate daap-wide">
+  <picture>
+    <source media="(max-width: 720px)" srcset={`${base}/${name}-tall.webp`} width={tall[0]} height={tall[1]} />
+    <img src={`${base}/${name}.webp`} alt={alt} width={wide[0]} height={wide[1]} loading="lazy" decoding="async" />
+  </picture>
+  <figcaption class="daap-plate__cap">
+    {index && <span class="daap-n">{index}</span>}
+    <span>{caption}</span>
+  </figcaption>
+</figure>
+
+<style is:global>
+  .feature-prose .daap-plate {
+    margin-block: 2rem 2.4rem;
+    background: transparent;
+  }
+  .feature-prose .daap-plate picture,
+  .feature-prose .daap-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .feature-prose .daap-plate .daap-plate__cap {
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding-top: 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--d-muted);
+    max-width: 52rem;
+  }
+  .feature-prose .daap-plate .daap-n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.09em;
+    color: var(--d-red-text);
+    flex: none;
+  }
+</style>

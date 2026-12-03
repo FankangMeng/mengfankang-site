@@ -1,0 +1,168 @@
+---
+import Figure from './Figure.astro';
+
+// 字段名来自正文列出的三类信息。示例值是明显虚构的占位，不是任何真实数据。
+const groups = [
+  {
+    key: 'build',
+    name: 'Build 端的质控',
+    note: '这批序列真的是设计的那条吗？',
+    fields: [
+      { k: 'synthesis_fidelity', zh: 'DNA 合成保真度', v: '[ 每个构建体的单碱基准确率 ]', why: '没有它，序列和功能之间的错配噪声会被当成生物学。' },
+      { k: 'full_length_verified', zh: '全长测序验证率', v: '[ 已验证 / 提交的构建体数 ]', why: '只对了一部分的序列，读数属于另一个蛋白。' },
+      { k: 'library_uniformity', zh: '文库丰度均匀度', v: '[ 丰度分布的离散度 ]', why: '丰度悬殊的文库，读数的信噪比随丰度变化。' },
+    ],
+  },
+  {
+    key: 'test',
+    name: 'Test 端的计量标尺',
+    note: '这个读数有多可信、能和别的批次比吗？',
+    fields: [
+      { k: 'anchor_panel', zh: '同批次内参锚点面板', v: '[ 强 / 中 / 弱 / 失活 各若干个 ]', why: '锚点是不同批次能拼在一起的共同基准。' },
+      { k: 'dynamic_range', zh: '定量动态范围上下限', v: '[ 下限 – 上限 ]', why: '落在范围之外的读数只能当“大于”或“小于”。' },
+      { k: 'empirical_variance', zh: '技术重复得到的单点经验方差', v: '[ 每个变体一个方差 ]', why: '模型需要知道哪些点该少信一点。' },
+    ],
+  },
+  {
+    key: 'cal',
+    name: '校准与版本',
+    note: '换了条件或协议，数据还能用吗？',
+    fields: [
+      { k: 'proxy_calibration', zh: '代理 Assay 与金标准的校准映射', v: '[ 映射参数与适用范围 ]', why: '代理指标会漂移，必须知道它在哪里失效。' },
+      { k: 'reaction_conditions', zh: '完整的反应条件', v: '[ 缓冲液、温度、宿主 ]', why: '同一个数字在不同条件下意义不同。' },
+      { k: 'protocol_version', zh: '协议版本号', v: '[ 版本号 ]', why: '跨季度合并训练时，要能追到每一条数据的出处。' },
+    ],
+  },
+];
+const total = groups.reduce((n, g) => n + g.fields.length, 0);
+---
+
+<Figure
+  n="5"
+  kicker="数据契约 · 要素二"
+  title="从一张两列的表，到一份带物理溯源的数据契约"
+  dek={`左边是常见的交付物：序列和活性两列。右边是同一批数据作为产品交付时，应当原生附带的 ${total} 项信息。点选一项，看缺了它会出什么问题。`}
+  size="wide"
+  note="字段名对应正文列出的三类信息；方括号里是占位说明，不是示例数值。契约的具体字段会随体系不同而调整，这里只给结构。"
+>
+  <div class="f5" data-f5 data-view="spec">
+    <div class="f5-bar">
+      <div class="daap-seg" role="group" aria-label="切换交付形式">
+        <button type="button" data-view-btn="sheet" aria-pressed="false">作坊式交付</button>
+        <button type="button" data-view-btn="spec" aria-pressed="true">产品式交付</button>
+      </div>
+    </div>
+
+    <div class="f5-stage">
+      <div class="f5-sheet">
+        <div class="f5-doc">
+          <div class="f5-doc__name daap-mono">results_final_v3(1).xlsx</div>
+          <table class="f5-xl">
+            <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+            <tbody>
+              <tr><th>1</th><td class="h">sequence</td><td class="h">activity</td></tr>
+              <tr><th>2</th><td>MKTAYIAKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th>3</th><td>MKTAYIAKQL…</td><td>[ 数值 ]</td></tr>
+              <tr><th>4</th><td>MKTAYIVKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th>5</th><td>MKSAYIAKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th>6</th><td>…</td><td>…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="f5-sheet__say">一张只有序列和活性两列的表。读数是什么单位、用什么条件测的、能不能和上个季度的数据放在一起，表里没有说。</p>
+      </div>
+
+      <div class="f5-spec">
+        <div class="f5-groups">
+          {groups.map((g) => (
+            <section class={`f5-group f5-group--${g.key}`}>
+              <header class="f5-group__head">
+                <div class="f5-group__name">{g.name}</div>
+                <div class="f5-group__note">{g.note}</div>
+              </header>
+              <ul class="f5-fields">
+                {g.fields.map((f) => (
+                  <li>
+                    <button type="button" class="f5-field" aria-expanded="false" data-field>
+                      <span class="f5-field__zh">{f.zh}</span>
+                      <code class="f5-field__k">{f.k}</code>
+                      <span class="f5-field__v">{f.v}</span>
+                    </button>
+                    <div class="f5-why" hidden><b>缺了它：</b>{f.why}</div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  import { mountAll } from '../../lib/daap/mount.ts';
+  mountAll('[data-f5]', (root, signal) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
+    btns.forEach((b) =>
+      b.addEventListener(
+        'click',
+        () => {
+          root.dataset.view = b.dataset.viewBtn;
+          btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        },
+        { signal },
+      ),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-field]').forEach((f) =>
+      f.addEventListener(
+        'click',
+        () => {
+          const open = f.getAttribute('aria-expanded') === 'true';
+          f.setAttribute('aria-expanded', String(!open));
+          const why = f.nextElementSibling as HTMLElement;
+          why.hidden = open;
+        },
+        { signal },
+      ),
+    );
+  });
+</script>
+
+<style is:global>
+  .f5-bar { display: flex; margin-bottom: 1rem; }
+  .f5-stage { position: relative; }
+  .f5[data-view='sheet'] .f5-spec { display: none; }
+  .f5[data-view='spec'] .f5-sheet { display: none; }
+
+  .f5-doc { border: 1px solid var(--d-ink); max-width: 30rem; background: #fff; }
+  .f5-doc__name { padding: 0.45rem 0.8rem; font-size: 0.78rem; background: var(--bg-recessed); border-bottom: 1px solid var(--d-rule-mid); }
+  .f5-xl { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .f5-xl th, .f5-xl td { border: 1px solid #cfcdc4; padding: 0.38rem 0.7rem; text-align: left; }
+  .f5-xl thead th { background: var(--bg-recessed); font-weight: 500; font-size: 0.75rem; color: var(--d-muted); text-align: center; }
+  .f5-xl tbody th { width: 2.2rem; background: var(--bg-recessed); font-weight: 400; color: var(--d-muted); font-size: 0.75rem; text-align: center; }
+  .f5-xl td.h { font-weight: 600; background: #f3f1e4; }
+  .f5-sheet__say { margin-top: 1rem; max-width: 36rem; font-size: 0.93rem; line-height: 1.85; color: var(--d-ink-2); }
+
+  .f5-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; align-items: start; }
+  .f5-group { border-top: 3px solid var(--d-ink); }
+  .f5-group__head { padding: 0.7rem 0 0.6rem; border-bottom: 1px solid var(--d-rule-strong); }
+  .f5-group__name { font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; }
+  .f5-group__note { font-size: 0.82rem; color: var(--d-muted); margin-top: 0.1rem; }
+  .f5-fields { display: flex; flex-direction: column; }
+  .f5-fields > li { border-bottom: 1px solid var(--d-rule); }
+  .f5-field { appearance: none; width: 100%; background: transparent; border: 0; text-align: left; padding: 0.7rem 1.6rem 0.7rem 0; min-height: 44px; display: grid; gap: 0.12rem; cursor: pointer; position: relative; color: inherit; font: inherit; }
+  .f5-field::after { content: '+'; position: absolute; right: 0.2rem; top: 0.7rem; font-family: var(--font-mono); color: var(--d-red-text); }
+  .f5-field[aria-expanded='true']::after { content: '−'; }
+  .f5-field:hover .f5-field__zh { color: var(--d-red-text); }
+  .f5-field__zh { font-weight: 600; font-size: 0.92rem; line-height: 1.45; }
+  .f5-field__k { font-family: var(--font-mono); font-size: 0.75rem; color: var(--d-muted); justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+  .f5-field__v { font-size: 0.82rem; color: var(--d-ink-2); }
+  .f5-why { margin: 0 0 0.8rem; padding: 0.55rem 0.7rem; background: repeating-linear-gradient(45deg, rgba(13, 11, 11, 0.07) 0 1px, transparent 1px 7px); border: 1px solid var(--d-rule); font-size: 0.84rem; line-height: 1.7; color: var(--d-ink-2); }
+  .f5-why[hidden] { display: none; }
+  .f5-why b { color: var(--d-ink); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .f5-groups { grid-template-columns: 1fr; gap: 1.6rem; }
+  }
+</style>

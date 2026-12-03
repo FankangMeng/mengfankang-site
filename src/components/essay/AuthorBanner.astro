@@ -1,0 +1,72 @@
+---
+import RegenesisMark from '../RegenesisMark.astro';
+---
+
+<!-- VI-Inspired Author Signature Banner (echoing 作者信息.png) -->
+<section class="author-vi-banner specimen-frame" aria-label="作者信息">
+  <div class="author-vi-left">
+    <img src="/images/fankang-avatar.webp" alt="孟凡康" width="128" height="128" class="author-avatar" />
+    <div>
+      <div class="author-name">孟凡康</div>
+      <div class="mono-label">WeChat@mengfankang2014</div>
+    </div>
+  </div>
+  <div class="author-vi-bio">
+    <p>
+      帝国理工学院生物工程博士，「再创丨Regenesis」创办者与主编，现为涌源合生联合创始人兼首席科学家。专注合成生物学、人工智能与太空探索交叉领域，希望结合生物技术拓展人类文明足迹。
+    </p>
+  </div>
+  <div class="author-vi-mark">
+    <RegenesisMark size={42} withBadge={true} />
+  </div>
+</section>
+
+<style>
+  .author-vi-banner {
+    margin-top: 4rem;
+    padding: 1.6rem 1.75rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .author-vi-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .author-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 15%;
+    border: 1px solid var(--rule-mid);
+  }
+
+  .author-name {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+
+  .author-vi-bio p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 980px) {
+    .author-vi-banner {
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+    }
+    .author-vi-mark {
+      display: none;
+    }
+  }
+</style>

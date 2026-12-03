@@ -1,0 +1,373 @@
+---
+import Figure from './Figure.astro';
+import { terrain, truthLayers, modelLayers, marks, VIEW, SEED, markPath } from '../../lib/daap/scenes.ts';
+import { createEngine, ENGINE_WELLS } from '../../lib/daap/sim.ts';
+import { modelSvg, marksSvg } from '../../lib/daap/draw.ts';
+import report from '../../data/daap/sweep-report.json';
+
+const t = terrain();
+const T = truthLayers(t);
+const engine = createEngine(t, SEED);
+const w0 = engine.weeks[0];
+const M = modelLayers(t, w0.model, T.field);
+const m0 = w0.metrics;
+const initial = { model: modelSvg(M, 'daap-hatch'), marks: marksSvg(marks(w0.recorded, t.tau)) };
+
+const wk = report.engine.week8 as Record<string, { blind: number; best: number; phantom: number }>;
+const f2 = (v: number) => v.toFixed(2);
+const pc = (v: number) => `${Math.round(v * 100)}%`;
+const sens = report.sensitivity as Record<string, any>;
+const zero = sens['零先验均值'];
+const cost = (report as any).anchorCost as Record<string, Record<'anchors' | 'none', { blind: number; phantom: number }>>;
+const tableRows = [
+  ['0', '全部投向预测最好处'],
+  ['0.2', '20% 探索'],
+  ['0.4', '40% 探索'],
+  ['0.6', '60% 探索'],
+  ['1', '全部探索'],
+  ['random', '随机撒点'],
+] as const;
+const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
+---
+
+<Figure
+  n="6"
+  kicker="闭环数据引擎 · 要素三"
+  title="通量投向哪里，决定了地图画得多快、多准"
+  dek={`每周合成 ${ENGINE_WELLS} 个新构建体，另带 ${t.anchors.length} 个内参锚点用来扣除批次偏移。你来决定其中多大比例投向“最不确定处与预测的功能边界”，其余投向模型认为最好的位置。`}
+  size="wide"
+  note={`<b>玩具模型，不是实测。</b>二维、光滑、没有上位效应，只有几十到一百个构建体，真实序列空间的维度高得多；它只能说明机制，不能证明哪种策略在真实体系里更好。滑块上的灰色括号是文中的经验建议，<b>这个模型并不支持这个区间</b>（展开下方说明查看原因）。`}
+>
+  <div class="f6" data-f6 data-seed={SEED}>
+    <div class="f6-main">
+      <div class="f6-stage">
+        <svg class="f6-map" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="虚构地形上的采样与模型认知" data-map>
+          <rect x="0" y="0" width={VIEW.w} height={VIEW.h} style="fill:#f7f7f2"></rect>
+          <g clip-path="url(#daap-clip)">
+            <g data-layer="truth"><use href="#daap-truth"></use></g>
+            <g data-layer="model" set:html={initial.model}></g>
+          </g>
+          <g data-layer="marks" set:html={initial.marks}></g>
+          <g data-layer="new"></g>
+          <use href="#daap-frame"></use>
+        </svg>
+        <ul class="daap-legend" aria-label="图例">
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
+          <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
+          <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
+          <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+          <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
+          <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#0d0b0b" stroke-width="1.5"></circle></svg>本周新点</li>
+          <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
+        </ul>
+      </div>
+
+      <div class="f6-panel">
+        <div class="f6-week">
+          <span class="daap-mono f6-week__n">第 <b data-week>0</b> 周</span>
+          <span class="f6-week__sub" data-counts>历史项目留下的数据：从一个命中出发的局部爬升</span>
+        </div>
+        <p class="daap-sr" role="status" data-status></p>
+
+        <div class="f6-control">
+          <label for="f6-share" class="f6-label">投向探索的通量比例<output class="f6-out" data-out for="f6-share">40%</output></label>
+          <div class="f6-slider">
+            <input id="f6-share" type="range" min="0" max="100" step="10" value="40" data-share />
+            <div class="f6-track-note" aria-hidden="true"><span style="left:30%;width:20%">文中建议，模型不支持</span></div>
+          </div>
+          <div class="f6-scale" aria-hidden="true"><span>0% 全押预测最好处</span><span>100% 全部探索</span></div>
+        </div>
+
+        <div class="f6-buttons">
+          <button type="button" class="daap-btn" data-next>下一周</button>
+          <button type="button" class="daap-btn daap-btn--ghost" data-run>连跑到第 8 周</button>
+          <button type="button" class="daap-btn daap-btn--ghost" data-reset>重置</button>
+          <button type="button" class="daap-btn daap-btn--ghost" data-newmap>换一块地形</button>
+        </div>
+
+        <dl class="daap-metrics f6-metrics">
+          <div class="daap-metric"><dt>盲区排序</dt><dd data-m-blind>{m0.blind.toFixed(2)}</dd><small data-med-blind></small></div>
+          <div class="daap-metric"><dt>假高地占比</dt><dd data-m-phantom>{Math.round(m0.phantom * 100)}%</dd><small data-med-phantom></small></div>
+          <div class="daap-metric"><dt>已测最高值</dt><dd data-m-best>{m0.best.toFixed(2)}</dd><small data-med-best></small></div>
+        </dl>
+
+        <div class="f6-chart-wrap">
+          <div class="daap-seg daap-seg--nowrap" role="group" aria-label="选择指标">
+            <button type="button" data-metric="blind" aria-pressed="true">盲区排序</button>
+            <button type="button" data-metric="phantom" aria-pressed="false">假高地</button>
+            <button type="button" data-metric="best" aria-pressed="false">最优变体</button>
+          </div>
+          <svg class="f6-chart" viewBox="0 0 360 190" role="img" aria-label="各周指标变化" data-chart></svg>
+          <ul class="daap-legend f6-chart-legend" aria-hidden="true">
+            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="2"></line></svg>这块地形</li>
+            <li><svg width="22" height="10"><rect x="0" y="1" width="22" height="8" fill="#0d0b0b" opacity="0.14"></rect></svg>200 块地形的四分位（同一比例）</li>
+            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"></line></svg>随机撒点（中位数）</li>
+            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"></line></svg>冻结的历史数据（不再继续测）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <details class="f6-model">
+      <summary>模型说明，以及在 200 块随机地形上的结果</summary>
+      <div class="f6-model__body">
+        <div>
+          <p class="f6-h">这个模型做了什么</p>
+          <ul>
+            <li>地形是随机生成的二维示意：若干山峰、崎岖度，以及几块功能骤然归零的“悬崖”。200 块地形是同一种地貌结构的随机变体：历史山头较低，更高的山峰在远处并隔着失活区。实验者只能通过带噪声的 assay 观测，看不到真值。</li>
+            <li>第 0 周是历史项目留下的数据：从一个命中出发的局部爬升。之后每周合成 {ENGINE_WELLS} 个构建体；另测 {t.anchors.length} 个内参锚点，用它们估计并扣除该周随机的批次偏移。</li>
+            <li>模型是高斯过程回归（Matérn 5/2），先验均值取训练数据均值。每选一个点就更新方差，避免扎堆。</li>
+            <li>“盲区排序”：在远离历史数据的区域里，模型预测与真值的 Spearman 相关。“假高地”：模型认为有功能而实际没有的面积，占模型认为有功能面积的比例。</li>
+          </ul>
+        </div>
+        <div class="daap-scroll">
+          <p class="f6-h">第 8 周的中位数（200 块地形，种子 1000–1199）</p>
+          <table class="f6-table">
+            <thead><tr><th scope="col">策略</th><th scope="col">盲区排序</th><th scope="col">假高地</th><th scope="col">最优变体</th></tr></thead>
+            <tbody>
+              {tableRows.map(([k, name]) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td>{f2(wk[k].blind)}</td>
+                  <td>{pc(wk[k].phantom)}</td>
+                  <td>{f2(wk[k].best)}</td>
+                </tr>
+              ))}
+              <tr class="f6-table__static">
+                <th scope="row">冻结的历史数据（不再继续测）</th>
+                <td>{f2(report.forms.median.byproduct.blind)}</td>
+                <td>{pc(report.forms.median.byproduct.phantom)}</td>
+                <td>{f2(report.forms.median.byproduct.best)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="f6-read">
+          <p class="f6-h">怎么读这些结果</p>
+          <ul>
+            <li>在这个模型里，探索越多，盲区里画得越准（0% → 100%：盲区排序 {f2(wk['0'].blind)} → {f2(wk['1'].blind)}），而找到的最优变体几乎不受影响（{f2(wk['0.2'].best)} 上下），直到接近 100% 才下降到 {f2(wk['1'].best)}。也就是说，多探索几乎是免费的。<b>它既没有指向文中的 30%–50%，也没有反对。</b></li>
+            <li>“假高地更少”依赖先验。默认先验是训练数据的均值，历史数据全是阳性，会抬高低探索时的假高地（0% 时 {pc(wk['0'].phantom)}）。换成“未知处没有功能”的先验，0% 探索的假高地只有 {pc(zero.engine['0'].phantom)}，40% 探索反而是 {pc(zero.engine['0.4'].phantom)}。</li>
+            <li>随机撒点画盲区并不比 40% 探索差：盲区排序 {f2(wk['random'].blind)} 对 {f2(wk['0.4'].blind)}，在约 {randomWins}% 的地形上随机更高。主动策略的优势只在最优变体上（{f2(wk['0.4'].best)} 对 {f2(wk['random'].best)}）。低维空间里随机采样本来就很有效；真实序列空间里大部分随机序列是失活的，这个差别可能大得多，这个模型回答不了。</li>
+            <li>“冻结的历史数据”是只有第 0 周那 24 个点、之后不再测的情形，用来表示“静态文件会落后”；更公平的静态对照是同样总量的一次性随机文件，也就是表里的“随机撒点”。</li>
+            <li><b>校准是有成本的。</b>每周 {t.anchors.length} 个锚点占掉 {ENGINE_WELLS + t.anchors.length} 个孔位的 {Math.round((t.anchors.length / (ENGINE_WELLS + t.anchors.length)) * 100)}%。批次偏移很小时（本模型默认标准差 0.08），不测锚点、全部做构建体反而更好：盲区排序 {f2(cost['0.08'].none.blind)} 对 {f2(cost['0.08'].anchors.blind)}；偏移大到 0.2 时才划算：{f2(cost['0.2'].anchors.blind)} 对 {f2(cost['0.2'].none.blind)}（均为 40% 探索，第 8 周中位数，100 块地形）。</li>
+            <li>把噪声加倍、让地形更平滑或更崎岖、固定长度尺度，上面的方向不变。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </div>
+</Figure>
+
+<script>
+  import { mountAll, onceVisible, reducedMotion } from '../../lib/daap/mount.ts';
+  import { makeTerrain, createEngine } from '../../lib/daap/sim.ts';
+  import { truthLayers, modelLayers, marks } from '../../lib/daap/scenes.ts';
+  import { truthSvg, modelSvg, marksSvg, ringsSvg } from '../../lib/daap/draw.ts';
+  import band from '../../data/daap/engine-band.json';
+
+  type Metric = 'blind' | 'phantom' | 'best';
+  const POOL = Array.from({ length: 200 }, (_, i) => 1000 + i);
+  const RANGE: Record<Metric, [number, number]> = { blind: [-0.4, 1], phantom: [0, 1], best: [0.4, 1] };
+  const bands = band.band as unknown as Record<string, Record<Metric, number[][]>>;
+  const shareKey = (s: number) => (Math.round(s * 10) / 10).toString();
+  const CHART_W = 360;
+
+  mountAll('[data-f6]', (root, signal) => {
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const map = q<SVGSVGElement>('[data-map]');
+    const layer = (n: string) => map.querySelector<SVGGElement>(`[data-layer="${n}"]`)!;
+    const chart = q<SVGSVGElement>('[data-chart]');
+    const slider = q<HTMLInputElement>('[data-share]');
+    const out = q<HTMLOutputElement>('[data-out]');
+    const status = q<HTMLElement>('[data-status]');
+    const btnNext = q<HTMLButtonElement>('[data-next]');
+    const btnRun = q<HTMLButtonElement>('[data-run]');
+    const btnReset = q<HTMLButtonElement>('[data-reset]');
+    const btnMap = q<HTMLButtonElement>('[data-newmap]');
+    const metricBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-metric]'));
+
+    let seed = Number(root.dataset.seed);
+    let renderedSeed = seed; // 初始的地形来自页面共用的 <use>
+    let terrain = makeTerrain(seed);
+    let truthL = truthLayers(terrain);
+    let engine = createEngine(terrain, seed);
+    let metric: Metric = 'blind';
+    let timer = 0;
+    let k = 1; // SVG 文字放大系数：让图里的字在任何宽度下约为 12px
+
+    const share = () => Number(slider.value) / 100;
+    const setDisabled = (b: HTMLButtonElement, off: boolean) => b.setAttribute('aria-disabled', String(off));
+    const isOff = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
+
+    function draw(announce = true) {
+      const w = engine.weeks[engine.weeks.length - 1];
+      if (renderedSeed !== seed) {
+        layer('truth').innerHTML = truthSvg(truthL);
+        renderedSeed = seed;
+      }
+      layer('model').innerHTML = modelSvg(modelLayers(terrain, w.model, truthL.field), 'daap-hatch');
+      layer('marks').innerHTML = marksSvg(marks(w.recorded, terrain.tau));
+      layer('new').innerHTML = w.picks.length ? ringsSvg(w.picks) : '';
+      q('[data-week]').textContent = String(w.week);
+      const by = (kind: string) => w.picks.filter((p) => p.why === kind).length;
+      q('[data-counts]').textContent =
+        w.week === 0
+          ? '历史项目留下的数据：从一个命中出发的局部爬升'
+          : `累计 ${w.tested.length} 个构建体。本周 ${w.picks.length} 个：${by('exploit')} 个投向预测最好处，${by('uncertain')} 个投向不确定处，${by('boundary')} 个投向功能边界`;
+      q('[data-m-blind]').textContent = w.metrics.blind.toFixed(2);
+      q('[data-m-phantom]').textContent = `${Math.round(w.metrics.phantom * 100)}%`;
+      q('[data-m-best]').textContent = w.metrics.best.toFixed(2);
+      const ref = bands[shareKey(share())];
+      const med = (m: Metric) => ref[m][Math.min(w.week, 8)][1];
+      q('[data-med-blind]').textContent = `200 块中位数 ${med('blind').toFixed(2)}`;
+      q('[data-med-phantom]').textContent = `200 块中位数 ${Math.round(med('phantom') * 100)}%`;
+      q('[data-med-best]').textContent = `200 块中位数 ${med('best').toFixed(2)}`;
+      const text = `第 ${w.week} 周：盲区排序 ${w.metrics.blind.toFixed(2)}，假高地占比 ${Math.round(w.metrics.phantom * 100)}%，已测最高值 ${w.metrics.best.toFixed(2)}`;
+      map.setAttribute('aria-label', text);
+      if (announce) status.textContent = text;
+      setDisabled(btnNext, w.week >= 8);
+      setDisabled(btnRun, w.week >= 8 && !timer);
+      drawChart();
+    }
+
+    function drawChart() {
+      const W = CHART_W;
+      const H = 190;
+      const m = { l: 36, r: 10, t: 10, b: 28 };
+      const [lo, hi] = RANGE[metric];
+      const sx = (wk: number) => m.l + (wk / 8) * (W - m.l - m.r);
+      const sy = (v: number) => H - m.b - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (H - m.t - m.b);
+      const ref = bands[shareKey(share())][metric];
+      const rnd = bands['random'][metric];
+      const frozen = engine.weeks[0].metrics[metric];
+      const live = engine.weeks.map((w, i) => [i, w.metrics[metric]] as const);
+      const upper = ref.map((r, i) => `${sx(i)},${sy(r[2])}`);
+      const lower = ref.map((r, i) => `${sx(i)},${sy(r[0])}`).reverse();
+      const ticks = metric === 'best' ? [0.4, 0.7, 1] : metric === 'blind' ? [0, 0.5, 1] : [0, 0.5, 1];
+      const fmt = (v: number) => (metric === 'phantom' ? `${Math.round(v * 100)}%` : v.toFixed(1));
+      const fs = `font-size:calc(11px * ${k})`;
+      const step = k > 1.25 ? 2 : 1; // 窄屏只标偶数周
+      chart.innerHTML =
+        ticks.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="rgba(13,11,11,.14)"/><text x="${m.l - 6}" y="${sy(v) + 4}" text-anchor="end" style="${fs}" fill="#5e5a54">${fmt(v)}</text>`).join('') +
+        Array.from({ length: 9 }, (_, i) => (i % step === 0 ? `<text x="${sx(i)}" y="${H - 8}" text-anchor="middle" style="${fs}" fill="#5e5a54">${i}</text>` : '')).join('') +
+        `<text x="${W - m.r}" y="${H - 22}" text-anchor="end" style="${fs}" fill="#5e5a54">周</text>` +
+        `<polygon points="${upper.concat(lower).join(' ')}" fill="#0d0b0b" opacity="0.14"/>` +
+        `<polyline points="${rnd.map((r, i) => `${sx(i)},${sy(r[1])}`).join(' ')}" fill="none" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"/>` +
+        `<line x1="${sx(0)}" x2="${sx(8)}" y1="${sy(frozen)}" y2="${sy(frozen)}" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3.5" stroke-linecap="round"/>` +
+        `<polyline points="${live.map(([i, v]) => `${sx(i)},${sy(v)}`).join(' ')}" fill="none" stroke="#0d0b0b" stroke-width="2.2" stroke-linejoin="round"/>` +
+        live.map(([i, v], idx) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="${idx === live.length - 1 ? 5 : 2.6}" fill="${idx === live.length - 1 ? '#e7141b' : '#0d0b0b'}"/>`).join('');
+    }
+
+    const measure = () => {
+      const w = chart.getBoundingClientRect().width;
+      const next = w > 0 ? Math.max(1, CHART_W / w) : 1;
+      if (Math.abs(next - k) > 0.05) {
+        k = next;
+        drawChart();
+      }
+    };
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+    ro?.observe(chart);
+    signal.addEventListener('abort', () => ro?.disconnect());
+
+    const stepOnce = (render = true) => {
+      if (engine.weeks.length > 8) return false;
+      engine.step(share());
+      if (render) draw(false);
+      return true;
+    };
+    const stop = (announce = false) => {
+      window.clearTimeout(timer);
+      timer = 0;
+      btnRun.textContent = '连跑到第 8 周';
+      setDisabled(btnRun, engine.weeks.length > 8);
+      if (announce) draw(true);
+    };
+
+    btnNext.addEventListener('click', () => { if (isOff(btnNext)) return; stop(); stepOnce(); draw(true); }, { signal });
+    btnRun.addEventListener('click', () => {
+      if (timer) return stop(true);
+      if (isOff(btnRun)) return;
+      if (reducedMotion()) { while (stepOnce(false)) {} draw(true); return; }
+      btnRun.textContent = '暂停';
+      const tick = () => { if (stepOnce()) timer = window.setTimeout(tick, 520); else stop(true); };
+      tick();
+    }, { signal });
+    btnReset.addEventListener('click', () => { stop(); engine = createEngine(terrain, seed); draw(true); }, { signal });
+    btnMap.addEventListener('click', () => {
+      stop();
+      let next = seed;
+      while (next === seed) next = POOL[Math.floor(Math.random() * POOL.length)];
+      seed = next;
+      terrain = makeTerrain(seed);
+      truthL = truthLayers(terrain);
+      engine = createEngine(terrain, seed);
+      draw(true);
+    }, { signal });
+    slider.addEventListener('input', () => { out.textContent = `${slider.value}%`; draw(false); }, { signal });
+    metricBtns.forEach((b) => b.addEventListener('click', () => {
+      metric = b.dataset.metric as Metric;
+      metricBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      drawChart();
+    }, { signal }));
+
+    onceVisible(root, () => { measure(); draw(false); }, signal);
+    return () => { window.clearTimeout(timer); };
+  });
+</script>
+
+<style is:global>
+  .f6 { display: flex; flex-direction: column; gap: 1.2rem; }
+  .f6-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1.1rem, 2.4vw, 2rem); align-items: start; }
+  .f6-stage { display: flex; flex-direction: column; gap: 0.7rem; }
+  .f6-map { width: 100%; height: auto; display: block; border: 1px solid var(--d-rule-mid); background: var(--d-paper); }
+  .f6-panel { display: flex; flex-direction: column; gap: 1.05rem; }
+  .f6-week { display: flex; flex-direction: column; gap: 0.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--d-rule-strong); }
+  .f6-week__n { font-size: 0.95rem; }
+  .f6-week__n b { font-size: 1.6rem; font-family: var(--font-display); }
+  .f6-week__sub { font-size: 0.84rem; color: var(--d-ink-2); line-height: 1.65; min-height: 3.3em; }
+  .f6-control { display: flex; flex-direction: column; gap: 0.35rem; }
+  .f6-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.92rem; font-weight: 500; }
+  .f6-out { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .f6-slider { position: relative; padding-top: 1.35rem; }
+  .f6-slider input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--d-ink); touch-action: pan-y; cursor: pointer; background: transparent; }
+  .f6-track-note { position: absolute; inset: 0 0 auto 0; height: 1.2rem; font-size: 0.75rem; color: var(--d-muted); pointer-events: none; }
+  .f6-track-note span { position: absolute; top: 0; border-bottom: 2px dashed #8b867d; text-align: center; line-height: 1.1; padding-bottom: 2px; white-space: nowrap; }
+  .f6-scale { display: flex; justify-content: space-between; gap: 0.6rem; font-size: 0.78rem; color: var(--d-muted); }
+  .f6-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .f6-buttons .daap-btn { padding-inline: 0.6rem; }
+  .f6 .daap-metrics.f6-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .f6-metrics small { display: block; font-size: 0.75rem; line-height: 1.4; }
+  .f6-chart-wrap { display: flex; flex-direction: column; gap: 0.55rem; }
+  .f6-chart { width: 100%; height: auto; display: block; }
+  .f6-chart text { font-family: var(--font-sans); }
+  .f6-chart-legend { gap: 0.3rem 0.9rem; font-size: 0.78rem; }
+
+  .f6-model { border-top: 1px solid var(--d-rule-strong); }
+  .f6-model > summary { cursor: pointer; padding: 0.8rem 0; min-height: 44px; font-weight: 500; font-size: 0.9rem; list-style: none; display: flex; align-items: center; gap: 0.6rem; }
+  .f6-model > summary::-webkit-details-marker { display: none; }
+  .f6-model > summary::before { content: '+'; font-family: var(--font-mono); color: var(--d-red-text); width: 1rem; }
+  .f6-model[open] > summary::before { content: '−'; }
+  .f6-model__body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; padding-bottom: 0.6rem; font-size: 0.86rem; line-height: 1.75; color: var(--d-ink-2); }
+  .f6-model__body ul { display: flex; flex-direction: column; gap: 0.5rem; }
+  .f6-model__body li { padding-left: 0.9rem; position: relative; }
+  .f6-model__body li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 4px; height: 4px; background: var(--d-ink); }
+  .f6-model__body b { color: var(--d-ink); font-weight: 600; }
+  .f6-h { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--d-muted); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .f6-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .f6-table th, .f6-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--d-rule); text-align: right; font-size: 0.82rem; }
+  .f6-table thead th { font-weight: 500; color: var(--d-muted); font-size: 0.78rem; border-bottom: 1px solid var(--d-rule-strong); white-space: nowrap; }
+  .f6-table th, .f6-table td { padding-inline: 0.35rem; }
+  .f6-table th:first-child, .f6-table td:first-child { text-align: left; }
+  .f6-table tbody th { font-weight: 500; color: var(--d-ink); }
+  .f6-table__static th, .f6-table__static td { color: var(--d-muted); font-style: italic; }
+
+  .daap .daap-btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+  .daap .daap-btn[aria-disabled='true']:hover { background: var(--d-ink); border-color: var(--d-ink); }
+  .daap .daap-btn--ghost[aria-disabled='true'], .daap .daap-btn--ghost[aria-disabled='true']:hover { background: transparent; color: var(--d-ink); border-color: var(--d-rule-mid); }
+
+  @media (max-width: 900px) {
+    .f6-main { grid-template-columns: 1fr; }
+    .f6-model__body { grid-template-columns: 1fr; gap: 1.2rem; }
+  }
+</style>

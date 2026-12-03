@@ -1,0 +1,36 @@
+---
+import '../../styles/daap.css';
+
+interface Props {
+  n?: string;
+  kicker?: string;
+  title: string;
+  dek?: string;
+  size?: 'text' | 'wide' | 'full';
+  note?: string;
+  id?: string;
+  label?: string;
+}
+
+const { n, kicker, title, dek, size = 'wide', note, id, label } = Astro.props;
+---
+
+<figure
+  class:list={['daap', 'daap-fig', size !== 'text' && `daap-${size}`]}
+  id={id ?? (n ? `fig-${n}` : undefined)}
+  aria-label={label ?? title}
+  data-toc-hide
+>
+  <div class="daap-fig__head">
+    {(n || kicker) && (
+      <div class="daap-kicker">
+        {n && <span class="daap-n">图 {n}</span>}
+        {kicker && <span>{kicker}</span>}
+      </div>
+    )}
+    <div class="daap-title">{title}</div>
+    {dek && <div class="daap-dek" set:html={dek} />}
+  </div>
+  <div class="daap-fig__body"><slot /></div>
+  {note && <figcaption class="daap-note" set:html={note} />}
+</figure>

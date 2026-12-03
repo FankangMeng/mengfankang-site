@@ -1,0 +1,22 @@
+---
+/**
+ * 全文共用的地形图层：只在页面里输出一次，图 2、4、6 用 <use> 引用，
+ * 避免同一份几何（约 75 KB）被重复写进 HTML。
+ */
+import '../../styles/daap.css';
+import { terrain, truthLayers, VIEW } from '../../lib/daap/scenes.ts';
+import { truthSvg, hatchPattern, frameSvg } from '../../lib/daap/draw.ts';
+
+const T = truthLayers(terrain());
+const defs =
+  `<clipPath id="daap-clip"><rect x="0" y="0" width="${VIEW.w}" height="${VIEW.h}"/></clipPath>` +
+  hatchPattern('daap-hatch') +
+  `<g id="daap-truth" clip-path="url(#daap-clip)">${truthSvg(T)}</g>` +
+  `<g id="daap-frame">${frameSvg()}</g>`;
+---
+
+<svg class="daap-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs set:html={defs} /></svg>
+
+<style is:global>
+  .daap-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>

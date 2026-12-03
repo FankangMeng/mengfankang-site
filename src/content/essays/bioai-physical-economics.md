@@ -6,6 +6,7 @@ date: 2026-11-27
 category: '深度专题'
 tags: ['BioAI', 'DNA合成', '高通量测量', 'DBTL', '物理经济学']
 summary: '当算力进入硅基毫秒时代，决定 BioAI 智能上限的不再是模型参数，而是 DBTL 分母里的两道物理墙——如何低成本无偏倚地写入复杂 DNA（Build），以及如何高通量定量化地读取生物表型（Test）。'
+series: '生物 AI 的物理经济学 · 第一篇'
 featured: true
 readingMinutes: 29
 sourceUrl: 'https://mp.weixin.qq.com/s/8Enl44Pioodtlhy3VGCfgA'

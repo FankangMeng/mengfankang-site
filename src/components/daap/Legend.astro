@@ -1,0 +1,28 @@
+---
+import '../../styles/daap.css';
+import { markPath } from '../../lib/daap/scenes.ts';
+---
+
+<section class="daap daap-legend-card" aria-label="读图说明">
+  <div class="daap-kicker"><span class="daap-n">读图说明</span><span>全文通用的符号</span></div>
+  <ul class="daap-legend-card__list">
+    <li><svg width="28" height="12" aria-hidden="true"><line x1="0" y1="6" x2="28" y2="6" stroke="#0d0b0b" stroke-width="1.6"></line></svg><span>墨线：真实地形（读者看得到，实验者看不到）</span></li>
+    <li><svg width="28" height="12" aria-hidden="true"><line x1="0" y1="6" x2="28" y2="6" stroke="#2f5fd6" stroke-width="2.2"></line></svg><span>钴蓝：模型认知，只用来表示“模型以为的样子”</span></li>
+    <li><svg width="28" height="14" aria-hidden="true"><circle cx="9" cy="7" r="5" fill="#e7141b"></circle><circle cx="22" cy="7" r="4.4" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.8"></circle></svg><span>实心 / 空心红点：测到的有效 / 阴性样本</span></li>
+    <li><svg width="28" height="16" aria-hidden="true"><path d={markPath('anchor', 4.6)} transform="translate(14 9)" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.8"></path></svg><span>红色三角：内参锚点，相当于测量基准点</span></li>
+    <li><svg width="28" height="14" aria-hidden="true"><rect x="0" y="1" width="28" height="12" fill="url(#daap-hatch)"></rect></svg><span>斜线：模型以为有功能、实际没有的“假高地”</span></li>
+    <li><svg width="28" height="18" aria-hidden="true"><line x1="8" y1="3" x2="8" y2="16" stroke="#e7141b" stroke-width="1.6"></line><path d="M8 3L20 6.5L8 10Z" fill="#e7141b"></path></svg><span>红旗：过去的项目留下的“赢家”</span></li>
+  </ul>
+  <p class="daap-legend-card__note">红色都是“测量者留在地图上的标记”。所有图都是示意或玩具模型，不是任何公司或实验的数据。</p>
+</section>
+
+<style is:global>
+  .feature-prose .daap-legend-card { margin-block: 0 2.4rem; padding: 1rem 1.2rem 1.05rem; border: 1px solid var(--d-rule-mid); background: var(--d-paper); }
+  .feature-prose .daap-legend-card .daap-legend-card__list { margin-top: 0.7rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 1.4rem; }
+  .feature-prose .daap-legend-card .daap-legend-card__list li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.84rem; line-height: 1.55; color: var(--d-ink-2); }
+  .feature-prose .daap-legend-card .daap-legend-card__list svg { flex: none; }
+  .feature-prose .daap-legend-card .daap-legend-card__note { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--d-rule); font-size: 0.8rem; line-height: 1.7; color: var(--d-muted); }
+  @media (max-width: 640px) {
+    .feature-prose .daap-legend-card .daap-legend-card__list { grid-template-columns: 1fr; }
+  }
+</style>

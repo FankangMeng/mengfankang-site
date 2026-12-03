@@ -22,6 +22,7 @@ RULE = (209, 207, 199)        # Hairline grid rule
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ESSAYS_DIR = ROOT / "src" / "content" / "essays"
+ART_DIR = ROOT / "public" / "images" / "essays"
 OUT_DIR = ROOT / "public" / "og"
 AVATAR_PATH = ROOT / "public" / "images" / "fankang-avatar.webp"
 VI_LOGO_SRC = ROOT.parent / "regenesis_vi_design" / "PNG" / "科技评论封面.png"
@@ -219,6 +220,72 @@ def render_card(
     print(f"Generated OG card: {out_path.name}")
 
 
+def render_card_art(
+    out_path: pathlib.Path,
+    *,
+    code: str,
+    category: str,
+    title: str,
+    subtitle: str,
+    date_str: str,
+    art_path: pathlib.Path,
+) -> None:
+    """带版画底图的分享卡：整幅地形图作背景，左侧压一块纸色面板放标题。"""
+    img = Image.new("RGBA", (W, H), BG + (255,))
+    art = Image.open(art_path).convert("RGB")
+    scale = max(W / art.width, H / art.height)
+    art = art.resize((int(art.width * scale), int(art.height * scale)), Image.Resampling.LANCZOS)
+    img.paste(art, ((W - art.width) // 2, (H - art.height) // 2))
+    draw = ImageDraw.Draw(img)
+    m = 44
+    pw = 612
+    draw.rectangle((m, m, m + pw, H - m), fill=SURFACE + (255,), outline=INK, width=2)
+
+    draw.ellipse((m + 28, m + 24, m + 42, m + 38), fill=SIGNAL)
+    f_mono = load_font(MONO, 17)
+    f_mono_b = load_font(MONO, 18)
+    draw.text((m + 54, m + 21), "MENGFANKANG.COM", fill=INK, font=f_mono_b)
+    meta = f"{code} · {date_str}"
+    draw.text((m + pw - 28 - draw.textlength(meta, font=f_mono), m + 22), meta, fill=MUTED, font=f_mono)
+    draw.line((m, m + 62, m + pw, m + 62), fill=RULE, width=2)
+
+    f_cat = load_font(SANS_MED, 20)
+    cat_y = m + 90
+    cat_w = int(draw.textlength(category, font=f_cat)) + 34
+    draw.rectangle((m + 32, cat_y, m + 32 + cat_w, cat_y + 38), fill=BG, outline=INK, width=1)
+    draw.rectangle((m + 32, cat_y, m + 38, cat_y + 38), fill=SIGNAL)
+    draw.text((m + 50, cat_y + 7), category, fill=INK, font=f_cat)
+
+    f_title = load_font(SERIF_BOLD, 58 if len(title) <= 10 else 50)
+    lines = wrap_text(draw, title, f_title, pw - 64, max_lines=3)
+    ty = cat_y + 70
+    lh = 78 if len(title) <= 10 else 66
+    for ln in lines:
+        draw.text((m + 32, ty), ln, fill=INK, font=f_title)
+        ty += lh
+    draw.rectangle((m + 32, ty + 6, m + 112, ty + 11), fill=SIGNAL)
+
+    f_sub = load_font(SANS_REG, 22)
+    sy = ty + 34
+    for ln in wrap_text(draw, subtitle, f_sub, pw - 64, max_lines=3):
+        draw.text((m + 32, sy), ln, fill=INK_2, font=f_sub)
+        sy += 34
+
+    bot = H - m - 62
+    draw.line((m, bot, m + pw, bot), fill=INK, width=2)
+    f_a = load_font(SANS_MED, 21)
+    draw.text((m + 32, bot + 18), "孟凡康 · Fankang Meng", fill=INK, font=f_a)
+    zh, r_, en = "再创丨", "R", "egenesis"
+    zw, rw, ew = (draw.textlength(t, font=f_a) for t in (zh, r_, en))
+    bx = m + pw - 32 - (zw + rw + ew)
+    draw.text((bx, bot + 18), zh, fill=INK, font=f_a)
+    draw.text((bx + zw, bot + 18), r_, fill=SIGNAL, font=f_a)
+    draw.text((bx + zw + rw, bot + 18), en, fill=INK, font=f_a)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(out_path, "PNG", optimize=True)
+    print(f"Generated OG card (art): {out_path.name}")
+
+
 def parse_frontmatter(path: pathlib.Path) -> dict[str, str]:
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\s*\n([\s\S]*?)\n---", text)
@@ -275,8 +342,20 @@ def main() -> int:
     )
 
     # All essays
-    for md in sorted(ESSAYS_DIR.glob("*.md")):
+    for md in sorted([*ESSAYS_DIR.glob("*.md"), *ESSAYS_DIR.glob("*.mdx")]):
         fm = parse_frontmatter(md)
+        art = ART_DIR / md.stem / "hero-wide.webp"
+        if art.exists():
+            render_card_art(
+                OUT_DIR / f"{md.stem}.png",
+                code=fm.get("idCode", "RG-000"),
+                category=fm.get("category", "文章"),
+                title=fm.get("title", md.stem),
+                subtitle=fm.get("subtitle") or fm.get("summary", ""),
+                date_str=fm.get("date", "2026").replace("-", "."),
+                art_path=art,
+            )
+            continue
         render_card(
             OUT_DIR / f"{md.stem}.png",
             code=fm.get("idCode", "RG-000"),

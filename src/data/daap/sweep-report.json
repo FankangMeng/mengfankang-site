@@ -1,0 +1,429 @@
+{
+  "forms": {
+    "median": {
+      "byproduct": {
+        "blind": 0.078,
+        "phantom": 0.708,
+        "best": 0.851
+      },
+      "commodity": {
+        "blind": 0.418,
+        "phantom": 0.588,
+        "best": 0.907
+      },
+      "product": {
+        "blind": 0.718,
+        "phantom": 0.171,
+        "best": 0.943
+      },
+      "random": {
+        "blind": 0.776,
+        "phantom": 0.159,
+        "best": 0.906
+      }
+    },
+    "H1_product_gt_byproduct": 1,
+    "H1_product_gt_commodity": 1,
+    "ref_product_gt_random_blind": 0.11,
+    "ref_product_gt_random_phantom": 0.415,
+    "H2_phantom_byproduct_gt_product": 1
+  },
+  "engine": {
+    "H3_blind_0p4_beats_0": 0.995,
+    "phantom_0p4_beats_0": 0.92,
+    "blind_0p4_beats_random": 0.295,
+    "best_0p4_beats_random": 0.785,
+    "best_0p4_beats_1": 0.875,
+    "blind_1_beats_0p4": 0.99,
+    "week8": {
+      "0": {
+        "blind": 0.528,
+        "best": 0.945,
+        "phantom": 0.379
+      },
+      "1": {
+        "blind": 0.82,
+        "best": 0.886,
+        "phantom": 0.111
+      },
+      "0.1": {
+        "blind": 0.616,
+        "best": 0.946,
+        "phantom": 0.259
+      },
+      "0.2": {
+        "blind": 0.683,
+        "best": 0.946,
+        "phantom": 0.198
+      },
+      "0.3": {
+        "blind": 0.712,
+        "best": 0.946,
+        "phantom": 0.178
+      },
+      "0.4": {
+        "blind": 0.732,
+        "best": 0.946,
+        "phantom": 0.16
+      },
+      "0.5": {
+        "blind": 0.754,
+        "best": 0.945,
+        "phantom": 0.16
+      },
+      "0.6": {
+        "blind": 0.77,
+        "best": 0.946,
+        "phantom": 0.149
+      },
+      "0.7": {
+        "blind": 0.786,
+        "best": 0.945,
+        "phantom": 0.147
+      },
+      "0.8": {
+        "blind": 0.798,
+        "best": 0.944,
+        "phantom": 0.131
+      },
+      "0.9": {
+        "blind": 0.816,
+        "best": 0.943,
+        "phantom": 0.119
+      },
+      "random": {
+        "blind": 0.757,
+        "best": 0.904,
+        "phantom": 0.183
+      }
+    }
+  },
+  "sensitivity": {
+    "噪声加倍": {
+      "forms": {
+        "byproduct": {
+          "blind": 0.061,
+          "phantom": 0.706,
+          "best": 0.86
+        },
+        "commodity": {
+          "blind": 0.409,
+          "phantom": 0.593,
+          "best": 0.906
+        },
+        "product": {
+          "blind": 0.719,
+          "phantom": 0.165,
+          "best": 0.943
+        },
+        "random": {
+          "blind": 0.778,
+          "phantom": 0.159,
+          "best": 0.9
+        }
+      },
+      "H1_product_gt_byproduct": 1,
+      "H1_product_gt_commodity": 1,
+      "H2": 1,
+      "engine": {
+        "0": {
+          "blind": 0.503,
+          "best": 0.945,
+          "phantom": 0.434
+        },
+        "1": {
+          "blind": 0.792,
+          "best": 0.886,
+          "phantom": 0.13
+        },
+        "0.4": {
+          "blind": 0.705,
+          "best": 0.945,
+          "phantom": 0.17
+        },
+        "random": {
+          "blind": 0.726,
+          "best": 0.919,
+          "phantom": 0.224
+        }
+      },
+      "H3": 0.988
+    },
+    "地形更平滑": {
+      "forms": {
+        "byproduct": {
+          "blind": 0.035,
+          "phantom": 0.711,
+          "best": 0.801
+        },
+        "commodity": {
+          "blind": 0.452,
+          "phantom": 0.58,
+          "best": 0.902
+        },
+        "product": {
+          "blind": 0.822,
+          "phantom": 0.133,
+          "best": 0.933
+        },
+        "random": {
+          "blind": 0.867,
+          "phantom": 0.122,
+          "best": 0.907
+        }
+      },
+      "H1_product_gt_byproduct": 1,
+      "H1_product_gt_commodity": 0.988,
+      "H2": 1,
+      "engine": {
+        "0": {
+          "blind": 0.626,
+          "best": 0.935,
+          "phantom": 0.33
+        },
+        "1": {
+          "blind": 0.904,
+          "best": 0.857,
+          "phantom": 0.072
+        },
+        "0.4": {
+          "blind": 0.842,
+          "best": 0.935,
+          "phantom": 0.124
+        },
+        "random": {
+          "blind": 0.854,
+          "best": 0.904,
+          "phantom": 0.148
+        }
+      },
+      "H3": 1
+    },
+    "地形更崎岖": {
+      "forms": {
+        "byproduct": {
+          "blind": 0.076,
+          "phantom": 0.698,
+          "best": 0.892
+        },
+        "commodity": {
+          "blind": 0.358,
+          "phantom": 0.62,
+          "best": 0.926
+        },
+        "product": {
+          "blind": 0.62,
+          "phantom": 0.234,
+          "best": 0.949
+        },
+        "random": {
+          "blind": 0.687,
+          "phantom": 0.204,
+          "best": 0.921
+        }
+      },
+      "H1_product_gt_byproduct": 1,
+      "H1_product_gt_commodity": 1,
+      "H2": 1,
+      "engine": {
+        "0": {
+          "blind": 0.458,
+          "best": 0.958,
+          "phantom": 0.486
+        },
+        "1": {
+          "blind": 0.71,
+          "best": 0.907,
+          "phantom": 0.168
+        },
+        "0.4": {
+          "blind": 0.635,
+          "best": 0.961,
+          "phantom": 0.214
+        },
+        "random": {
+          "blind": 0.648,
+          "best": 0.914,
+          "phantom": 0.256
+        }
+      },
+      "H3": 0.988
+    },
+    "固定长度尺度": {
+      "forms": {
+        "byproduct": {
+          "blind": 0.068,
+          "phantom": 0.706,
+          "best": 0.86
+        },
+        "commodity": {
+          "blind": 0.411,
+          "phantom": 0.587,
+          "best": 0.906
+        },
+        "product": {
+          "blind": 0.707,
+          "phantom": 0.17,
+          "best": 0.943
+        },
+        "random": {
+          "blind": 0.776,
+          "phantom": 0.151,
+          "best": 0.9
+        }
+      },
+      "H1_product_gt_byproduct": 1,
+      "H1_product_gt_commodity": 1,
+      "H2": 1,
+      "engine": {
+        "0": {
+          "blind": 0.531,
+          "best": 0.945,
+          "phantom": 0.467
+        },
+        "1": {
+          "blind": 0.83,
+          "best": 0.88,
+          "phantom": 0.098
+        },
+        "0.4": {
+          "blind": 0.737,
+          "best": 0.946,
+          "phantom": 0.181
+        },
+        "random": {
+          "blind": 0.754,
+          "best": 0.919,
+          "phantom": 0.199
+        }
+      },
+      "H3": 1
+    },
+    "零先验均值": {
+      "forms": {
+        "byproduct": {
+          "blind": 0.032,
+          "phantom": 0.306,
+          "best": 0.86
+        },
+        "commodity": {
+          "blind": 0.496,
+          "phantom": 0.397,
+          "best": 0.906
+        },
+        "product": {
+          "blind": 0.72,
+          "phantom": 0.165,
+          "best": 0.943
+        },
+        "random": {
+          "blind": 0.778,
+          "phantom": 0.156,
+          "best": 0.9
+        }
+      },
+      "H1_product_gt_byproduct": 1,
+      "H1_product_gt_commodity": 1,
+      "H2": 0.825,
+      "engine": {
+        "0": {
+          "blind": 0.596,
+          "best": 0.943,
+          "phantom": 0.131
+        },
+        "1": {
+          "blind": 0.815,
+          "best": 0.884,
+          "phantom": 0.104
+        },
+        "0.4": {
+          "blind": 0.728,
+          "best": 0.944,
+          "phantom": 0.151
+        },
+        "random": {
+          "blind": 0.763,
+          "best": 0.919,
+          "phantom": 0.167
+        }
+      },
+      "H3": 0.988
+    }
+  },
+  "anchorCost": {
+    "0.08": {
+      "anchors": {
+        "blind": 0.728,
+        "phantom": 0.155,
+        "best": 0.945
+      },
+      "none": {
+        "blind": 0.746,
+        "phantom": 0.131,
+        "best": 0.945
+      }
+    },
+    "0.2": {
+      "anchors": {
+        "blind": 0.728,
+        "phantom": 0.155,
+        "best": 0.945
+      },
+      "none": {
+        "blind": 0.578,
+        "phantom": 0.329,
+        "best": 0.944
+      }
+    }
+  },
+  "medianSeeds": [
+    {
+      "seed": 1118,
+      "score": 0.092
+    },
+    {
+      "seed": 1155,
+      "score": 0.149
+    },
+    {
+      "seed": 1167,
+      "score": 0.168
+    },
+    {
+      "seed": 1089,
+      "score": 0.171
+    },
+    {
+      "seed": 1121,
+      "score": 0.172
+    },
+    {
+      "seed": 1116,
+      "score": 0.173
+    },
+    {
+      "seed": 1153,
+      "score": 0.175
+    },
+    {
+      "seed": 1160,
+      "score": 0.176
+    },
+    {
+      "seed": 1137,
+      "score": 0.178
+    },
+    {
+      "seed": 1150,
+      "score": 0.18
+    },
+    {
+      "seed": 1170,
+      "score": 0.209
+    },
+    {
+      "seed": 1157,
+      "score": 0.211
+    }
+  ]
+}

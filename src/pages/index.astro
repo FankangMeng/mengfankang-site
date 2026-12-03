@@ -10,7 +10,10 @@ const allEssays = (await getCollection('essays')).sort(
 );
 
 const flagshipEssay =
-  allEssays.find((e) => e.id === 'bioai-physical-economics') ?? allEssays[0];
+  allEssays.find((e) => e.id === 'bio-data-as-a-product') ?? allEssays[0];
+const seriesFirst = allEssays.find((e) => e.id === 'bioai-physical-economics');
+const flagshipDate = flagshipEssay.data.date;
+const flagshipHero = flagshipEssay.data.hero;
 
 // Curated featured essays for the homepage (excluding the flagship spotlighted right above)
 const selectedEssays = allEssays
@@ -59,7 +62,7 @@ function formatDate(d: Date) {
               <span style="font-family:var(--font-mono);">→ {String(allEssays.length).padStart(2, '0')}</span>
             </a>
             <a href={`/essays/${flagshipEssay.id}`} class="btn-ghost">
-              <span>生物 AI 的物理经济学</span>
+              <span>{flagshipEssay.data.title}</span>
               <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -165,20 +168,20 @@ function formatDate(d: Date) {
           <span class="section-num">01 // FEATURED MONOGRAPH</span>
           <h2 class="section-heading">重点长文专题</h2>
         </div>
-        <span class="mono-label">{flagshipEssay.data.idCode} · 2026.11</span>
+        <span class="mono-label">{flagshipEssay.data.idCode} · {flagshipDate.getUTCFullYear()}.{String(flagshipDate.getUTCMonth() + 1).padStart(2, '0')}</span>
       </div>
 
       <div class="monograph-grid">
         <div class="monograph-left">
           <div class="monograph-meta-row">
-            <span class="vi-date-stamp" aria-label="发布日期 2026年11月27日">
-              <span class="stamp-day">27</span>
-              <span class="stamp-month">/11</span>
-              <span class="stamp-year">2026</span>
+            <span class="vi-date-stamp" aria-label={`发布日期 ${flagshipDate.getUTCFullYear()}年${flagshipDate.getUTCMonth() + 1}月${flagshipDate.getUTCDate()}日`}>
+              <span class="stamp-day">{String(flagshipDate.getUTCDate()).padStart(2, '0')}</span>
+              <span class="stamp-month">/{String(flagshipDate.getUTCMonth() + 1).padStart(2, '0')}</span>
+              <span class="stamp-year">{flagshipDate.getUTCFullYear()}</span>
             </span>
             <div>
               <div class="mono-label" style="color:var(--signal);margin-bottom:0.35rem;">
-                ● FLAGSHIP ESSAY · BIO-AI PHYSICAL ECONOMICS
+                ● FLAGSHIP ESSAY · DATA AS A PRODUCT
               </div>
               <h3 class="monograph-title">
                 <a href={`/essays/${flagshipEssay.id}`}>《{flagshipEssay.data.title}》</a>
@@ -191,14 +194,14 @@ function formatDate(d: Date) {
 
           <div class="monograph-pillars">
             <div class="pillar-item">
-              <span class="mono-label" style="color:var(--signal);">PART I // BUILD</span>
-              <strong>物理 Token 的经济学</strong>
-              <span>拆解自然序列的“幸存者偏差”与长链 DNA 合成的八个数量级断层。</span>
+              <span class="mono-label" style="color:var(--signal);">PART I // 为什么难卖</span>
+              <strong>卖实验副产品，卖不出产品的价格</strong>
+              <span>四层价值链，三种数据形态，以及按工时定价、排他性困境这些结构性难题。</span>
             </div>
             <div class="pillar-item">
-              <span class="mono-label" style="color:var(--signal);">PART II // TEST</span>
-              <strong>重新发明生物学测量</strong>
-              <span>破除机械臂自动化幻觉，构建多保真度分层实验与校准体系。</span>
+              <span class="mono-label" style="color:var(--signal);">PART II // 怎样做成产品</span>
+              <strong>五个要素，和什么会改变我们的看法</strong>
+              <span>从数据契约到闭环引擎，从“台积电式”分工到以模型效用为锚的验收。</span>
             </div>
           </div>
 
@@ -207,31 +210,28 @@ function formatDate(d: Date) {
               <span>阅读全文</span>
               <span aria-hidden="true">→</span>
             </a>
-            {flagshipEssay.data.sourceUrl && (
-              <a
-                href={flagshipEssay.data.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-ghost"
-              >
-                <span>微信公众号原文 ↗</span>
+            {seriesFirst && (
+              <a href={`/essays/${seriesFirst.id}`} class="btn-ghost">
+                <span>系列第一篇：{seriesFirst.data.title}</span>
+                <span aria-hidden="true">→</span>
               </a>
             )}
           </div>
         </div>
 
         <a href={`/essays/${flagshipEssay.id}`} class="monograph-visual">
-          <div class="visual-label mono-label">FIG 01 // DIGITAL-PHYSICAL IMPEDANCE MISMATCH</div>
+          <div class="visual-label mono-label">FIG 00 // THE UNSURVEYED TERRAIN</div>
           <div class="visual-frame">
-            <img
-              src="/images/essays/bioai-physical-economics/fig_01.webp"
-              alt="生物 AI 的物理经济学：数字-物理失配"
-            />
+            {flagshipHero ? (
+              <img src={flagshipHero.wide} alt={flagshipHero.alt} width="2400" height="1200" />
+            ) : (
+              <img src="/images/essays/bioai-physical-economics/fig_01.webp" alt="生物 AI 的物理经济学：数字-物理失配" />
+            )}
           </div>
           <div class="formula-banner">
-            <span class="mono-label">FIRST-PRINCIPLES EQUATION</span>
+            <span class="mono-label">READING NOTE</span>
             <p class="formula-text">
-              BioAI 学习速率 ∝ [ 单位有效信息增益 / (Build 成本 + Test 成本) ] × (1 / 闭环延迟)
+              一片虚构的“序列–功能地形”。读完全文，这张地图会被逐步画完；文中的交互图可以自己动手。
             </p>
           </div>
         </a>

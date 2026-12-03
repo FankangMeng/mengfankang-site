@@ -1,0 +1,420 @@
+---
+import Figure from './Figure.astro';
+import { buildFormsScene, markPath, VIEW, type Mark } from '../../lib/daap/scenes.ts';
+import { STY, markStyle } from '../../lib/daap/svg-style.ts';
+import { PRODUCT_ANCHORS } from '../../lib/daap/sim.ts';
+import report from '../../data/daap/sweep-report.json';
+
+const scene = buildFormsScene();
+const { truth: T } = scene;
+const tau = scene.t.tau;
+const [byp, com, pro] = scene.forms;
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const num = (v: number) => v.toFixed(2);
+
+const names = { byproduct: '实验副产品', commodity: '静态数据商品', product: '工程化数据产品' } as const;
+const short = { byproduct: '副产品', commodity: '静态商品', product: '数据产品' } as const;
+
+// 原文的对比表（保持原意，逐行）
+const rows = [
+  {
+    k: '产生初衷',
+    byproduct: '传统项目寻找 1 个赢家分子时顺手留下的记录',
+    commodity: '汇集、清洗历史文献或既有队列样本后打包出售',
+    product: '直接以提升模型泛化能力或决策确定性为唯一目标而设计和生产',
+  },
+  {
+    k: '数据覆盖特征',
+    byproduct: '充满幸存者偏差，极度缺乏失败与边界样本',
+    commodity: '静态记录“过去发生过的事”，存量有限',
+    product: '主动干预（active intervention），覆盖强、中、弱和关键负样本边界',
+  },
+  {
+    k: '跨批次可比性',
+    byproduct: '极低：随人、随实验室、随缓冲液剧烈漂移',
+    commodity: '中等：异源拼接仍潜藏严重的批次断层',
+    product: '极高：统一协议、内参锚点标定、完整方差与物理溯源',
+  },
+  {
+    k: '价值折旧曲线',
+    byproduct: '项目结束即失去复用价值',
+    commodity: '一旦被开源模型吸收，或卖过一轮，边际价值骤降',
+    product: '嵌入闭环动态生成，随模型演进持续产生增量价值',
+  },
+];
+
+const steps = [
+  {
+    key: 'truth',
+    kicker: '0 · 同一片地形',
+    title: '实验者看不到这张图',
+    body: `墨线是真实的序列–功能地形，沙色是高于活性阈值的“陆地”。三种交付物共用这片地形，也共用同样 ${byp.tested} 个构建名额。它们的区别只在于：孔位怎么选、结果怎么记、怎么校准。`,
+  },
+  {
+    key: 'byproduct',
+    kicker: '1 · 实验副产品',
+    title: '只记录了山顶附近的胜者',
+    body: `项目从一个已知的命中出发，沿山坡一点点往上爬。${byp.tested} 个孔${byp.positives === byp.tested ? '全都' : '几乎都'}落在同一座山头上，读数${byp.positives === byp.tested ? '全都' : '大多'}高于阈值。从来没有孔去过悬崖，也没去过远处。模型只见过这一块，于是认为别处也差不多：阴影处是它以为有功能、实际没有的“假高地”。`,
+  },
+  {
+    key: 'commodity',
+    kicker: '2 · 静态数据商品',
+    title: '每一块都画对了，拼起来却对不上',
+    body: `四个来源（四种标记）各测了一小块区域，增益和偏移各不相同，也没有共同的内参。模型对每一块都有一点了解，但同一个高度在不同来源里读数差了一截，接缝处互相矛盾，盲区依然很大。`,
+  },
+  {
+    key: 'product',
+    kicker: '3 · 工程化数据产品',
+    title: '同样的孔，花在了信息量最大的地方',
+    body: `${PRODUCT_ANCHORS} 个内参锚点（三角）每一轮都重复测量，共占 ${PRODUCT_ANCHORS * 4} 个孔，用来扣除各轮随机的批次偏移；其余几轮由模型挑选：一部分去往最不确定的区域，一部分去往预测的功能边界。模型现在大致知道哪里是山、哪里是悬崖。这是校准的成本，也是它与随机撒点的区别之一。`,
+  },
+] as const;
+
+const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 : 5.8), style: markStyle(m.shape, m.filled) });
+---
+
+<Figure
+  n="2"
+  kicker="三种数据形态 · 难题一"
+  title="同样 96 个孔，模型看到的世界完全不同"
+  dek="往下滚动，或点上方按钮切换。三种交付物共用同一片虚构地形和同样的构建名额，下方是模型仅凭各自数据“想象”出的地形。"
+  size="full"
+  note={`<b>这是一个玩具模型，不是实测。</b>地形是二维示意投影；模型是高斯过程回归（Matérn 5/2），先验均值取训练数据均值。“盲区排序”指远离历史数据的区域里，模型预测与真值的 Spearman 相关。副产品形态“从一个命中出发局部爬山”是按定义构造的，它差在只采了一座山头；静态商品的四个来源带有未校正的增益与偏移；数据产品形态每一轮都有随机的批次偏移，由重复测量的锚点扣除，锚点占掉 ${PRODUCT_ANCHORS * 4} 个孔。200 块地形是同一种地貌结构的随机变体（历史山头较低，更高的山峰在远处并隔着失活区），所以“数据产品优于另外两种”在这些地形上几乎总是成立，这是构造使然，不是独立检验。<b>作为对照，</b>同样 96 个均匀随机孔（单一批次、没有批次效应、不含校准成本）的盲区排序中位数是 ${num(report.forms.median.random.blind)}，高于数据产品形态的 ${num(report.forms.median.product.blind)}：在这个二维玩具里，起作用的是覆盖面和共同的尺度，而不是主动选点。默认展示的是表现最接近中位数的一块（种子 ${scene.t.seed}）。`}
+>
+  <div class="f2" data-f2>
+    <!-- 共用图层：地形与各形态的模型认知，只定义一次，舞台和小图用 <use> 引用 -->
+    <svg class="f2-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        {scene.forms.map((f) => (
+          <g id={`f2-model-${f.key}`} clip-path="url(#daap-clip)">
+            <path d={f.layers.phantom} fill="url(#daap-hatch)" fill-rule="evenodd" style={STY.phantom}></path>
+            <path d={f.layers.levels} style={STY.mLevels}></path>
+            <path d={f.layers.claimed} style={STY.mClaimed}></path>
+          </g>
+        ))}
+        {scene.forms.map((f) => (
+          <g id={`f2-marks-${f.key}`}>
+            {f.unrecorded.map((m) => (
+              <path d={markPath('cross', 5.6)} transform={`translate(${m.x} ${m.y})`} style={STY.cross}></path>
+            ))}
+            {f.marks.map((m) => {
+              const o = markOf(m);
+              return <path d={o.d} transform={`translate(${m.x} ${m.y})`} style={o.style}></path>;
+            })}
+          </g>
+        ))}
+      </defs>
+    </svg>
+
+    <div class="f2-inner">
+      <ul class="daap-legend f2-legend-m" aria-label="图例">
+        <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
+        <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
+        <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
+        <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+        <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
+        <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
+      </ul>
+      <div class="f2-layout">
+        <div class="f2-stage" data-state="product">
+          <div class="f2-stage__bar">
+            <div class="daap-seg daap-seg--nowrap" role="group" aria-label="切换数据形态">
+              <button type="button" data-go="truth" aria-pressed="false">真实地形</button>
+              <button type="button" data-go="byproduct" aria-pressed="false">副产品</button>
+              <button type="button" data-go="commodity" aria-pressed="false">静态商品</button>
+              <button type="button" data-go="product" aria-pressed="true">数据产品</button>
+            </div>
+          </div>
+
+          <svg class="f2-map" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-labelledby="f2-map-label" preserveAspectRatio="xMidYMid meet">
+            <title id="f2-map-label">一片虚构地形上，三种数据形态下的采样点与模型认知（示意）</title>
+            <rect x="0" y="0" width={VIEW.w} height={VIEW.h} class="sheet"></rect>
+            <use href="#daap-truth" class="layer-truth"></use>
+            {scene.forms.map((f) => (
+              <use href={`#f2-model-${f.key}`} class={`layer layer-model layer-${f.key}`}></use>
+            ))}
+            {scene.forms.map((f) => (
+              <use href={`#f2-marks-${f.key}`} class={`layer layer-marks layer-${f.key}`}></use>
+            ))}
+            <use href="#daap-frame"></use>
+          </svg>
+
+          <div class="f2-stage__foot">
+            <ul class="daap-legend" aria-label="图例">
+              <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
+              <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
+              <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
+              <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+              <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
+              <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
+            </ul>
+
+            <div class="daap-metrics f2-metrics" data-metrics>
+              {[byp, com, pro].map((f) => (
+                <dl class="f2-metric-set" data-for={f.key}>
+                  <div class="daap-metric">
+                    <dt>盲区排序</dt>
+                    <dd>{num(f.metrics.blind)}<small> / 1</small></dd>
+                  </div>
+                  <div class="daap-metric">
+                    <dt>假高地占比</dt>
+                    <dd>{pct(f.metrics.phantom)}</dd>
+                  </div>
+                  <div class="daap-metric">
+                    <dt>已测最高值</dt>
+                    <dd>{num(f.metrics.best)}</dd>
+                  </div>
+                </dl>
+              ))}
+              <dl class="f2-metric-set" data-for="truth">
+                <div class="daap-metric"><dt>盲区排序</dt><dd>—<small> 无模型</small></dd></div>
+                <div class="daap-metric"><dt>活性阈值</dt><dd>{num(tau)}</dd></div>
+                <div class="daap-metric"><dt>真实最高值</dt><dd>约 1.00</dd></div>
+              </dl>
+            </div>
+            <p class="daap-sr" role="status" data-status></p>
+          </div>
+        </div>
+
+        <ol class="f2-steps">
+          {steps.map((s) => (
+            <li class="f2-step" data-step={s.key}>
+              <div class="f2-step__card">
+                <div class="daap-kicker"><span>{s.kicker}</span></div>
+                <div class="f2-step__title">{s.title}</div>
+                <div class="f2-step__body">{s.body}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="f2-compare">
+        <div class="f2-compare__head">
+          <div class="daap-kicker"><span class="daap-n">对照</span><span>三种数据形态</span></div>
+          <div class="daap-dek">以下是原文的对比，并排放在各自的“模型认知”旁边。</div>
+        </div>
+        <div class="f2-cols">
+          {[byp, com, pro].map((f) => (
+            <section class={`f2-col f2-col--${f.key}`} aria-labelledby={`f2-col-${f.key}`}>
+              <svg class="f2-mini" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`${names[f.key]}：模型认知示意`}>
+                <rect x="0" y="0" width={VIEW.w} height={VIEW.h} class="sheet"></rect>
+                <use href="#daap-truth" class="layer-truth"></use>
+                <use href={`#f2-model-${f.key}`}></use>
+                <use href={`#f2-marks-${f.key}`}></use>
+                <use href="#daap-frame"></use>
+              </svg>
+              <div class="f2-col__name" id={`f2-col-${f.key}`}>{names[f.key]}</div>
+              <dl class="f2-col__rows">
+                {rows.map((r) => (
+                  <div class="f2-row">
+                    <dt>{r.k}</dt>
+                    <dd>{r[f.key]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="f2-col__nums">
+                <span>盲区排序能力 <b>{num(f.metrics.blind)}</b></span>
+                <span>假高地 <b>{pct(f.metrics.phantom)}</b></span>
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  import { mountAll, reducedMotion } from '../../lib/daap/mount.ts';
+
+  type State = 'truth' | 'byproduct' | 'commodity' | 'product';
+  const ORDER: State[] = ['truth', 'byproduct', 'commodity', 'product'];
+
+  mountAll('[data-f2]', (root, signal) => {
+    const stage = root.querySelector<HTMLElement>('.f2-stage')!;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.f2-step'));
+    const layout = root.querySelector<HTMLElement>('.f2-layout')!;
+    let current: State = 'product';
+    let manualStep = -1;
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const labels: Record<State, string> = { truth: '真实地形', byproduct: '实验副产品', commodity: '静态数据商品', product: '工程化数据产品' };
+
+    const set = (s: State) => {
+      current = s;
+      stage.dataset.state = s;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === s)));
+      root.querySelectorAll<HTMLElement>('.f2-metric-set').forEach((m) => (m.hidden = m.dataset.for !== s));
+    };
+    root.classList.add('is-live');
+    set('truth');
+
+    const mobile = () => window.matchMedia('(max-width: 900px)').matches;
+    const readingLine = () => {
+      if (!mobile()) return window.innerHeight * 0.5;
+      const r = stage.getBoundingClientRect();
+      return r.bottom + 90;
+    };
+
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const box = layout.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) return;
+        const line = readingLine();
+        let best = 0;
+        let bestDist = Infinity;
+        steps.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          const d = line < r.top ? r.top - line : line > r.bottom ? line - r.bottom : 0;
+          const c = Math.abs((r.top + r.bottom) / 2 - line);
+          const score = d * 4 + c * 0.01;
+          if (score < bestDist) {
+            bestDist = score;
+            best = i;
+          }
+        });
+        // 读完最后一步后，视线落在对照区时回到“数据产品”
+        const compare = root.querySelector<HTMLElement>('.f2-compare')!.getBoundingClientRect();
+        const target: State = ORDER[best];
+        // 手动选择后，保持到滚到另一个步骤为止
+        if (manualStep >= 0 && best === manualStep) return;
+        manualStep = -1;
+        if (target !== current) set(compare.top < window.innerHeight * 0.7 ? 'product' : target);
+      });
+    };
+    const activeStep = () => {
+      const line = readingLine();
+      let idx = 0;
+      steps.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) idx = i; });
+      return idx;
+    };
+    buttons.forEach((b) =>
+      b.addEventListener(
+        'click',
+        () => {
+          manualStep = activeStep();
+          set(b.dataset.go as State);
+          if (status) status.textContent = `当前显示：${labels[b.dataset.go as State]}`;
+        },
+        { signal },
+      ),
+    );
+    if (!reducedMotion()) {
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+      window.addEventListener('resize', onScroll, { passive: true, signal });
+      onScroll();
+    }
+    return () => cancelAnimationFrame(frame);
+  });
+</script>
+
+<style is:global>
+  /* ---- 画布 ---- */
+  .f2 .sheet { fill: var(--d-paper); }
+
+  /* ---- 布局 ---- */
+  .f2 { --hdr: 68px; padding-bottom: 0.5rem; }
+  .f2-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .f2-inner { max-width: 1180px; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+
+  .f2-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4.6fr);
+    gap: clamp(1.2rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .f2-stage {
+    position: sticky;
+    top: calc(var(--hdr) + 14px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-block: 0.4rem 0.6rem;
+    background: var(--d-paper);
+    z-index: 4;
+  }
+  .f2-stage__bar { display: flex; }
+  .f2-map { display: block; border: 1px solid var(--d-rule-mid); background: var(--d-paper); aspect-ratio: 4 / 3; width: min(100%, calc((100svh - 330px) * 4 / 3)); min-width: min(100%, 360px); height: auto; margin-inline: auto; }
+  .f2-stage__foot { display: flex; flex-direction: column; gap: 0.7rem; }
+  .f2-metrics { display: block; }
+  .f2-metric-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .f2-metric-set[hidden] { display: none; }
+  .f2:not(.is-live) .f2-metric-set:not([data-for='product']) { display: none; }
+  .f2 .f2-legend-m { display: none; margin-bottom: 0.6rem; }
+  .f2.is-live .f2-metrics .daap-metric dd { transition: opacity 0.3s; }
+
+  /* 舞台状态：层的显隐 */
+  .f2 .layer { opacity: 0; transition: opacity 0.55s ease; }
+  .f2 .layer-truth { transition: opacity 0.5s; }
+  .f2 .f2-stage[data-state='byproduct'] .layer-byproduct,
+  .f2 .f2-stage[data-state='commodity'] .layer-commodity,
+  .f2 .f2-stage[data-state='product'] .layer-product { opacity: 1; }
+  .f2 .f2-stage[data-state='truth'] .layer-truth { opacity: 1; }
+  .f2:not(.is-live) .layer-product { opacity: 1; }
+
+  /* ---- 步骤卡片 ---- */
+  .f2-steps { display: flex; flex-direction: column; }
+  .f2-step { min-height: 82vh; display: flex; align-items: center; outline: none; }
+  .f2-step:first-child { min-height: 70vh; }
+  .f2-step:last-child { min-height: 90vh; }
+  .f2-step__card {
+    background: var(--d-paper);
+    border: 1px solid var(--d-rule-mid);
+    border-top: 3px solid var(--d-ink);
+    padding: 1.1rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .f2-step__title { font-family: var(--font-serif); font-weight: 700; font-size: 1.22rem; line-height: 1.45; text-wrap: balance; }
+  .f2-step__body { font-size: 0.93rem; line-height: 1.85; color: var(--d-ink-2); text-wrap: pretty; }
+
+  /* ---- 对照 ---- */
+  .f2-compare { margin-top: clamp(1rem, 3vw, 2.5rem); padding-top: 1.2rem; border-top: 1px solid var(--d-rule-strong); }
+  .f2-compare__head { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1.1rem; }
+  .f2-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.2rem; border-top: 1px solid var(--d-rule-strong); }
+  .f2-col { position: relative; padding: 1.1rem 0 1.3rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .f2-col + .f2-col::before { content: ''; position: absolute; left: -1.1rem; top: 1.1rem; bottom: 1.3rem; width: 1px; background: var(--d-rule); }
+  .f2-mini { width: 100%; height: auto; display: block; border: 1px solid var(--d-rule-mid); }
+  .f2-col__name { font-family: var(--font-serif); font-weight: 700; font-size: 1.12rem; }
+  .f2-col__rows { display: flex; flex-direction: column; }
+  .f2-row { padding: 0.6rem 0; border-top: 1px solid var(--d-rule); display: grid; gap: 0.1rem; }
+  .f2-row dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--d-muted); }
+  .f2-row dd { font-size: 0.88rem; line-height: 1.7; color: var(--d-ink-2); }
+  .f2-col__nums { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.8rem; color: var(--d-muted); border-top: 1px solid var(--d-rule-strong); padding-top: 0.6rem; }
+  .f2-col__nums b { color: var(--d-ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  /* ---- 窄屏：舞台吸顶，卡片从下方经过 ---- */
+  @media (max-width: 900px) {
+    .f2-layout { grid-template-columns: 1fr; gap: 0; }
+    .f2-stage { top: var(--hdr); padding-block: 0.5rem 0.4rem; margin-inline: calc(-1 * clamp(1rem, 3vw, 2rem)); padding-inline: clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--d-rule-mid); }
+    .f2-stage__bar { overflow-x: auto; }
+    .f2-stage__foot { display: block; }
+    .f2-stage__foot .daap-legend { display: none; }
+    .f2-metrics .daap-metric { padding-block: 0.25rem; }
+    .f2-metrics .daap-metric dd { font-size: 1.02rem; }
+    .f2-metrics .daap-metric dt { font-size: 0.75rem; }
+    .f2 .f2-legend-m { display: flex; }
+    .f2-map { width: min(100%, calc(32svh * 4 / 3)); }
+    .f2-step, .f2-step:first-child, .f2-step:last-child { min-height: 60svh; align-items: flex-start; padding-top: 1.2rem; }
+    .f2-cols { grid-template-columns: 1fr; }
+    .f2-col + .f2-col::before { content: none; }
+    .f2-col { border-top: 1px solid var(--d-rule-strong); }
+    .f2-col:first-child { border-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .f2 { --hdr: 58px; }
+  }
+  /* 没有 JS 或减弱动效：不吸顶，卡片顺序阅读 */
+  .f2:not(.is-live) .f2-stage { position: static; }
+  @media (prefers-reduced-motion: reduce) {
+    .f2 .layer { transition: none; }
+    .f2-stage { position: static; }
+    .f2-step { min-height: 0 !important; padding-block: 1rem; }
+  }
+</style>

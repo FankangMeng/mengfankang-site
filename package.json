@@ -8,16 +8,25 @@
     "og": "python3 scripts/generate_og.py",
     "build": "python3 scripts/generate_og.py && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test:daap": "node --test \"scripts/daap/*.test.ts\"",
+    "sweep:daap": "node scripts/daap/sweep.ts",
+    "art:daap": "uv run scripts/art/render_terrain.py"
   },
   "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^5.7.0",
+    "d3-contour": "^4.0.3",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
+    "@types/d3-contour": "^3.0.6",
     "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

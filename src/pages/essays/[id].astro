@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RegenesisMark from '../../components/RegenesisMark.astro';
+import AuthorBanner from '../../components/essay/AuthorBanner.astro';
+import EssayPager from '../../components/essay/EssayPager.astro';
+import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
   const essays = (await getCollection('essays')).sort(
@@ -20,7 +22,9 @@ export async function getStaticPaths() {
 
 const { essay, prevEssay, nextEssay } = Astro.props;
 const { Content, headings } = await render(essay);
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const isFeature = essay.data.presentation === 'feature';
+const hero = essay.data.hero;
 
 function formatDate(d: Date) {
   const y = d.getFullYear();
@@ -34,7 +38,7 @@ function formatDate(d: Date) {
   title={`${essay.data.title} — 孟凡康 · 再创丨Regenesis`}
   description={essay.data.summary}
   activePath="essays"
-  hasMath={true}
+  hasMath={!isFeature}
   ogType="article"
   ogImage={`/og/${essay.id}.png`}
   publishedTime={essay.data.date.toISOString()}
@@ -45,25 +49,24 @@ function formatDate(d: Date) {
     <div class="progress-bar" id="reading-progress"></div>
   </div>
 
-  <!-- Essay Swiss Header Block -->
-  <article class="essay-article">
-    <header class="essay-header">
-      <div class="lab-shell">
-        <div class="breadcrumb-bar">
-          <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
-          <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
-        </div>
+  {isFeature ? (
+    <article class="feature" data-reader data-feature>
+      <header class="feature-head">
+        <div class="lab-shell">
+          <div class="breadcrumb-bar">
+            <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
+            <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
+          </div>
 
-        <div class="essay-header-stack">
-          <div class="essay-title-col reveal">
+          <div class="feature-title-block reveal">
             {essay.data.series && (
               <div class="series-pill">
                 <span class="signal-dot"></span>
                 <span>系列专题：{essay.data.series}</span>
               </div>
             )}
-            <h1 class="essay-title">{essay.data.title}</h1>
-            {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
+            <h1 class="feature-title">{essay.data.title}</h1>
+            {essay.data.subtitle && <p class="feature-dek">{essay.data.subtitle}</p>}
           </div>
 
           <dl class="essay-meta-bar reveal reveal-d1">
@@ -95,122 +98,181 @@ function formatDate(d: Date) {
             )}
           </dl>
         </div>
-      </div>
-    </header>
 
-    <!-- 2-Column Reading Layout -->
-    <div class="lab-shell">
-      <div class="reading-grid">
-        <!-- Sticky Left TOC & Metadata Rail -->
-        <aside class="reading-rail">
-          <div class="sticky-rail">
+        {hero && (
+          <figure class="feature-hero lab-shell">
+            <picture>
+              <source media="(max-width: 720px)" srcset={hero.tall} width="1080" height="1320" />
+              <img src={hero.wide} alt={hero.alt} width="2400" height="1200" fetchpriority="high" decoding="async" />
+            </picture>
+            {hero.caption && <figcaption class="feature-hero-cap">{hero.caption}</figcaption>}
+          </figure>
+        )}
+      </header>
+
+      <div class="feature-body">
+        <div class="feature-prose">
+          <Content />
+        </div>
+
+        <div class="feature-foot" data-toc-hide>
+          <AuthorBanner />
+          <EssayPager prev={prevEssay} next={nextEssay} />
+        </div>
+      </div>
+
+      {tocHeadings.length > 0 && (
+        <div class="feature-toc" data-feature-toc hidden>
+          <button type="button" class="feature-toc-btn" aria-expanded="false" aria-controls="feature-toc-panel">
+            <span class="mono-label feature-toc-label">目录</span>
+            <span class="feature-toc-current" data-toc-current>{tocHeadings[0].text}</span>
+          </button>
+          <nav id="feature-toc-panel" class="feature-toc-panel" aria-label="文章目录" hidden>
+            <ol class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-item toc-depth-${h.depth}`}>
+                  <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )}
+    </article>
+  ) : (
+    <article class="essay-article" data-reader>
+      <!-- Essay Swiss Header Block -->
+      <header class="essay-header">
+        <div class="lab-shell">
+          <div class="breadcrumb-bar">
+            <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
+            <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
+          </div>
+
+          <div class="essay-header-stack">
+            <div class="essay-title-col reveal">
+              {essay.data.series && (
+                <div class="series-pill">
+                  <span class="signal-dot"></span>
+                  <span>系列专题：{essay.data.series}</span>
+                </div>
+              )}
+              <h1 class="essay-title">{essay.data.title}</h1>
+              {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
+            </div>
+
+            <dl class="essay-meta-bar reveal reveal-d1">
+              <div class="meta-cell">
+                <dt class="mono-label">DATE</dt>
+                <dd>{formatDate(essay.data.date)}</dd>
+              </div>
+              <div class="meta-cell">
+                <dt class="mono-label">CATEGORY</dt>
+                <dd>{essay.data.category}</dd>
+              </div>
+              <div class="meta-cell">
+                <dt class="mono-label">READING</dt>
+                <dd>{essay.data.readingMinutes} 分钟阅读</dd>
+              </div>
+              <div class="meta-cell">
+                <dt class="mono-label">AUTHOR</dt>
+                <dd>{essay.data.author}</dd>
+              </div>
+              {essay.data.sourceUrl && (
+                <div class="meta-cell meta-cell--source">
+                  <dt class="mono-label">SOURCE</dt>
+                  <dd>
+                    <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                      微信公众号原文 ↗
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2-Column Reading Layout -->
+      <div class="lab-shell">
+        <div class="reading-grid">
+          <!-- Sticky Left TOC & Metadata Rail -->
+          <aside class="reading-rail">
+            <div class="sticky-rail">
+              {tocHeadings.length > 0 && (
+                <nav class="toc-box" aria-label="文章目录">
+                  <div class="mono-label toc-head">OUTLINE // 目录</div>
+                  <ol class="toc-list">
+                    {tocHeadings.map((h) => (
+                      <li class={`toc-item toc-depth-${h.depth}`}>
+                        <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+
+              <div class="rail-tags">
+                <div class="mono-label" style="margin-bottom:0.65rem;">KEYWORDS // 标签</div>
+                <div class="tag-cloud">
+                  {essay.data.tags.map((tag) => (
+                    <span class="tag-chip">#{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Reading Column -->
+          <div class="reading-body">
             {tocHeadings.length > 0 && (
-              <nav class="toc-box" aria-label="文章目录">
-                <div class="mono-label toc-head">OUTLINE // 目录</div>
-                <ol class="toc-list">
+              <details class="mobile-toc">
+                <summary class="mobile-toc-summary">
+                  <span class="mono-label" style="color:var(--ink-primary);">OUTLINE // 目录（{tocHeadings.length} 节）</span>
+                  <span class="mono-label mobile-toc-icon">+</span>
+                </summary>
+                <ol class="mobile-toc-list">
                   {tocHeadings.map((h) => (
                     <li class={`toc-item toc-depth-${h.depth}`}>
-                      <a href={`#${h.slug}`} data-toc-link={h.slug}>
-                        {h.text}
-                      </a>
+                      <a href={`#${h.slug}`}>{h.text}</a>
                     </li>
                   ))}
                 </ol>
-              </nav>
+              </details>
             )}
 
-            <div class="rail-tags">
-              <div class="mono-label" style="margin-bottom:0.65rem;">KEYWORDS // 标签</div>
-              <div class="tag-cloud">
-                {essay.data.tags.map((tag) => (
-                  <span class="tag-chip">#{tag}</span>
-                ))}
-              </div>
+            <div class="prose">
+              <Content />
             </div>
+
+            <AuthorBanner />
+            <EssayPager prev={prevEssay} next={nextEssay} />
           </div>
-        </aside>
-
-        <!-- Main Reading Column -->
-        <div class="reading-body">
-          {tocHeadings.length > 0 && (
-            <details class="mobile-toc">
-              <summary class="mobile-toc-summary">
-                <span class="mono-label" style="color:var(--ink-primary);">OUTLINE // 目录（{tocHeadings.length} 节）</span>
-                <span class="mono-label mobile-toc-icon">+</span>
-              </summary>
-              <ol class="mobile-toc-list">
-                {tocHeadings.map((h) => (
-                  <li class={`toc-item toc-depth-${h.depth}`}>
-                    <a href={`#${h.slug}`}>{h.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-
-          <div class="prose">
-            <Content />
-          </div>
-
-          <!-- VI-Inspired Author Signature Banner (echoing 作者信息.png) -->
-          <section class="author-vi-banner specimen-frame" aria-label="作者信息">
-            <div class="author-vi-left">
-              <img
-                src="/images/fankang-avatar.webp"
-                alt="孟凡康"
-                width="128"
-                height="128"
-                class="author-avatar"
-              />
-              <div>
-                <div class="author-name">孟凡康</div>
-                <div class="mono-label">WeChat@mengfankang2014</div>
-              </div>
-            </div>
-            <div class="author-vi-bio">
-              <p>
-                帝国理工学院生物工程博士，「再创丨Regenesis」创办者与主编，现为涌源合生联合创始人兼首席科学家。专注合成生物学、人工智能与太空探索交叉领域，希望结合生物技术拓展人类文明足迹。
-              </p>
-            </div>
-            <div class="author-vi-mark">
-              <RegenesisMark size={42} withBadge={true} />
-            </div>
-          </section>
-
-          <!-- Prev / Next Navigation -->
-          <nav class="essay-pager" aria-label="上下篇切换">
-            {prevEssay ? (
-              <a href={`/essays/${prevEssay.id}`} class="pager-cell">
-                <span class="mono-label">← EARLIER // {prevEssay.data.idCode}</span>
-                <strong>{prevEssay.data.title}</strong>
-              </a>
-            ) : (
-              <div class="pager-cell pager-cell--empty">
-                <span class="mono-label">← EARLIER</span>
-                <span>已是归档首篇</span>
-              </div>
-            )}
-
-            {nextEssay ? (
-              <a href={`/essays/${nextEssay.id}`} class="pager-cell pager-cell--next">
-                <span class="mono-label">NEWER // {nextEssay.data.idCode} →</span>
-                <strong>{nextEssay.data.title}</strong>
-              </a>
-            ) : (
-              <div class="pager-cell pager-cell--next pager-cell--empty">
-                <span class="mono-label">NEWER →</span>
-                <span>已是最新文章</span>
-              </div>
-            )}
-          </nav>
         </div>
       </div>
-    </div>
-  </article>
+    </article>
+  )}
 </BaseLayout>
 
 <script>
+  // 阅读器：进度条、目录高亮、图片放大。立即挂载，并在 ClientRouter 换页后重新挂载；
+  // 以 data-bound 防止同一页重复绑定，换页前统一取消监听。
+  let controller: AbortController | null = null;
+
   function initReader() {
+    const root = document.querySelector<HTMLElement>('[data-reader]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    controller?.abort();
+    const ac = new AbortController();
+    controller = ac;
+    const { signal } = ac;
+
     const progressBar = document.getElementById('reading-progress');
     const updateProgress = () => {
       if (!progressBar) return;
@@ -219,35 +281,85 @@ function formatDate(d: Date) {
       const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
       progressBar.style.width = `${pct}%`;
     };
-    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('scroll', updateProgress, { passive: true, signal });
     updateProgress();
+
+    // 通栏图宽度用不含滚动条的视口宽度
+    const setVw = () => document.documentElement.style.setProperty('--d-vw', `${document.documentElement.clientWidth}px`);
+    setVw();
+    window.addEventListener('resize', setVw, { passive: true, signal });
 
     // TOC Active Scroll Spy
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-    if (!links.length) return;
-
     const headingEls = links
       .map((a) => document.getElementById(a.dataset.tocLink || ''))
       .filter((el): el is HTMLElement => Boolean(el));
+    const currentLabel = document.querySelector<HTMLElement>('[data-toc-current]');
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            links.forEach((l) => l.classList.remove('is-current'));
-            const active = links.find((l) => l.dataset.tocLink === entry.target.id);
-            active?.classList.add('is-current');
+    if (headingEls.length) {
+      let raf = 0;
+      const updateCurrent = () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          let cur = headingEls[0];
+          for (const el of headingEls) {
+            if (el.getBoundingClientRect().top <= 140) cur = el;
+            else break;
           }
+          let label = '';
+          links.forEach((l) => {
+            const on = l.dataset.tocLink === cur.id;
+            l.classList.toggle('is-current', on);
+            if (on && !label) label = l.textContent ?? '';
+          });
+          if (currentLabel && label) currentLabel.textContent = label;
         });
-      },
-      { rootMargin: '-90px 0px -70% 0px' }
-    );
+      };
+      window.addEventListener('scroll', updateCurrent, { passive: true, signal });
+      window.addEventListener('resize', updateCurrent, { passive: true, signal });
+      updateCurrent();
+      signal.addEventListener('abort', () => cancelAnimationFrame(raf));
+    }
 
-    headingEls.forEach((el) => observer.observe(el));
+    // 专题版式：悬浮目录
+    const toc = document.querySelector<HTMLElement>('[data-feature-toc]');
+    if (toc) {
+      const btn = toc.querySelector<HTMLButtonElement>('.feature-toc-btn')!;
+      const panel = toc.querySelector<HTMLElement>('.feature-toc-panel')!;
+      const prose = document.querySelector<HTMLElement>('.feature-prose');
+      const setOpen = (open: boolean) => {
+        btn.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      };
+      btn.addEventListener('click', () => setOpen(panel.hidden), { signal });
+      panel.addEventListener('click', (ev) => {
+        if ((ev.target as HTMLElement).closest('a')) setOpen(false);
+      }, { signal });
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } }, { signal });
+      document.addEventListener('click', (ev) => { if (!toc.contains(ev.target as Node)) setOpen(false); }, { signal });
 
-    // Lightweight Click-to-Zoom for High-Res Essay Figures
-    const imgs = document.querySelectorAll<HTMLImageElement>('.prose img');
-    imgs.forEach((img) => {
+      let showRaf = 0;
+      const show = () => {
+        cancelAnimationFrame(showRaf);
+        showRaf = requestAnimationFrame(() => {
+          const started = prose ? prose.getBoundingClientRect().top < window.innerHeight * 0.4 : false;
+          let covered = false;
+          document.querySelectorAll('[data-toc-hide]').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15) covered = true;
+          });
+          toc.hidden = !started || covered;
+          if (toc.hidden) setOpen(false);
+        });
+      };
+      window.addEventListener('scroll', show, { passive: true, signal });
+      window.addEventListener('resize', show, { passive: true, signal });
+      show();
+      signal.addEventListener('abort', () => cancelAnimationFrame(showRaf));
+    }
+
+    // Lightweight Click-to-Zoom for High-Res Essay Figures（仅限段落里的插图；交互图自己处理）
+    document.querySelectorAll<HTMLImageElement>('.prose p > img').forEach((img) => {
       img.addEventListener('click', () => {
         const overlay = document.createElement('div');
         overlay.style.cssText =
@@ -272,10 +384,11 @@ function formatDate(d: Date) {
         overlay.addEventListener('click', close);
         document.addEventListener('keydown', onKey);
         document.body.appendChild(overlay);
-      });
+      }, { signal });
     });
   }
 
+  document.addEventListener('astro:before-swap', () => controller?.abort());
   initReader();
   document.addEventListener('astro:page-load', initReader);
 </script>
@@ -517,83 +630,6 @@ function formatDate(d: Date) {
     gap: 0.55rem;
   }
 
-  /* Author VI Signature Banner */
-  .author-vi-banner {
-    margin-top: 4rem;
-    padding: 1.6rem 1.75rem;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1.5rem;
-    align-items: center;
-  }
-
-  .author-vi-left {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .author-avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center 15%;
-    border: 1px solid var(--rule-mid);
-  }
-
-  .author-name {
-    font-family: var(--font-serif);
-    font-size: 1.12rem;
-    font-weight: 700;
-    margin-bottom: 0.15rem;
-  }
-
-  .author-vi-bio p {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-secondary);
-    line-height: 1.7;
-  }
-
-  /* Pager */
-  .essay-pager {
-    margin-top: 2.25rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-top: 1px solid var(--rule-strong);
-    border-bottom: 1px solid var(--rule-strong);
-  }
-
-  .pager-cell {
-    padding: 1.35rem 1.25rem 1.35rem 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    transition: background-color 0.2s ease;
-  }
-
-  .pager-cell--next {
-    padding: 1.35rem 0 1.35rem 1.25rem;
-    border-left: 1px solid var(--rule);
-    text-align: right;
-  }
-
-  .pager-cell strong {
-    font-family: var(--font-serif);
-    font-size: 0.98rem;
-    line-height: 1.45;
-  }
-
-  .pager-cell:not(.pager-cell--empty):hover strong {
-    color: var(--signal);
-  }
-
-  .pager-cell--empty {
-    color: var(--ink-muted);
-    font-size: 0.88rem;
-  }
-
   @media (max-width: 980px) {
     .essay-header {
       padding: 1.5rem 0 1.85rem;
@@ -633,21 +669,155 @@ function formatDate(d: Date) {
     .mobile-toc {
       display: block;
     }
-    .author-vi-banner {
-      grid-template-columns: 1fr;
-      padding: 1.25rem;
+  }
+
+  /* ======================================================================
+     专题版式（layout: feature）：居中正文，插图可加宽或通栏
+     ====================================================================== */
+  /* 专题页的辅助文字用更深一档的灰，满足 4.5:1 的对比度 */
+  .feature {
+    --ink-muted: #5e5a54;
+  }
+
+  .feature-head {
+    padding: 2rem 0 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .feature-title-block {
+    max-width: 980px;
+    padding-bottom: 1.6rem;
+  }
+
+  .feature-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 6.4vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .feature-dek {
+    margin: 1.1rem 0 0;
+    max-width: 46rem;
+    font-size: clamp(1.02rem, 1.6vw, 1.22rem);
+    line-height: 1.75;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+
+  .feature-head .essay-meta-bar {
+    margin-bottom: 1.6rem;
+  }
+
+  .feature-hero {
+    margin: 0 auto;
+    padding-bottom: 0;
+  }
+
+  .feature-hero picture,
+  .feature-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .feature-hero-cap {
+    padding: 0.7rem 0 1.2rem;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--ink-muted);
+    max-width: 52rem;
+  }
+
+  .feature-body {
+    padding-inline: var(--gutter);
+    padding-top: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .feature-foot {
+    max-width: 700px;
+    margin-inline: auto;
+    padding-bottom: 1rem;
+  }
+
+  /* 悬浮目录 */
+  .feature-toc {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 1.1rem;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+  .feature-toc[hidden] {
+    display: none;
+  }
+
+  .feature-toc-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    max-width: min(20rem, calc(100vw - 2 * var(--gutter)));
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    background: var(--ink-primary);
+    color: var(--ink-inverse);
+    border: 1px solid var(--ink-primary);
+    font: 500 0.82rem/1.3 var(--font-sans);
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(13, 11, 11, 0.22);
+  }
+  .feature-toc-btn:hover {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+  .feature-toc-label {
+    color: var(--ink-inverse);
+    opacity: 0.8;
+    flex: none;
+  }
+  .feature-toc-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .feature-toc-panel {
+    width: min(23rem, calc(100vw - 2 * var(--gutter)));
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+    padding: 1rem 1.1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 14px 40px rgba(13, 11, 11, 0.22);
+  }
+  .feature-toc-panel[hidden] {
+    display: none;
+  }
+  .feature-toc-panel .toc-list {
+    max-height: none;
+    gap: 0.2rem;
+  }
+  .feature-toc-panel .toc-item a {
+    padding-block: 0.4rem;
+  }
+
+  @media (max-width: 720px) {
+    .feature-head {
+      padding-top: 1.4rem;
     }
-    .author-vi-mark {
-      display: none;
+    .feature-title-block {
+      padding-bottom: 1.2rem;
     }
-    .essay-pager {
-      grid-template-columns: 1fr;
-    }
-    .pager-cell--next {
-      padding-left: 0;
-      border-left: none;
-      border-top: 1px solid var(--rule);
-      text-align: left;
+    .feature-toc {
+      bottom: 0.7rem;
     }
   }
 </style>

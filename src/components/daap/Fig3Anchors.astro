@@ -1,0 +1,291 @@
+---
+import Figure from './Figure.astro';
+import { rng, gauss } from '../../lib/daap/sim.ts';
+import { INK, RED, PAPER } from '../../lib/daap/svg-style.ts';
+import { markPath } from '../../lib/daap/scenes.ts';
+
+/* ---------- 虚构数据：两个实验室测同一组 8 个内参锚点 ---------- */
+const rand = rng(2026);
+const ref = [0.3, 1, 3, 10, 30, 100, 300, 1000];
+const lg = (v: number) => Math.log10(v);
+const noisy = (a: number, b: number, s: number, x: number) => a * lg(x) + b + gauss(rand) * s;
+const A = { a: 1.0, b: 0.03, s: 0.035 };
+const B = { a: 0.82, b: 0.55, s: 0.045 };
+const yA = ref.map((x) => noisy(A.a, A.b, A.s, x));
+const yB = ref.map((x) => noisy(B.a, B.b, B.s, x));
+
+// 最小二乘：log(读数) = a·log(参考值) + b
+function fitLine(xs: number[], ys: number[]) {
+  const n = xs.length;
+  const mx = xs.reduce((s, v) => s + v, 0) / n;
+  const my = ys.reduce((s, v) => s + v, 0) / n;
+  const sxx = xs.reduce((s, v) => s + (v - mx) ** 2, 0);
+  const sxy = xs.reduce((s, v, i) => s + (v - mx) * (ys[i] - my), 0);
+  const a = sxy / sxx;
+  return { a, b: my - a * mx };
+}
+const lx = ref.map(lg);
+const fA = fitLine(lx, yA);
+const fB = fitLine(lx, yB);
+const cal = (f: { a: number; b: number }, ly: number) => (ly - f.b) / f.a;
+
+// 对温度敏感的变体：37 °C 下实际变弱约 6 倍（只发生在乙的条件里），锚点修不掉
+const S_REF = 20;
+const sB = noisy(B.a, B.b, 0, S_REF) + B.a * 0.78;
+
+// 两个“10 nM”
+const ab = { A: lg(10), B: lg(10) };
+const abCal = { A: cal(fA, ab.A), B: cal(fB, ab.B) };
+const ratio = 10 ** Math.abs(abCal.A - abCal.B);
+const fmtNm = (lv: number) => {
+  const v = 10 ** lv;
+  return v >= 100 ? `${Math.round(v)}` : v >= 10 ? v.toFixed(0) : v.toFixed(1);
+};
+const sErrB = 10 ** (cal(fB, sB) - lg(S_REF));
+
+/* ---------- 画布 ---------- */
+const W = 600;
+const H = 470;
+const pl = 66;
+const pr = 452;
+const pt = 22;
+const pb = 404;
+const lo = -0.7;
+const hi = 3.25;
+const X = (lv: number) => +(pl + ((lv - lo) / (hi - lo)) * (pr - pl)).toFixed(1);
+const Y = (lv: number) => +(pb - ((lv - lo) / (hi - lo)) * (pb - pt)).toFixed(1);
+const stripX = { A: 508, B: 560 };
+const ticks = [0.3, 1, 3, 10, 30, 100, 300, 1000];
+
+type Pt = { x: number; y0: number; y1: number; lab: 'A' | 'B'; shape: 'anchor' | 'anchor-down' };
+const pts: Pt[] = [
+  ...ref.map((x, i): Pt => ({ x: lg(x), y0: yA[i], y1: cal(fA, yA[i]), lab: 'A', shape: 'anchor' })),
+  ...ref.map((x, i): Pt => ({ x: lg(x), y0: yB[i], y1: cal(fB, yB[i]), lab: 'B', shape: 'anchor-down' })),
+];
+const sens = { x: lg(S_REF), y0: sB, y1: cal(fB, sB) };
+---
+
+<Figure
+  n="3"
+  kicker="死数据 · 难题二"
+  title="两个同样写着 10 nM 的数字，不是同一个东西"
+  dek="下面两张“结果卡片”都写着 K<sub>D</sub> = 10 nM。逐步展开，看看缺了哪些信息，以及共享的内参锚点能补回多少。"
+  size="wide"
+  note="<b>数值全部为虚构示例，用来说明机制，不是真实实验。</b>两家实验室测了同一组 8 个已知变体（锚点）；校准是在对数坐标下对每家单独做的线性拟合。校准只能扣除两家共有的系统偏移，不能还原只在某一家的条件下才出现的变化（菱形）。"
+>
+  <div class="f3" data-f3 data-state="read" data-cal="off">
+    <div class="f3-bar">
+      <div class="daap-seg daap-seg--nowrap" role="group" aria-label="切换步骤">
+        <button type="button" data-go="read" aria-pressed="true">① 只看读数</button>
+        <button type="button" data-go="meta" aria-pressed="false">② 展开元数据</button>
+        <button type="button" data-go="anchor" aria-pressed="false">③ 用内参锚点校准</button>
+      </div>
+    </div>
+
+    <div class="f3-grid">
+      <div class="f3-cards">
+        <article class="f3-card" aria-labelledby="f3-a">
+          <div class="f3-card__head"><span class="daap-mono" id="f3-a">实验室甲 · 抗体 X</span><span class="f3-card__method">SPR</span></div>
+          <div class="f3-card__val">K<sub>D</sub> = <span>10</span> nM</div>
+          <dl class="f3-meta">
+            <div><dt>DNA 全长测序质控</dt><dd>已做，全长一致</dd></div>
+            <div><dt>表达宿主</dt><dd>HEK293</dd></div>
+            <div><dt>缓冲液离子强度</dt><dd>150 mM</dd></div>
+            <div><dt>测量温度</dt><dd>25 °C</dd></div>
+            <div><dt>阴阳性内参校准曲线</dt><dd>每批带同一内参面板</dd></div>
+          </dl>
+          <div class="f3-card__cal" aria-hidden="true">校准后 ≈ <b>{fmtNm(abCal.A)}</b> nM</div>
+        </article>
+
+        <div class="f3-vs" aria-hidden="true">?</div>
+
+        <article class="f3-card f3-card--b" aria-labelledby="f3-b">
+          <div class="f3-card__head"><span class="daap-mono" id="f3-b">实验室乙 · 抗体 Y</span><span class="f3-card__method">SPR</span></div>
+          <div class="f3-card__val">K<sub>D</sub> = <span>10</span> nM</div>
+          <dl class="f3-meta">
+            <div><dt>DNA 全长测序质控</dt><dd class="is-missing">未记录</dd></div>
+            <div><dt>表达宿主</dt><dd>大肠杆菌无细胞体系</dd></div>
+            <div><dt>缓冲液离子强度</dt><dd>50 mM</dd></div>
+            <div><dt>测量温度</dt><dd>37 °C</dd></div>
+            <div><dt>阴阳性内参校准曲线</dt><dd class="is-missing">无</dd></div>
+          </dl>
+          <div class="f3-card__cal" aria-hidden="true">校准后 ≈ <b>{fmtNm(abCal.B)}</b> nM</div>
+        </article>
+
+        <p class="f3-say" data-say="read">只看这一列，它们一模一样。</p>
+        <p class="f3-say" data-say="meta">它们是在不同的宿主、离子强度和温度下测的，其中一家连测序质控和内参都没有。这两个数字不能直接放进同一张训练表。</p>
+        <p class="f3-say" data-say="anchor">两家共同测了同一组 8 个已知变体。用它们拟合各自的读数与真值的关系，两个读数就能换算到同一把尺子上：<b>换算后分别约为 {fmtNm(abCal.A)} nM 和 {fmtNm(abCal.B)} nM，相差约 {ratio.toFixed(1)} 倍</b>。</p>
+      </div>
+
+      <div class="f3-chartbox" data-chartbox>
+        <div class="f3-chartbar">
+          <div class="daap-seg" role="group" aria-label="校准前后">
+            <button type="button" data-cal="off" aria-pressed="true">校准前</button>
+            <button type="button" data-cal="on" aria-pressed="false">校准后</button>
+          </div>
+        </div>
+        <svg class="f3-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两家实验室对同一组内参锚点的读数，校准前后对比（虚构数据）">
+          <rect x="0" y="0" width={W} height={H} style={`fill:${PAPER}`}></rect>
+          {/* 网格与坐标轴 */}
+          {ticks.map((v) => (
+            <>
+              <line x1={X(lg(v))} y1={pt} x2={X(lg(v))} y2={pb} style="stroke:rgba(13,11,11,.1)"></line>
+              <line x1={pl} y1={Y(lg(v))} x2={pr} y2={Y(lg(v))} style="stroke:rgba(13,11,11,.1)"></line>
+              <text class={`f3-t${[1, 10, 100, 1000].includes(v) ? "" : " t-alt"}`} x={X(lg(v))} y={pb + 18} text-anchor="middle" font-size="12" fill="#5e5a54">{v}</text>
+              <text class={`f3-t${[1, 10, 100, 1000].includes(v) ? "" : " t-alt"}`} x={pl - 8} y={Y(lg(v)) + 4} text-anchor="end" font-size="12" fill="#5e5a54">{v}</text>
+            </>
+          ))}
+          <rect x={pl} y={pt} width={pr - pl} height={pb - pt} style={`fill:none;stroke:${INK};stroke-width:1.2`}></rect>
+          <text class="f3-t" x={(pl + pr) / 2} y={H - 14} text-anchor="middle" font-size="12.5" fill="#43403c">内参锚点的参考值（nM，对数）</text>
+          <text class="f3-t" transform={`translate(18 ${(pt + pb) / 2}) rotate(-90)`} text-anchor="middle" font-size="12.5" fill="#43403c"><tspan class="f3-ylabel-off">实验室读数（nM，对数）</tspan><tspan class="f3-ylabel-on">校准后读数（nM，对数）</tspan></text>
+          {/* 完全一致的对角线 */}
+          <line x1={X(lo)} y1={Y(lo)} x2={X(hi)} y2={Y(hi)} style="stroke:rgba(13,11,11,.55);stroke-width:1.3;stroke-dasharray:5 5"></line>
+          <text class="f3-t" x={X(2.55)} y={Y(2.55) - 12} font-size="12" fill="#43403c" transform={`rotate(-39 ${X(2.55)} ${Y(2.55)})`}>完全一致</text>
+
+          {/* 拟合线（只在步骤③校准前显示：说明偏移从哪来） */}
+          <g class="f3-fits">
+            <line x1={X(lo)} y1={Y(fA.a * lo + fA.b)} x2={X(hi)} y2={Y(fA.a * hi + fA.b)} style={`stroke:${INK};stroke-width:1.4;opacity:.7`}></line>
+            <line x1={X(lo)} y1={Y(fB.a * lo + fB.b)} x2={X(hi)} y2={Y(fB.a * hi + fB.b)} style={`stroke:${INK};stroke-width:1.4;opacity:.7;stroke-dasharray:6 4`}></line>
+          </g>
+
+          {/* 点：校准前后位置用 CSS 过渡 */}
+          {pts.map((p) => (
+            <path
+              class={`f3-pt f3-pt--${p.lab}`}
+              d={markPath(p.shape, 4.2)}
+              style={`--x:${X(p.x)}px;--y0:${Y(p.y0)}px;--y1:${Y(p.y1)}px;fill:${PAPER};stroke:${RED};stroke-width:2;stroke-linejoin:round;`}
+            ></path>
+          ))}
+          <path
+            class="f3-pt f3-pt--S"
+            d={markPath('diamond', 6.5)}
+            style={`--x:${X(sens.x)}px;--y0:${Y(sens.y0)}px;--y1:${Y(sens.y1)}px;fill:${PAPER};stroke:${INK};stroke-width:2.2;`}
+          ></path>
+
+          {/* 右侧：两个“10 nM” */}
+          <line x1="480" y1={pt} x2="480" y2={pb} style="stroke:rgba(13,11,11,.28)"></line>
+          <text class="f3-t" x="534" y={pt - 6} text-anchor="middle" font-size="12" fill="#43403c">两个“10 nM”</text>
+          {ticks.map((v) => <line x1="474" y1={Y(lg(v))} x2="486" y2={Y(lg(v))} style="stroke:rgba(13,11,11,.4)"></line>)}
+          <g class="f3-ab f3-ab--A" style={`--y0:${Y(ab.A)}px;--y1:${Y(abCal.A)}px`}>
+            <line x1="486" x2="548" y1="0" y2="0" style={`stroke:${INK};stroke-width:2.2`}></line>
+            <text class="f3-t" x="530" y="-8" font-size="12" fill="#0d0b0b" text-anchor="end">甲</text>
+          </g>
+          <g class="f3-ab f3-ab--B" style={`--y0:${Y(ab.B)}px;--y1:${Y(abCal.B)}px`}>
+            <line x1="486" x2="548" y1="0" y2="0" style={`stroke:${INK};stroke-width:2;stroke-dasharray:5 3`}></line>
+            <text class="f3-t" x="546" y="16" font-size="12" fill="#0d0b0b" text-anchor="end">乙</text>
+          </g>
+        </svg>
+        <ul class="daap-legend f3-legend" aria-label="图例">
+          <li><svg width="16" height="16" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(8 9)" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.8" stroke-linejoin="round"></path></svg>甲对锚点的读数</li>
+          <li><svg width="16" height="16" aria-hidden="true"><path d={markPath('anchor-down', 4)} transform="translate(8 7)" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.8" stroke-linejoin="round"></path></svg>乙对锚点的读数</li>
+          <li><svg width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="#0d0b0b" stroke-width="1.6" opacity=".7"></line></svg>各自拟合的校准线（甲实线、乙虚线）</li>
+          <li class="f3-legend__s"><svg width="16" height="16" aria-hidden="true"><path d={markPath('diamond', 5)} transform="translate(8 8)" fill="#f7f7f2" stroke="#0d0b0b" stroke-width="1.8"></path></svg>温度敏感的变体</li>
+        </ul>
+        <p class="f3-caveat" data-say="anchor">校准把锚点都拉回了对角线，但菱形（只在乙的 37 °C 条件下变弱的变体）校准后仍偏离约 {sErrB.toFixed(1)} 倍：<b>锚点能扣掉共有的系统偏移，扣不掉只在某个条件下才出现的变化</b>。</p>
+      </div>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  import { mountAll } from '../../lib/daap/mount.ts';
+
+  mountAll('[data-f3]', (root, signal) => {
+    const go = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-go]'));
+    const cal = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-cal]'));
+    const setState = (s: string) => {
+      root.dataset.state = s;
+      go.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === s)));
+      if (s === 'anchor') setCal('on');
+      else setCal('off');
+    };
+    const setCal = (c: string) => {
+      root.dataset.cal = c;
+      cal.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cal === c)));
+    };
+    go.forEach((b) => b.addEventListener('click', () => setState(b.dataset.go!), { signal }));
+    cal.forEach((b) => b.addEventListener('click', () => setCal(b.dataset.cal!), { signal }));
+
+    // 图里的文字按渲染宽度放大，让它们在手机上也约为 12px
+    const chart = root.querySelector<SVGSVGElement>('.f3-chart');
+    if (chart && 'ResizeObserver' in window) {
+      const vb = 600;
+      const ro = new ResizeObserver(() => {
+        const w = chart.getBoundingClientRect().width;
+        const k = w > 0 ? Math.max(1, vb / w) : 1;
+        chart.style.setProperty('--k', k.toFixed(3));
+        if (k > 1.35) chart.setAttribute('data-compact', '');
+        else chart.removeAttribute('data-compact');
+      });
+      ro.observe(chart);
+      signal.addEventListener('abort', () => ro.disconnect());
+    }
+  });
+</script>
+
+<style is:global>
+  .f3-bar { display: flex; margin-bottom: 1.1rem; overflow-x: auto; }
+  .f3-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.2rem, 3vw, 2.4rem); align-items: start; }
+  .f3-cards { display: grid; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); gap: 0.5rem; align-items: start; }
+  .f3-card { border: 1px solid var(--d-ink); background: var(--d-paper); padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .f3-card__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--d-muted); gap: 0.5rem; }
+  .f3-card__method { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; border: 1px solid var(--d-rule-mid); padding: 0.05rem 0.4rem; }
+  .f3-card__val { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 2.4vw, 1.8rem); line-height: 1.2; white-space: nowrap; }
+  .f3-card__val sub { font-size: 0.55em; }
+  .f3-vs { align-self: center; text-align: center; font-family: var(--font-display); font-size: 1.5rem; color: var(--d-muted); padding-top: 1.5rem; }
+  .f3-meta { display: grid; gap: 0; overflow: hidden; max-height: 0; opacity: 0; visibility: hidden; transition: max-height 0.5s var(--ease-expo), opacity 0.4s, visibility 0s linear 0.5s; }
+  .f3-meta > div { padding: 0.45rem 0; border-top: 1px solid var(--d-rule); display: grid; gap: 0.05rem; }
+  .f3-meta dt { font-size: 0.75rem; color: var(--d-muted); }
+  .f3-meta dd { font-size: 0.85rem; line-height: 1.5; }
+  .f3-meta dd.is-missing { justify-self: start; padding: 0 0.4rem; font-weight: 600; color: var(--d-ink); background: repeating-linear-gradient(45deg, rgba(13, 11, 11, 0.18) 0 1px, transparent 1px 6px); border: 1px solid var(--d-rule-mid); }
+  .f3-card__cal { display: none; border-top: 1px solid var(--d-rule-strong); padding-top: 0.55rem; font-size: 0.86rem; color: var(--d-ink); font-variant-numeric: tabular-nums; }
+  .f3-card__cal b { font-family: var(--font-display); font-size: 1.15rem; }
+  .f3-say { grid-column: 1 / -1; margin-top: 0.7rem; font-size: 0.92rem; line-height: 1.8; color: var(--d-ink-2); display: none; min-height: 5.4em; }
+  .f3-say b { color: var(--d-ink); font-weight: 600; }
+
+  .f3[data-state='read'] [data-say='read'],
+  .f3[data-state='meta'] [data-say='meta'],
+  .f3[data-state='anchor'] .f3-cards [data-say='anchor'] { display: block; }
+  .f3[data-state='meta'] .f3-meta,
+  .f3[data-state='anchor'] .f3-meta, .f3[data-state='meta'] .f3-meta { max-height: 20rem; opacity: 1; visibility: visible; transition-delay: 0s; }
+  .f3[data-state='anchor'] .f3-card__cal { display: block; }
+  .f3[data-state='anchor'][data-cal='off'] .f3-card__cal { color: var(--d-muted); }
+  .f3[data-state='anchor'][data-cal='off'] .f3-card__cal b { opacity: 0.35; }
+
+  /* 图表 */
+  .f3-chartbox { display: flex; flex-direction: column; gap: 0.6rem; position: relative; }
+  .f3-chartbar { display: flex; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s linear 0.3s; min-height: 44px; }
+  .f3[data-state='anchor'] .f3-chartbar { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .f3-chart { width: 100%; height: auto; display: block; border: 1px solid var(--d-rule-mid); }
+  .f3-chart text { font-family: var(--font-sans); }
+  .f3-chart .f3-t { font-size: calc(12px * var(--k, 1)); }
+  .f3-chart[data-compact] .t-alt { display: none; }
+  .f3-pt { transform: translate(var(--x), var(--y0)); transition: transform 0.9s var(--ease-expo); }
+  .f3[data-cal='on'] .f3-pt { transform: translate(var(--x), var(--y1)); }
+  .f3-ab { transform: translateY(var(--y0)); transition: transform 0.9s var(--ease-expo); }
+  .f3[data-cal='on'] .f3-ab { transform: translateY(var(--y1)); }
+  .f3-fits { opacity: 0; transition: opacity 0.4s; }
+  .f3[data-state='anchor'][data-cal='off'] .f3-fits { opacity: 1; }
+  .f3-chart .f3-ylabel-on { display: none; }
+  .f3[data-cal='on'] .f3-chart .f3-ylabel-on { display: inline; }
+  .f3[data-cal='on'] .f3-chart .f3-ylabel-off { display: none; }
+  /* 步骤①②：图表淡出，只留位置；步骤③：完整显示 */
+  .f3[data-state='read'] .f3-chart, .f3[data-state='meta'] .f3-chart { opacity: 0.18; filter: grayscale(1); }
+  .f3-chart { transition: opacity 0.4s; }
+  .f3-caveat { display: none; font-size: 0.84rem; line-height: 1.75; color: var(--d-ink-2); border-top: 1px solid var(--d-rule); padding-top: 0.6rem; }
+  .f3-caveat b { color: var(--d-ink); }
+  .f3[data-state='anchor'][data-cal='on'] .f3-caveat { display: block; }
+  .f3-legend__s { display: none; }
+  .f3[data-state='anchor'] .f3-legend__s { display: inline-flex; }
+
+  @media (max-width: 900px) {
+    .f3-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .f3-cards { grid-template-columns: 1fr; }
+    .f3-vs { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .f3-pt, .f3-ab { transition: none; }
+  }
+</style>

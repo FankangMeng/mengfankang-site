@@ -1,0 +1,260 @@
+/* ==========================================================================
+   《把生物数据做成产品》图件共用样式
+   约定：所有选择器都挂在 .daap 下；覆盖 .prose 对 p / ul / table / a 等的默认样式。
+   图例语法（全文统一）：
+     墨线 = 真实地形   钴蓝 = 模型认知   实心朱红 = 有效样本
+     空心朱红 = 阴性样本   斜线阴影 = 未知或判断错误
+   ========================================================================== */
+
+:root { --d-vw: 100vw; }
+
+.daap {
+  --d-ink: #0d0b0b;
+  --d-ink-2: #43403c;
+  --d-muted: #5e5a54;
+  --d-paper: #f7f7f2;
+  --d-canvas: #efefe9;
+  --d-sand: #ddd6c4;
+  --d-red: #e7141b;
+  --d-red-text: #c30f16;
+  --d-blue: #2f5fd6;
+  --d-blue-text: #244bb0;
+  --d-rule: rgba(13, 11, 11, 0.14);
+  --d-rule-mid: rgba(13, 11, 11, 0.28);
+  --d-rule-strong: rgba(13, 11, 11, 0.88);
+  font-family: var(--font-sans);
+  color: var(--d-ink);
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+/* 浏览器默认样式复位：零优先级，任何一条图件自己的 class 规则都能覆盖它 */
+:where(.daap) :where(p, ul, ol, li, dl, dt, dd, figure, blockquote, table, thead, tbody, tr, th, td, caption, h2, h3, h4) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.daap) :where(table) { border-collapse: collapse; }
+:where(.daap) :where(strong, b) { font-weight: 600; }
+:where(.daap) :where(code) { font-family: var(--font-mono); font-size: 0.9em; }
+:where(.daap) :where(a) { color: inherit; text-decoration: none; }
+.daap { font-size: 1rem; text-align: left; text-wrap: auto; }
+
+/* --------------------------------------------------------------- 外壳 */
+
+.feature-prose .daap-fig {
+  margin-block: 3.4rem;
+  background: var(--d-paper);
+  border: 1px solid var(--d-rule-mid);
+  position: relative;
+  color: var(--d-ink);
+}
+
+.feature-prose .daap-fig::before,
+.feature-prose .daap-fig::after {
+  content: '+';
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--d-muted);
+  pointer-events: none;
+}
+.feature-prose .daap-fig::before { top: -6px; left: -4px; }
+.feature-prose .daap-fig::after { bottom: -6px; right: -4px; }
+
+.feature-prose .daap-wide,
+.feature-prose .daap-full {
+  --w: min(1120px, calc(var(--d-vw) - 2 * var(--gutter)));
+  width: var(--w);
+  max-width: none;
+  margin-inline: calc((100% - var(--w)) / 2);
+}
+
+.feature-prose .daap-full {
+  --w: var(--d-vw);
+  margin-inline: calc((100% - var(--w)) / 2);
+}
+
+.feature-prose .daap-fig.daap-full {
+  border-inline: 0;
+}
+
+/* 通栏图的角标会伸出视口 4px，造成横向滚动条 */
+.feature-prose .daap-fig.daap-full::before,
+.feature-prose .daap-fig.daap-full::after {
+  display: none;
+}
+
+.daap .daap-fig__head {
+  padding: clamp(1.1rem, 2.2vw, 1.6rem) clamp(1.1rem, 2.6vw, 1.9rem) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 62rem;
+}
+
+.daap .daap-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--d-muted);
+}
+.daap .daap-kicker .daap-n { color: var(--d-red-text); font-weight: 600; }
+
+.daap .daap-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.28rem, 2.1vw, 1.65rem);
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.daap .daap-dek {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--d-ink-2);
+  max-width: 46rem;
+  text-wrap: pretty;
+}
+
+.daap .daap-fig__body {
+  padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1.1rem, 2.6vw, 1.9rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+.daap .daap-note {
+  margin: 0 clamp(1.1rem, 2.6vw, 1.9rem);
+  padding: 0.75rem 0 clamp(1rem, 2vw, 1.3rem);
+  border-top: 1px solid var(--d-rule);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--d-muted);
+  max-width: 60rem;
+  text-wrap: pretty;
+}
+.daap .daap-note b { color: var(--d-ink-2); font-weight: 600; }
+
+/* --------------------------------------------------------------- 通用部件 */
+
+.daap .daap-mono { font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+.daap .daap-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--d-ink);
+  background: var(--d-ink);
+  color: var(--d-canvas);
+  font: 500 0.88rem/1.2 var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-expo), border-color 0.2s var(--ease-expo), color 0.2s;
+}
+.daap .daap-btn:hover { background: var(--d-red); border-color: var(--d-red); }
+.daap .daap-btn:disabled { opacity: 0.4; cursor: not-allowed; background: var(--d-ink); border-color: var(--d-ink); }
+.daap .daap-btn--ghost:disabled { background: transparent; color: var(--d-ink); border-color: var(--d-rule-mid); }
+.daap .daap-btn--ghost { background: transparent; color: var(--d-ink); border-color: var(--d-rule-mid); }
+.daap .daap-btn--ghost:hover { background: var(--bg-recessed); border-color: var(--d-ink); color: var(--d-ink); }
+
+.daap :where(button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--d-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--d-paper);
+}
+
+/* 分段切换（单选） */
+.daap .daap-seg {
+  display: inline-flex;
+  border: 1px solid var(--d-ink);
+  background: var(--d-paper);
+}
+.daap .daap-seg button {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--d-ink);
+  font: 500 0.86rem/1.25 var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
+}
+.daap .daap-seg button + button { border-left: 1px solid var(--d-ink); }
+.daap .daap-seg--nowrap button { white-space: nowrap; }
+@media (max-width: 520px) {
+  .daap .daap-seg--nowrap button { padding-inline: 0.55rem; font-size: 0.8rem; }
+}
+.daap .daap-seg button[aria-pressed='true'] { background: var(--d-ink); color: var(--d-canvas); }
+.daap .daap-seg button:not([aria-pressed='true']):hover { background: var(--bg-recessed); }
+
+/* 图例 */
+.daap .daap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.8rem;
+  color: var(--d-ink-2);
+}
+.daap .daap-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.daap .daap-legend svg { flex: none; }
+
+/* 指标条 */
+.daap .daap-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  border-top: 1px solid var(--d-rule-strong);
+  border-bottom: 1px solid var(--d-rule);
+}
+.daap .daap-metric { padding: 0.6rem 0.9rem 0.6rem 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.daap .daap-metric + .daap-metric { padding-left: 0.9rem; border-left: 1px solid var(--d-rule); }
+.daap .daap-metric dt { font-size: 0.78rem; color: var(--d-muted); }
+.daap .daap-metric dd { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.daap .daap-metric small { font-size: 0.75rem; color: var(--d-muted); font-weight: 400; }
+
+/* 可滚动表格容器 */
+.daap .daap-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* SVG 文字统一走 HTML 字体，不在位图里烙字 */
+.daap svg text { font-family: var(--font-sans); }
+
+/* 屏幕阅读器专用文本 */
+.daap .daap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 没有 JavaScript 时：隐藏无法操作的控件，把各图的信息一次性摊开 */
+.daap :is(.f1, .f3, .f5, .f6, .f7):not(.is-live) :is(.f1-bar, .f3-bar, .f3-chartbar, .f5-bar, .f7-bar, .f6-control, .f6-buttons, .f6-chart-wrap, .f2-stage__bar) { display: none; }
+.f2:not(.is-live) .f2-stage__bar { display: none; }
+.f3:not(.is-live) [data-say='read'], .f3:not(.is-live) [data-say='meta'] { display: none; }
+.f3:not(.is-live) [data-say='anchor'] { display: block; }
+.f3:not(.is-live) .f3-meta { max-height: none; opacity: 1; visibility: visible; }
+.f3:not(.is-live) .f3-chart { opacity: 1; filter: none; }
+.f3:not(.is-live) .f3-card__cal { display: block; }
+.f3:not(.is-live) .f3-legend__s { display: inline-flex; }
+.f5:not(.is-live) .f5-why[hidden] { display: block; }
+.f5:not(.is-live) .f5-field::after { content: none; }
+
+@media (max-width: 720px) {
+  .feature-prose .daap-fig { margin-block: 2.4rem; }
+  .daap .daap-metric { padding-right: 0.5rem; }
+  .daap .daap-metric + .daap-metric { padding-left: 0.6rem; }
+  .daap .daap-metric dd { font-size: 1.15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daap * { animation: none !important; transition: none !important; }
+}

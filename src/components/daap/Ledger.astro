@@ -1,0 +1,110 @@
+---
+import '../../styles/daap.css';
+
+interface Props {
+  kind: 'invoice' | 'sla';
+}
+const { kind } = Astro.props;
+
+// 单据上的数量和价格一律留作方括号占位，不编造任何数字。
+const invoice = {
+  code: 'QUOTE · COST-PLUS',
+  title: '实验服务报价单',
+  sub: '按工时和耗材，加成计价',
+  rows: [
+    ['96 孔板', '[ 块数 ]', '[ 单价 ]'],
+    ['移液枪头与耗材', '[ 数量 ]', '[ 单价 ]'],
+    ['研究员工时', '[ 人·周 ]', '[ 单价 ]'],
+    ['仪器机时', '[ 小时 ]', '[ 单价 ]'],
+  ],
+  sum: ['小计', '', '[ 合计 ]'],
+  mark: ['成本加成', '', '[ 加成率 ]'],
+  foot: '交付：按协议完成实验并提交数据文件。数据能否训练出好模型，不在本单承诺范围内。',
+  stamp: '过程导向',
+};
+const sla = {
+  code: 'ACCEPTANCE · UTILITY-ANCHORED',
+  title: '数据产品验收单',
+  sub: '以模型效用为锚',
+  rows: [
+    ['内参锚点的批次复现相关性', '[ 阈值 ]', '[ 实测 ]'],
+    ['有效动态范围', '[ 下限 – 上限 ]', '[ 实测 ]'],
+    ['可控的误差边界', '[ 上界 ]', '[ 实测 ]'],
+    ['联合基准集上的分布外提升（OOD lift）', '[ 阈值 ]', '[ 实测 ]'],
+  ],
+  head: ['验收项', '承诺', '结果'],
+  sum: ['验收结论', '', '[ 通过 / 未通过 ]'],
+  mark: ['计价依据', '', '[ 与模型效用挂钩的部分 ]'],
+  foot: '交付：能被验证的数据质量，以及这批数据让下游模型变聪明了多少。',
+  stamp: '结果导向',
+};
+const d = kind === 'invoice' ? invoice : sla;
+const head = (d as typeof sla).head ?? ['项目', '数量', '金额'];
+const ariaLabel = kind === 'invoice' ? '示意：成本加成的实验服务报价单' : '示意：以模型效用为锚的数据产品验收单';
+---
+
+<figure class={`daap daap-ledger daap-ledger--${kind}`} aria-label={ariaLabel}>
+  <div class="ledger-sheet">
+    <div class="ledger-top">
+      <span class="daap-mono ledger-code">{d.code}</span>
+      <span class="ledger-stamp" aria-hidden="true">{d.stamp}</span>
+    </div>
+    <div class="ledger-title">{d.title}</div>
+    <div class="ledger-sub">{d.sub}</div>
+    <table class="ledger-table">
+      <thead>
+        <tr>{head.map((h, i) => <th scope="col" class={i > 0 ? 'r' : ''}>{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {d.rows.map((r) => (
+          <tr>{r.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
+        ))}
+        <tr class="ledger-mark">{d.mark.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
+        <tr class="ledger-sum">{d.sum.map((c, i) => <th scope={i === 0 ? 'row' : undefined} class={i > 0 ? 'r' : ''}>{c}</th>)}</tr>
+      </tbody>
+    </table>
+    <div class="ledger-foot">{d.foot}</div>
+  </div>
+  <figcaption class="ledger-cap">
+    {kind === 'invoice' ? '示意：按成本加成计价的服务报价单。方括号是占位，不是任何真实价格。' : '示意：把验收标准改写成模型效用之后的验收单。方括号是占位，具体阈值要由客户、靶点和基准集共同约定。'}
+  </figcaption>
+</figure>
+
+<style is:global>
+  .feature-prose .daap-ledger { margin-block: 2.4rem; margin-inline: 0; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+  .feature-prose .daap-ledger .ledger-sheet {
+    width: min(100%, 31rem);
+    background: #fbfaf4;
+    border: 1px solid var(--d-ink);
+    padding: 1.2rem 1.4rem 1.1rem;
+    position: relative;
+    box-shadow: 4px 5px 0 rgba(13, 11, 11, 0.09);
+    transform: rotate(-0.6deg);
+  }
+  .feature-prose .daap-ledger--sla .ledger-sheet { transform: rotate(0.5deg); border-top: 4px solid var(--d-ink); }
+  .feature-prose .daap-ledger .ledger-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .feature-prose .daap-ledger .ledger-code { font-size: 0.7rem; color: var(--d-muted); letter-spacing: 0.1em; }
+  .feature-prose .daap-ledger .ledger-stamp { font-family: var(--font-serif); font-weight: 700; font-size: 0.86rem; padding: 0.05rem 0.55rem; border: 2px solid var(--d-ink-2); color: var(--d-ink-2); transform: rotate(4deg); }
+  .feature-prose .daap-ledger--invoice .ledger-stamp { border-color: var(--d-ink-2); color: var(--d-ink-2); }
+  .feature-prose .daap-ledger .ledger-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.3rem; margin-top: 0.7rem; }
+  .feature-prose .daap-ledger .ledger-sub { font-size: 0.82rem; color: var(--d-muted); margin-bottom: 0.7rem; }
+  .feature-prose .daap-ledger .ledger-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: transparent; border: 0; margin: 0; }
+  .feature-prose .daap-ledger .ledger-table th,
+  .feature-prose .daap-ledger .ledger-table td { padding: 0.4rem 0.3rem; border: 0; border-bottom: 1px dashed rgba(13, 11, 11, 0.3); text-align: left; vertical-align: top; background: transparent; font-family: var(--font-sans); }
+  .feature-prose .daap-ledger .ledger-table thead th { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--d-muted); border-bottom: 1px solid var(--d-ink); font-weight: 500; }
+  .feature-prose .daap-ledger .ledger-table .r { text-align: right; white-space: nowrap; color: var(--d-ink-2); font-variant-numeric: tabular-nums; }
+  .feature-prose .daap-ledger .ledger-mark td { color: var(--d-ink); font-weight: 600; }
+  .feature-prose .daap-ledger .ledger-mark td.r { color: var(--d-ink); }
+  .feature-prose .daap-ledger .ledger-sum th { border-bottom: 0; border-top: 2px solid var(--d-ink); padding-top: 0.55rem; font-weight: 700; font-family: var(--font-serif); font-size: 0.95rem; }
+  .feature-prose .daap-ledger .ledger-foot { margin-top: 0.8rem; font-size: 0.8rem; line-height: 1.7; color: var(--d-ink-2); }
+  .feature-prose .daap-ledger .ledger-cap { font-size: 0.78rem; color: var(--d-muted); text-align: center; max-width: 34rem; line-height: 1.65; }
+  @media (max-width: 520px) {
+    .feature-prose .daap-ledger .ledger-sheet { transform: none; width: 100%; padding: 1rem 1rem 0.9rem; }
+    .feature-prose .daap-ledger .ledger-table thead { display: none; }
+    .feature-prose .daap-ledger .ledger-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed rgba(13, 11, 11, 0.3); }
+    .feature-prose .daap-ledger .ledger-table td, .feature-prose .daap-ledger .ledger-table th { border: 0; padding: 0.1rem 0.2rem; }
+    .feature-prose .daap-ledger .ledger-table tr > :first-child { grid-column: 1 / -1; }
+    .feature-prose .daap-ledger .ledger-table .r { text-align: left; white-space: normal; }
+    .feature-prose .daap-ledger .ledger-sum { border-top: 2px solid var(--d-ink); }
+  }
+</style>

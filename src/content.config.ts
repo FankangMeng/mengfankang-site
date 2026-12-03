@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const essays = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/essays' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/essays' }),
   schema: z.object({
     idCode: z.string(),
     title: z.string(),
@@ -17,6 +17,16 @@ const essays = defineCollection({
     sourceUrl: z.string().url().optional(),
     coverImage: z.string().optional(),
     author: z.string().default('孟凡康'),
+    /** 'feature'：居中专题版式，带通栏题图与可交互插图。不能叫 layout：MDX 会把它当成布局组件路径。 */
+    presentation: z.enum(['classic', 'feature']).default('classic'),
+    hero: z
+      .object({
+        wide: z.string(),
+        tall: z.string(),
+        alt: z.string(),
+        caption: z.string().optional(),
+      })
+      .optional(),
   }),
 });
 

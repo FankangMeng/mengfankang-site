@@ -1,0 +1,92 @@
+---
+import Figure from './Figure.astro';
+import { buildWellsScene, sdLayer, markPath, VIEW, X, Y } from '../../lib/daap/scenes.ts';
+import { INK, PAPER, STY } from '../../lib/daap/svg-style.ts';
+import { fit, predict, predictMean, truth, type Model } from '../../lib/daap/sim.ts';
+
+const S = buildWellsScene(24);
+const base = fit(S.local.samples.filter((s) => s.batch === 0), { noise: 0.04 });
+// “拿不准”：后验标准差超过只有历史数据时先验标准差的 60%（三张图同一个阈值）
+const sdLevel = 0.6 * Math.sqrt(base.variance);
+
+// 在 20×20 网格上统计：拿不准的面积占比，以及预测均值与真值的平均绝对误差
+const cells = Array.from({ length: 400 }, (_, k) => ({ x: ((k % 20) + 0.5) / 20, y: (Math.floor(k / 20) + 0.5) / 20 }));
+const unsureShare = (m: Model) => Math.round((cells.filter((c) => predict(m, c).sd > sdLevel).length / cells.length) * 100);
+const mae = (m: Model) => cells.reduce((e, c) => e + Math.abs(predictMean(m, c) - truth(S.t, c.x, c.y)), 0) / cells.length;
+const baseShare = unsureShare(base);
+const baseMae = mae(base);
+
+const panels = [
+  { id: 'a', title: 'A · 沿着已知的山头加密', sub: '24 个孔都落在最像能成功的地方附近', data: S.local },
+  { id: 'b', title: 'B · 随机撒点', sub: '不看模型，均匀撒在整张图上（对照）', data: S.random },
+  { id: 'c', title: 'C · 投向模型最不确定的地方', sub: '每选一个孔就更新一次不确定性，再选下一个', data: S.uncertain },
+].map((p) => ({ ...p, unsure: sdLayer(p.data.model, sdLevel), share: unsureShare(p.data.model), mae: mae(p.data.model) }));
+const bestMae = Math.min(...panels.map((p) => p.mae));
+---
+
+<Figure
+  n="4"
+  kicker="布点与不确定性"
+  title="同样 24 个孔，只在老山头附近加密，几乎没有用"
+  dek="三张图共用同一片地形、同样的 12 个历史数据点（灰点）和同样的 24 个新孔位（黑点）。阴影处是模型仍然“拿不准”的区域。两个指标要分开看：“拿不准的面积”是模型自己报告的，“平均误差”才是预测离真值有多远。"
+  size="wide"
+  note={`<b>示意模拟，不是实测。</b>“拿不准”指高斯过程的后验标准差超过只有历史数据时先验标准差的 60%，三张图同一个阈值（这个阈值是任意选的）。展示用的模型对每张图重新估计了长度尺度。后验方差只取决于孔的位置、与读数无关，所以“按不确定性选点会降低模型报告的不确定性”几乎是同义反复；是否也预测得更准，要看平均误差：在这个二维玩具里，随机撒点（${panels[1].mae.toFixed(2)}）与按不确定性选点（${panels[2].mae.toFixed(2)}）差不多，<b>优势并不大</b>。A 是有意取的保守极端。`}
+>
+  <div class="f4">
+    <div class="f4-grid">
+      {panels.map((p) => (
+        <section class="f4-panel" aria-labelledby={`f4-${p.id}`}>
+          <div class="f4-panel__head">
+            <div class="f4-panel__title" id={`f4-${p.id}`}>{p.title}</div>
+            <div class="f4-panel__sub">{p.sub}</div>
+          </div>
+          <svg class="f4-map" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`${p.title}：新孔位置与剩余不确定性`}>
+            <rect x="0" y="0" width={VIEW.w} height={VIEW.h} style={STY.sheet}></rect>
+            <g clip-path="url(#daap-clip)">
+              <use href="#daap-truth"></use>
+              <path d={p.unsure} fill="url(#daap-hatch)" fill-rule="evenodd" style="stroke:#2f5fd6;stroke-width:1.2;opacity:.95"></path>
+            </g>
+            {S.hist.map((m) => <circle cx={m.x} cy={m.y} r="5.4" style="fill:#9d988e;stroke:#f7f7f2;stroke-width:1.2"></circle>)}
+            {p.data.pts.map((pt) => (
+              <path d={markPath('circle', 6.2)} transform={`translate(${X(pt.x)} ${Y(pt.y)})`} style={`fill:${INK};stroke:${PAPER};stroke-width:1.6;paint-order:stroke`}></path>
+            ))}
+            <use href="#daap-frame"></use>
+          </svg>
+          <dl class="daap-metrics f4-metrics">
+            <div class="daap-metric"><dt>平均误差（预测与真值）</dt><dd>{p.mae.toFixed(2)}{p.mae === bestMae && <span class="f4-best">最小</span>}<small>只有历史数据时 {baseMae.toFixed(2)}</small></dd></div>
+            <div class="daap-metric"><dt>模型仍拿不准的面积</dt><dd>{p.share}%<small>只有历史数据时 {baseShare}%</small></dd></div>
+          </dl>
+          <div class="f4-bars" aria-hidden="true">
+            <div class="f4-bar"><span style={`width:${Math.min(100, (p.mae / baseMae) * 100)}%`}></span><i style="left:100%"></i></div>
+            <div class="f4-bar"><span style={`width:${p.share}%`}></span><i style={`left:${baseShare}%`}></i></div>
+          </div>
+        </section>
+      ))}
+    </div>
+    <ul class="daap-legend" aria-label="图例">
+      <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#9d988e"></circle></svg>历史数据（12 个）</li>
+      <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.4" fill="#0d0b0b"></circle></svg>新孔位（24 个，尚未测量）</li>
+      <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>模型仍然拿不准的区域</li>
+      <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.8"></line></svg>真实地形的活性阈值</li>
+    </ul>
+  </div>
+</Figure>
+
+<style is:global>
+  .f4-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.6vw, 2.2rem); margin-bottom: 0.9rem; }
+  .f4-panel { display: flex; flex-direction: column; gap: 0.6rem; }
+  .f4-panel__head { display: flex; flex-direction: column; gap: 0.1rem; }
+  .f4-panel__title { font-family: var(--font-serif); font-weight: 700; font-size: 1.08rem; line-height: 1.45; }
+  .f4-panel__sub { font-size: 0.84rem; color: var(--d-muted); }
+  .f4 .daap-metric small { display: block; font-size: 0.78rem; }
+  .f4 .f4-best { font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600; color: var(--d-ink-2); border: 1px solid var(--d-ink-2); padding: 0 0.35rem; margin-left: 0.4rem; vertical-align: middle; }
+  .f4-map { width: 100%; height: auto; display: block; border: 1px solid var(--d-rule-mid); }
+  .f4 .daap-metrics.f4-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f4-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  .f4-bar { position: relative; height: 6px; background: rgba(13, 11, 11, 0.1); }
+  .f4-bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--d-ink); }
+  .f4-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--d-ink-2); }
+  @media (max-width: 900px) {
+    .f4-grid { grid-template-columns: 1fr; }
+  }
+</style>

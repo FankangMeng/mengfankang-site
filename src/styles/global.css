@@ -758,10 +758,11 @@ img {
     gap: 0.1rem;
   }
   .nav-link {
-    padding: 0.55rem 0.55rem;
+    padding: 0.55rem 0.5rem;
     font-size: 0.85rem;
     min-height: 44px;
     align-items: center;
+    white-space: nowrap;
   }
   .nav-link .nav-index {
     display: none;

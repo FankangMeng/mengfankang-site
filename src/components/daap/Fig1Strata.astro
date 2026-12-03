@@ -1,0 +1,194 @@
+---
+import Figure from './Figure.astro';
+
+// 自上而下：应用、模型、数据、DNA。越往下越偏物理，越往上越偏计算与价值兑现。
+const layers = [
+  {
+    n: 4,
+    key: 'app',
+    name: '应用作为产品',
+    en: 'Applications',
+    modes: [] as string[],
+    deliver: '候选药物、工业酶、细胞与基因疗法、新材料',
+    role: '直面临床疗效与工业放大的终局变现层',
+    risk: '商业回报上限最高，也承担最长的研发周期、极高的临床失败率和最重的资本消耗',
+    key2: '借助上游高质量的闭环数据和模型，系统性压缩早期试错周期、提升管线成功率',
+    feeds: '把真实世界的验证结果反馈给第二层（数据）',
+  },
+  {
+    n: 3,
+    key: 'model',
+    name: '模型作为产品',
+    en: 'Models',
+    modes: ['soft'],
+    deliver: '生物基础模型、预测 API 与分子设计软件',
+    role: '从数据中提炼规律、提出新一轮假设的计算引擎',
+    risk: '架构与权重很快被开源商品化；单纯售卖软件或 API 授权，在药企端的付费天花板普遍偏低',
+    key2: '绑定数据层持续供应的专有闭环数据，否则很难维持长期的预测代差',
+    feeds: '把定向补采的需求交给第一层（DNA）',
+  },
+  {
+    n: 2,
+    key: 'data',
+    name: '数据作为产品',
+    en: 'Data as a Product',
+    modes: ['soft', 'vert'],
+    hub: true,
+    deliver: '面向模型训练与决策的工程化定量数据集',
+    role: '把高维序列空间翻译成 AI 可以吸收的因果梯度',
+    risk: '容易掉进按人头计价的 CRO 惯性，以及客户要求独家买断的“排他性困境”',
+    key2: '以低成本的 Build 和可复用的 Assay 为引擎，把数据做成高一致、可溯源、可闭环的标准化工业品',
+    feeds: '',
+  },
+  {
+    n: 1,
+    key: 'dna',
+    name: 'DNA 作为产品',
+    en: 'DNA',
+    modes: ['dna', 'vert'],
+    deliver: '精准合成的基因、文库与复杂调控通路',
+    role: '生命科学的物理输入底座，也就是“写”的能力',
+    risk: '标准合成容易陷入按碱基计价的价格红海；长链与复杂序列的构建则长期供不应求',
+    key2: '底层物理工艺突破（成本降低 1–2 个数量级、打破复杂度限制），并向下游数据层纵向协同',
+    feeds: '',
+  },
+];
+
+const modes = [
+  {
+    key: 'all',
+    label: '全貌',
+    say: '四层各自是什么产品，卡在哪里，靠什么突破。数据层处在物理制造与计算推理之间，是整条链上杠杆最高的一层。',
+  },
+  {
+    key: 'dna',
+    label: '只做 DNA 层',
+    say: '掌握底层合成技术、却只按碱基卖 DNA 干粉或质粒：拥有很强的制造壁垒，但只拿到整条价值链里加工利润最薄的一段，“序列到功能”的知识溢价留给了下游。',
+  },
+  {
+    key: 'soft',
+    label: '外购 DNA 的软件团队',
+    say: '纯软件或算法团队做数据产品，必须向外部厂商采购长基因与复杂文库。单点的物理成本高，毛利空间小；每一轮交付常要两三周，数据生产的迭代节奏被拖慢。',
+  },
+  {
+    key: 'vert',
+    label: '垂直协同',
+    say: '可编程的 Build 能力与新一代高通量定量 Assay 咬合在一起：合成和测量在同一条产线里闭环，迭代节奏由自己决定。生物数据才在物理和成本结构上具备成为独立商品的前提。',
+  },
+];
+---
+
+<Figure
+  n="1"
+  kicker="四层价值链"
+  title="DNA、数据、模型、应用：数据层是杠杆最高的一层"
+  dek="按地层的方式排列：越往下越偏物理制造，越往上越偏计算与价值兑现。点选下面的情形，看每种团队站在哪几层。"
+  size="wide"
+  note="数据层是“杠杆最高”的判断是我们的看法，不是统计结论。两条反馈线来自原文的价值链示意：模型向 DNA 层提出定向补采的需求，应用层把真实世界的验证反馈给数据层。"
+>
+  <div class="f1" data-f1 data-mode="all">
+    <div class="f1-bar">
+      <div class="daap-seg" role="group" aria-label="选择情形">
+        {modes.map((m, i) => <button type="button" data-mode-btn={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>)}
+      </div>
+    </div>
+    <div class="f1-say" aria-live="polite">
+      {modes.map((m) => <p data-say={m.key}>{m.say}</p>)}
+    </div>
+
+    <div class="f1-head" aria-hidden="true">
+      <span></span><span>核心交付物</span><span>产业角色</span><span>天花板与隐形风险</span><span>要突破的地方</span>
+    </div>
+
+    <ol class="f1-rows">
+      {layers.map((l) => (
+        <li class={`f1-row f1-row--${l.key}`} data-m={l.modes.join(' ')} data-hub={l.hub ? '' : undefined}>
+          <div class="f1-rail">
+            <span class="f1-swatch" aria-hidden="true"></span>
+            <div>
+              <div class="daap-mono f1-n">第 {['', '一', '二', '三', '四'][l.n]} 层</div>
+              <div class="f1-name">{l.name}</div>
+              <div class="f1-en">{l.en}</div>
+              {l.hub && <div class="f1-tag">杠杆最高的一层</div>}
+            </div>
+          </div>
+          <dl class="f1-cells">
+            <div data-label="核心交付物"><dt>核心交付物</dt><dd>{l.deliver}</dd></div>
+            <div data-label="产业角色"><dt>产业角色</dt><dd>{l.role}</dd></div>
+            <div data-label="天花板与隐形风险"><dt>天花板与隐形风险</dt><dd>{l.risk}</dd></div>
+            <div data-label="要突破的地方"><dt>要突破的地方</dt><dd>{l.key2}</dd></div>
+          </dl>
+          {l.feeds && <div class="f1-feeds"><span aria-hidden="true">↓</span> {l.feeds}</div>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</Figure>
+
+<script>
+  import { mountAll } from '../../lib/daap/mount.ts';
+  mountAll('[data-f1]', (root, signal) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]'));
+    btns.forEach((b) =>
+      b.addEventListener(
+        'click',
+        () => {
+          root.dataset.mode = b.dataset.modeBtn;
+          btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        },
+        { signal },
+      ),
+    );
+  });
+</script>
+
+<style is:global>
+  .f1-bar { display: flex; overflow-x: auto; margin-bottom: 0.8rem; }
+  .f1-say { min-height: 5.2em; margin-bottom: 0.9rem; max-width: 52rem; }
+  .f1-say p { display: none; font-size: 0.93rem; line-height: 1.85; color: var(--d-ink-2); text-wrap: pretty; }
+  .f1[data-mode='all'] [data-say='all'],
+  .f1[data-mode='dna'] [data-say='dna'],
+  .f1[data-mode='soft'] [data-say='soft'],
+  .f1[data-mode='vert'] [data-say='vert'] { display: block; }
+
+  .f1-head { display: grid; grid-template-columns: 12.5rem repeat(4, minmax(0, 1fr)); gap: 0 1rem; padding: 0 0 0.5rem; border-bottom: 1px solid var(--d-rule-strong); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--d-muted); }
+  .f1-rows { display: flex; flex-direction: column; }
+  .f1-row { position: relative; display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0 1rem; padding: 1.05rem 0 1.05rem; border-bottom: 1px solid var(--d-rule); transition: opacity 0.35s, background-color 0.35s; }
+  .f1-row::before { content: ''; position: absolute; left: -0.9rem; top: 0; bottom: 0; width: 3px; background: transparent; transition: background-color 0.3s; }
+  .f1-rail { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .f1-swatch { flex: none; width: 2.4rem; height: 4.6rem; border: 1px solid var(--d-ink); background-color: var(--d-paper); }
+  .f1-row--app .f1-swatch { background-image: repeating-linear-gradient(90deg, var(--d-ink) 0 1px, transparent 1px 4px); -webkit-mask: linear-gradient(#000 0 55%, rgba(0,0,0,.35)); mask: linear-gradient(#000 0 55%, rgba(0,0,0,.35)); }
+  .f1-row--model .f1-swatch { background-image: repeating-linear-gradient(55deg, var(--d-ink) 0 1px, transparent 1px 6px); }
+  .f1-row--data .f1-swatch { background-image: repeating-linear-gradient(0deg, rgba(13,11,11,.5) 0 1px, transparent 1px 7px), radial-gradient(circle at 30% 30%, var(--d-red) 0 2.2px, transparent 2.6px), radial-gradient(circle at 70% 62%, var(--d-red) 0 2.2px, transparent 2.6px), radial-gradient(circle at 36% 80%, var(--d-red) 0 2.2px, transparent 2.6px); }
+  .f1-row--dna .f1-swatch { background-image: repeating-linear-gradient(45deg, var(--d-ink) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, var(--d-ink) 0 1px, transparent 1px 5px); }
+  .f1-n { font-size: 0.75rem; color: var(--d-muted); text-transform: none; }
+  .f1-name { font-family: var(--font-serif); font-weight: 700; font-size: 1.12rem; line-height: 1.35; }
+  .f1-en { font-size: 0.78rem; color: var(--d-muted); }
+  .f1-tag { display: inline-block; margin-top: 0.35rem; padding: 0.1rem 0.5rem; background: var(--d-ink); color: var(--d-paper); font-size: 0.78rem; font-weight: 600; }
+  .f1-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1rem; }
+  .f1-cells dt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--d-muted); }
+  .f1-cells dd { font-size: 0.88rem; line-height: 1.72; color: var(--d-ink-2); text-wrap: pretty; }
+  .f1-row--data .f1-cells dd { color: var(--d-ink); }
+  .f1-feeds { grid-column: 2; margin-top: 0.7rem; font-size: 0.82rem; color: var(--d-ink-2); font-style: italic; }
+
+  /* 情形：不在其中的层变淡，在其中的层标红边 */
+  .f1:not([data-mode='all']) .f1-row { opacity: 0.52; }
+  .f1[data-mode='dna'] .f1-row[data-m~='dna'],
+  .f1[data-mode='soft'] .f1-row[data-m~='soft'],
+  .f1[data-mode='vert'] .f1-row[data-m~='vert'] { opacity: 1; background: rgba(231, 20, 27, 0.04); }
+  .f1[data-mode='dna'] .f1-row[data-m~='dna']::before,
+  .f1[data-mode='soft'] .f1-row[data-m~='soft']::before,
+  .f1[data-mode='vert'] .f1-row[data-m~='vert']::before { background: var(--d-red); }
+  .f1[data-mode='soft'] .f1-row--dna { opacity: 0.7; }
+  .f1[data-mode='soft'] .f1-row--dna .f1-name::after { content: ' · 外购'; font-family: var(--font-sans); font-weight: 500; font-size: 0.8rem; color: var(--d-red-text); }
+
+  @media (max-width: 980px) {
+    .f1-head { display: none; }
+    .f1-row { grid-template-columns: 1fr; padding-block: 1.1rem; }
+    .f1-row::before { left: -0.6rem; }
+    .f1-cells { grid-template-columns: 1fr; margin-top: 0.8rem; gap: 0.7rem; }
+    .f1-cells dt { position: static; width: auto; height: auto; margin: 0 0 0.15rem; overflow: visible; clip: auto; white-space: normal; }
+    .f1-feeds { grid-column: 1; }
+    .f1-swatch { height: 3.6rem; }
+  }
+</style>

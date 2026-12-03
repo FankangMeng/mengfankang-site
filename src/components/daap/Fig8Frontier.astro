@@ -1,0 +1,105 @@
+---
+import Figure from './Figure.astro';
+
+const ready = [
+  { name: '蛋白与靶点的结合亲和力', note: '分子层' },
+  { name: '酶催化活性', note: '分子层' },
+  { name: '热稳定性', note: '分子层' },
+  { name: '表达与分泌水平', note: '分子 / 近细胞层' },
+  { name: '启动子、增强子、UTR 等调控元件的强度', note: '分子 / 近细胞层' },
+  { name: '部分可控的体外细胞通路响应', note: '近细胞层，需个案判断' },
+];
+const notYet = [
+  { name: '体内系统药理' },
+  { name: '肿瘤微环境中的免疫互作' },
+  { name: '中枢神经系统毒理' },
+];
+---
+
+<Figure
+  n="8"
+  kicker="边界一"
+  title="今天能做成产品的，和还不能的"
+  dek="产品化的底线，是存在忠实、可校准的高通量物理测量体系。左边是已经具备这个条件的表型，右边是目前还缺少保真度足够高的高通量代理体系的领域。"
+  size="wide"
+  note="定性示意，只列出正文提到的例子，没有设置坐标轴，也没有给出各项的保真度数值。“部分可控的体外细胞通路响应”处在边缘，是否适合产品化需要逐个体系判断。"
+>
+  <div class="f8">
+    <div class="f8-map">
+      <section class="f8-land" aria-labelledby="f8-ready">
+        <header class="f8-head">
+          <div class="f8-title" id="f8-ready">已测绘：可以产品化</div>
+          <div class="f8-sub">低成本可编程 DNA 合成 + 可复用的定量 Assay + 金标准锚点校准，能做出高度标准化、代理漂移小的数据产品。</div>
+        </header>
+        <ul class="f8-list">
+          {ready.map((r) => (
+            <li>
+              <span class="f8-pin" aria-hidden="true"></span>
+              <span class="f8-name">{r.name}</span>
+              <span class="f8-note">{r.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="f8-frontier" aria-hidden="true"><span>测量物理的前沿</span></div>
+
+      <section class="f8-terra" aria-labelledby="f8-not">
+        <header class="f8-head">
+          <div class="f8-title" id="f8-not">尚未测绘：先不做成产品</div>
+          <div class="f8-sub">缺少保真度足够高的高通量代理体系。把不成熟的体外读数包装成“AI 级数据产品”，只会重演代理指标崩塌。</div>
+        </header>
+        <ul class="f8-list f8-list--not">
+          {notYet.map((r) => (
+            <li>
+              <span class="f8-pin f8-pin--x" aria-hidden="true"></span>
+              <span class="f8-name">{r.name}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="f8-do">更稳妥的做法：只在物理上能把数据做干净的领域做产品，同时继续攻关下一代测量技术。</p>
+      </section>
+    </div>
+  </div>
+</Figure>
+
+<style is:global>
+  .f8-map { display: grid; grid-template-columns: minmax(0, 1.25fr) 1.4rem minmax(0, 1fr); border: 1px solid var(--d-ink); background: var(--d-paper); }
+  .f8-land {
+    padding: 1.1rem 1.2rem 1.2rem;
+    background-color: #f1ecdc;
+    background-image:
+      repeating-radial-gradient(ellipse at 22% 78%, transparent 0 15px, rgba(13, 11, 11, 0.12) 15px 16px),
+      repeating-radial-gradient(ellipse at 80% 20%, transparent 0 21px, rgba(13, 11, 11, 0.09) 21px 22px);
+  }
+  .f8-terra {
+    padding: 1.1rem 1.2rem 1.2rem;
+    background-image: repeating-linear-gradient(45deg, rgba(13, 11, 11, 0.16) 0 1px, transparent 1px 8px);
+    background-color: var(--d-paper);
+  }
+  .f8-frontier {
+    position: relative;
+    background: var(--d-paper);
+    border-inline: 0;
+    background-image: linear-gradient(var(--d-red) 55%, transparent 55%);
+    background-size: 2px 14px;
+    background-repeat: repeat-y;
+    background-position: center;
+  }
+  .f8-frontier span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--d-red-text); font-weight: 600; background: var(--d-paper); padding: 0 0.6rem; }
+  .f8-head { margin-bottom: 0.9rem; }
+  .f8-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.15rem; line-height: 1.4; }
+  .f8-sub { margin-top: 0.3rem; font-size: 0.86rem; line-height: 1.75; color: var(--d-ink-2); max-width: 34rem; background: rgba(247, 247, 242, 0.86); padding-right: 0.3rem; }
+  .f8-list { display: grid; gap: 0.5rem; }
+  .f8-list li { display: grid; grid-template-columns: auto 1fr; gap: 0 0.65rem; align-items: baseline; background: rgba(247, 247, 242, 0.88); padding: 0.4rem 0.55rem; border: 1px solid var(--d-rule); }
+  .f8-pin { width: 9px; height: 9px; border-radius: 50%; background: var(--d-red); align-self: center; grid-row: 1; }
+  .f8-pin--x { background: transparent; border: 1.6px solid #8b867d; position: relative; }
+  .f8-name { font-weight: 600; font-size: 0.92rem; line-height: 1.5; }
+  .f8-note { grid-column: 2; font-size: 0.75rem; color: var(--d-muted); }
+  .f8-do { margin-top: 1rem; padding: 0.7rem 0.8rem; background: var(--d-paper); border: 1px solid var(--d-ink); font-size: 0.88rem; line-height: 1.75; }
+  @media (max-width: 800px) {
+    .f8-map { grid-template-columns: 1fr; }
+    .f8-frontier { height: 1.6rem; background-image: linear-gradient(90deg, var(--d-red) 55%, transparent 55%); background-size: 14px 2px; background-repeat: repeat-x; }
+    .f8-frontier span { transform: translate(-50%, -50%); }
+  }
+</style>
