@@ -20,7 +20,7 @@ coverImage: '/images/essays/alphafold2-human-proteome/fig_01.webp'
 - 整个人类蛋白质组（98.5%的人类蛋白质）被AlphaFold破译，极大地扩展了蛋白结构覆盖率。
 - 由此产生的数据集包含了58%的残基具有较高置信度，其中一个子集（占所有残基的36%）具有非常高的置信度。
 - 蛋白结构的准确预测带来了高质量的生物学假设，将进一步的激发基础科学、药物研发、合成生物学设计方面的未来发展。
-- DeepMind将通过一个公共数据库（由欧洲生物信息学研究所托管，网址：https://alphafold.ebi.ac.uk/）向社会免费提供所有AlphaFold2的蛋白质预测结果。
+- DeepMind将通过一个公共数据库（由欧洲生物信息学研究所托管，网址：<https://alphafold.ebi.ac.uk/>）向社会免费提供所有AlphaFold2的蛋白质预测结果。
 
 ## 01 蛋白质组结构覆盖挑战与高效预测方案
 
@@ -28,7 +28,7 @@ coverImage: '/images/essays/alphafold2-human-proteome/fig_01.webp'
 
 即使如此，仍然只有35%的人类蛋白质被登记到PDB数据库中，而且在许多情况下，结构只包括序列的一个片段。实验性结构测定需要克服许多耗时的障碍：必须生产足够数量的蛋白质、进行纯化、选择适当的样品制备条件并收集高质量的数据。而不同的制备方法、蛋白质的大小、跨膜区域的存在、无序结构的存在或对构象变化的敏感性等进一步的限制结构的解析过程。**因此，蛋白质组的全面结构覆盖仍然是一个突出且巨大的挑战。蛋白质结构预测通过快速和大规模地提供可信赖的蛋白质结构，有助于解决上述提到的困境。**近年来，结构预测取得了实质性的进展，两年一度的蛋白质结构预测关键评估（CASP）的结果证明了这一点。特别是AlphaFold的最新版本以 "AlphaFold2 "的团队名称参加了CASP14。AlphaFold2使用了与DeepMind在CASP13参赛时完全不同的模型，并且在提供常规的高精确度方面比以前的方法有了很大的改进，宣称解决「解决生物学50年内最大挑战」。AlphaFold2近期已经正式开源，相关文章以「Highly accurate protein structure prediction with AlphaFold」发表在《自然》期刊。
 
-为了进一步发挥AlphaFold2的潜力，Deepmind决定将AlphaFold2应用于人类蛋白质组的解析上。2021年7月22日，**相关的论文以「Highly accurate protein structure prediction for the human proteome」为题发表在《自然》期刊上**。该工作**利用AlphaFold2破译整个人类蛋白质组结构（98.5%的人类蛋白质），极大地扩展了蛋白结构覆盖率。**同时Deepmind将通过一个公共数据库（由欧洲生物信息学研究所托管，网址：https://alphafold.ebi.ac.uk/，已正式上线）向社会免费提供所有的AlphaFold2蛋白质预测结果（**其中的数据不局限于人类蛋白组，同时也包含部分大肠杆菌、酵母、拟南芥、玉米等在内的超过20种物种的蛋白质结构预测结果**）。
+为了进一步发挥AlphaFold2的潜力，Deepmind决定将AlphaFold2应用于人类蛋白质组的解析上。2021年7月22日，**相关的论文以「Highly accurate protein structure prediction for the human proteome」为题发表在《自然》期刊上**。该工作**利用AlphaFold2破译整个人类蛋白质组结构（98.5%的人类蛋白质），极大地扩展了蛋白结构覆盖率。**同时Deepmind将通过一个公共数据库（由欧洲生物信息学研究所托管，网址：<https://alphafold.ebi.ac.uk/>，已正式上线）向社会免费提供所有的AlphaFold2蛋白质预测结果（**其中的数据不局限于人类蛋白组，同时也包含部分大肠杆菌、酵母、拟南芥、玉米等在内的超过20种物种的蛋白质结构预测结果**）。
 
 ![Nature 论文首页：Highly accurate protein structure prediction for the human proteome](/images/essays/alphafold2-human-proteome/fig_03.webp)
 
