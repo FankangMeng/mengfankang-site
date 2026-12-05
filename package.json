@@ -11,7 +11,8 @@
     "deploy": "npm run build && wrangler deploy",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "sweep:daap": "node scripts/daap/sweep.ts",
-    "art:daap": "uv run scripts/art/render_terrain.py"
+    "art:daap": "uv run scripts/art/render_terrain.py",
+    "social:daap": "node scripts/social/export.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",

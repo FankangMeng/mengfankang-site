@@ -481,6 +481,7 @@ def plate_stage(seed, name, stage, view, out_w, out_h, css_w):
     f = Field(seed, view, w, h)
     pts = f.pts
     plate = Plate(w, h)
+    social = name.endswith("-social")  # 3:2 画幅：边缘留白和罗盘大小单独处理
     if stage == "seams":
         # §二：同一片地面被四张图幅分段画出。每张图幅的“海平面”各不相同，所以等高线在接缝处对不上
         import copy
@@ -555,7 +556,8 @@ def plate_stage(seed, name, stage, view, out_w, out_h, css_w):
         inside = []
         for a in anchors:
             x, y = f.px(a)
-            if 2 < x < w - 2 and 2 < y < h - 2:
+            edge = 14 * css if social else 2
+            if edge < x < w - edge and edge < y < h - edge:
                 sub.insert((float(x), float(y)))
                 inside.append((x, y))
         for t in sub.getTriangleList():
@@ -580,7 +582,7 @@ def plate_stage(seed, name, stage, view, out_w, out_h, css_w):
         edge = np.clip(1.4 * css / 2 + 0.5 - np.abs(xx - boundary), 0, 1) * (((yy / (9 * css)) % 1) < 0.62)
         img = lay(img, edge.astype(np.float32), RED).astype(np.float32)
         # 罗盘花
-        cx, cy, r = w * 0.885, h * 0.5, h * 0.25
+        cx, cy, r = w * 0.885, h * 0.5, min(h * 0.25, w * 0.08) if social else h * 0.25
         cv2.circle(img, fx((cx, cy)), int(r * 1.2 * (1 << SHIFT)), PAPER.tolist(), -1, cv2.LINE_AA, SHIFT)
         for radius, t in ((r * 1.2, 0.8), (r * 0.78, 0.5)):
             cv2.circle(img, fx((cx, cy)), int(radius * (1 << SHIFT)), INK.tolist(), max(1, int(t * css)), cv2.LINE_AA, SHIFT)
@@ -608,8 +610,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--only", default="")
+    ap.add_argument("--social", default="", help="只渲染社交平台用的 3:2 章首图到这个目录")
     args = ap.parse_args()
     seed = args.seed if args.seed is not None else json.loads(DEFAULT_SEED_FILE.read_text())["seed"]
+    global OUT
+    if args.social:
+        OUT = pathlib.Path(args.social)
     OUT.mkdir(parents=True, exist_ok=True)
 
     wide_view = (-0.16, -0.01, 1.16, 1.01)
@@ -627,6 +633,13 @@ def main() -> None:
     for i, stage in enumerate(("seams", "frontier", "network", "incognita"), start=2):
         jobs[f"plate-{i}"] = lambda n, s=stage: plate_stage(seed, n, s, strip, 2160, 600, 1080)
         jobs[f"plate-{i}-tall"] = lambda n, s=stage: plate_stage(seed, n, s, strip_m, 1080, 560, 420)
+
+    if args.social:
+        # 静态图里章首图单独成卡：用更高的画幅，旗子和控制点不会被裁掉
+        card_view = (-0.107, -0.04, 1.107, 1.04)
+        jobs = {"plate-1-social": lambda n: plate_strata(seed, n, 1080, 720, 480)}
+        for i, stage in enumerate(("seams", "frontier", "network", "incognita"), start=2):
+            jobs[f"plate-{i}-social"] = lambda n, s=stage: plate_stage(seed, n, s, card_view, 1080, 720, 460)
 
     for name, job in jobs.items():
         if args.only and not name.startswith(args.only):
