@@ -4,6 +4,7 @@ import { terrain, truthLayers, modelLayers, marks, VIEW, SEED, markPath } from '
 import { createEngine, ENGINE_WELLS } from '../../lib/daap/sim.ts';
 import { modelSvg, marksSvg } from '../../lib/daap/draw.ts';
 import report from '../../data/daap/sweep-report.json';
+import engineBand from '../../data/daap/engine-band.json';
 
 const t = terrain();
 const T = truthLayers(t);
@@ -28,6 +29,9 @@ const tableRows = [
   ['random', '随机撒点'],
 ] as const;
 const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
+// “冻结的历史数据”即第 0 周那 24 个点。各探索占比在第 0 周是同一份数据，取任一组的中位数即可。
+const week0 = (engineBand.band as unknown as Record<string, Record<'blind' | 'phantom' | 'best', number[][]>>)['0.4'];
+const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: week0.best[0][1] };
 ---
 
 <Figure
@@ -134,9 +138,9 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
               ))}
               <tr class="f6-table__static">
                 <th scope="row">冻结的历史数据（不再继续测）</th>
-                <td>{f2(report.forms.median.byproduct.blind)}</td>
-                <td>{pc(report.forms.median.byproduct.phantom)}</td>
-                <td>{f2(report.forms.median.byproduct.best)}</td>
+                <td>{f2(frozen.blind)}</td>
+                <td>{pc(frozen.phantom)}</td>
+                <td>{f2(frozen.best)}</td>
               </tr>
             </tbody>
           </table>
