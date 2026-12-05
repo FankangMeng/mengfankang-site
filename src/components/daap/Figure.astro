@@ -32,5 +32,12 @@ const { n, kicker, title, dek, size = 'wide', note, id, label } = Astro.props;
     {dek && <div class="daap-dek" set:html={dek} />}
   </div>
   <div class="daap-fig__body"><slot /></div>
-  {note && <figcaption class="daap-note" set:html={note} />}
+  {note && (
+    <figcaption class="daap-note">
+      <details class="daap-note-details">
+        <summary>图注与说明</summary>
+        <div class="daap-note-body" set:html={note} />
+      </details>
+    </figcaption>
+  )}
 </figure>

@@ -34,7 +34,7 @@ for (const m of figs) {
   const kicker = text(/<div class="daap-kicker">([\s\S]*?)<\/div>/.exec(f)?.[1]).replace(n, '').trim();
   const title = text(/<div class="daap-title">([\s\S]*?)<\/div>/.exec(f)?.[1]);
   const dek = text(/<div class="daap-dek">([\s\S]*?)<\/div>/.exec(f)?.[1]);
-  const note = text(/<figcaption class="daap-note">([\s\S]*?)<\/figcaption>/.exec(f)?.[1]);
+  const note = text(/<div class="daap-note-body">([\s\S]*?)<\/div>/.exec(f)?.[1] ?? /<figcaption class="daap-note">([\s\S]*?)<\/figcaption>/.exec(f)?.[1]);
   out.push(`## ${n} · ${kicker}`, '', `**标题**：${title}`, '');
   if (dek) out.push(`**导语**：${dek}`, '');
   if (note) out.push(`**图注**：${note}`, '');

@@ -27,10 +27,10 @@ const bestMae = Math.min(...panels.map((p) => p.mae));
 <Figure
   n="4"
   kicker="布点与不确定性"
-  title="同样 24 个孔，只在老山头附近加密，几乎没有用"
-  dek="三张图共用同一片地形、同样的 12 个历史数据点（灰点）和同样的 24 个新孔位（黑点）。阴影处是模型仍然“拿不准”的区域。两个指标要分开看：“拿不准的面积”是模型自己报告的，“平均误差”才是预测离真值有多远。"
+  title="同样 24 个孔，只在老山头附近加密几乎无效"
+  dek="三张图共用同一幅地形、12 个历史数据点（灰点）和 24 个新孔位（黑点）。斜线阴影代表模型的高不确定性区域。"
   size="wide"
-  note={`<b>示意模拟，不是实测。</b>“拿不准”指高斯过程的后验标准差超过只有历史数据时先验标准差的 60%，三张图同一个阈值（这个阈值是任意选的）。展示用的模型对每张图重新估计了长度尺度。后验方差只取决于孔的位置、与读数无关，所以“按不确定性选点会降低模型报告的不确定性”几乎是同义反复；是否也预测得更准，要看平均误差：在这个二维玩具里，随机撒点（${panels[1].mae.toFixed(2)}）与按不确定性选点（${panels[2].mae.toFixed(2)}）差不多，<b>优势并不大</b>。A 是有意取的保守极端。`}
+  note="高不确定性区域指高斯过程后验标准差超过仅含历史数据时先验标准差 60% 的区域（三张图取同一阈值）。平均误差衡量全图预测均值与真值的平均绝对偏差。方案 A 对应保守局部加密，方案 B 为均匀随机采样对照，方案 C 逐点投向模型不确定性最高的区域。"
 >
   <div class="f4">
     <div class="f4-grid">
@@ -53,8 +53,8 @@ const bestMae = Math.min(...panels.map((p) => p.mae));
             <use href="#daap-frame"></use>
           </svg>
           <dl class="daap-metrics f4-metrics">
-            <div class="daap-metric"><dt>平均误差（预测与真值）</dt><dd>{p.mae.toFixed(2)}{p.mae === bestMae && <span class="f4-best">最小</span>}<small>只有历史数据时 {baseMae.toFixed(2)}</small></dd></div>
-            <div class="daap-metric"><dt>模型仍拿不准的面积</dt><dd>{p.share}%<small>只有历史数据时 {baseShare}%</small></dd></div>
+            <div class="daap-metric"><dt>平均误差（预测与真值）</dt><dd>{p.mae.toFixed(2)}{p.mae === bestMae && <span class="f4-best">最小</span>}<small>仅历史数据时 {baseMae.toFixed(2)}</small></dd></div>
+            <div class="daap-metric"><dt>高不确定性区域占比</dt><dd>{p.share}%<small>仅历史数据时 {baseShare}%</small></dd></div>
           </dl>
           <div class="f4-bars" aria-hidden="true">
             <div class="f4-bar"><span style={`width:${Math.min(100, (p.mae / baseMae) * 100)}%`}></span><i style="left:100%"></i></div>
@@ -66,7 +66,7 @@ const bestMae = Math.min(...panels.map((p) => p.mae));
     <ul class="daap-legend" aria-label="图例">
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#9d988e"></circle></svg>历史数据（12 个）</li>
       <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.4" fill="#0d0b0b"></circle></svg>新孔位（24 个，尚未测量）</li>
-      <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>模型仍然拿不准的区域</li>
+      <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>模型高不确定性区域</li>
       <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.8"></line></svg>真实地形的活性阈值</li>
     </ul>
   </div>

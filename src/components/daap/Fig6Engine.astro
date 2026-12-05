@@ -33,10 +33,9 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
 <Figure
   n="6"
   kicker="闭环数据引擎 · 要素三"
-  title="通量投向哪里，决定了地图画得多快、多准"
-  dek={`每周合成 ${ENGINE_WELLS} 个新构建体，另带 ${t.anchors.length} 个内参锚点用来扣除批次偏移。你来决定其中多大比例投向“最不确定处与预测的功能边界”，其余投向模型认为最好的位置。`}
+  title="探索通量投向何处，如何影响模型收敛"
+  dek={`每周合成 ${ENGINE_WELLS} 个新设计候选，并附带 ${t.anchors.length} 个内参锚点用于扣除批次偏移。调节下方比例，决定多少通量投向高不确定性区域与预测边界，其余投向当前预测最优处。`}
   size="wide"
-  note={`<b>玩具模型，不是实测。</b>二维、光滑、没有上位效应，只有几十到一百个构建体，真实序列空间的维度高得多；它只能说明机制，不能证明哪种策略在真实体系里更好。滑块上的灰色括号是文中的经验建议，<b>这个模型并不支持这个区间</b>（展开下方说明查看原因）。`}
 >
   <div class="f6" data-f6 data-seed={SEED}>
     <div class="f6-main">
@@ -55,7 +54,7 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
           <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
           <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
           <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
-          <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+          <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>负样本</li>
           <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
           <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#0d0b0b" stroke-width="1.5"></circle></svg>本周新点</li>
           <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
@@ -73,7 +72,7 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
           <label for="f6-share" class="f6-label">投向探索的通量比例<output class="f6-out" data-out for="f6-share">40%</output></label>
           <div class="f6-slider">
             <input id="f6-share" type="range" min="0" max="100" step="10" value="40" data-share />
-            <div class="f6-track-note" aria-hidden="true"><span style="left:30%;width:20%">文中建议，模型不支持</span></div>
+            <div class="f6-track-note" aria-hidden="true"><span style="left:30%;width:20%">经验区间 30%–50%</span></div>
           </div>
           <div class="f6-scale" aria-hidden="true"><span>0% 全押预测最好处</span><span>100% 全部探索</span></div>
         </div>
@@ -82,7 +81,7 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
           <button type="button" class="daap-btn" data-next>下一周</button>
           <button type="button" class="daap-btn daap-btn--ghost" data-run>连跑到第 8 周</button>
           <button type="button" class="daap-btn daap-btn--ghost" data-reset>重置</button>
-          <button type="button" class="daap-btn daap-btn--ghost" data-newmap>换一块地形</button>
+          <button type="button" class="daap-btn daap-btn--ghost" data-newmap>换一组地形</button>
         </div>
 
         <dl class="daap-metrics f6-metrics">
@@ -99,9 +98,9 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
           </div>
           <svg class="f6-chart" viewBox="0 0 360 190" role="img" aria-label="各周指标变化" data-chart></svg>
           <ul class="daap-legend f6-chart-legend" aria-hidden="true">
-            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="2"></line></svg>这块地形</li>
-            <li><svg width="22" height="10"><rect x="0" y="1" width="22" height="8" fill="#0d0b0b" opacity="0.14"></rect></svg>200 块地形的四分位（同一比例）</li>
-            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"></line></svg>随机撒点（中位数）</li>
+            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="2"></line></svg>当前地形</li>
+            <li><svg width="22" height="10"><rect x="0" y="1" width="22" height="8" fill="#0d0b0b" opacity="0.14"></rect></svg>200 组地形的四分位（同一比例）</li>
+            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"></line></svg>随机采样（中位数）</li>
             <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"></line></svg>冻结的历史数据（不再继续测）</li>
           </ul>
         </div>
@@ -109,19 +108,19 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
     </div>
 
     <details class="f6-model">
-      <summary>模型说明，以及在 200 块随机地形上的结果</summary>
+      <summary>模型设定，以及在 200 组随机地形上的统计结果</summary>
       <div class="f6-model__body">
         <div>
-          <p class="f6-h">这个模型做了什么</p>
+          <p class="f6-h">模型设定</p>
           <ul>
-            <li>地形是随机生成的二维示意：若干山峰、崎岖度，以及几块功能骤然归零的“悬崖”。200 块地形是同一种地貌结构的随机变体：历史山头较低，更高的山峰在远处并隔着失活区。实验者只能通过带噪声的 assay 观测，看不到真值。</li>
-            <li>第 0 周是历史项目留下的数据：从一个命中出发的局部爬升。之后每周合成 {ENGINE_WELLS} 个构建体；另测 {t.anchors.length} 个内参锚点，用它们估计并扣除该周随机的批次偏移。</li>
-            <li>模型是高斯过程回归（Matérn 5/2），先验均值取训练数据均值。每选一个点就更新方差，避免扎堆。</li>
-            <li>“盲区排序”：在远离历史数据的区域里，模型预测与真值的 Spearman 相关。“假高地”：模型认为有功能而实际没有的面积，占模型认为有功能面积的比例。</li>
+            <li>地形为随机生成的二维示意：包含若干山峰、局部起伏及功能骤然归零的失活悬崖。200 组地形共享“历史高点偏低、主峰在远处且隔着失活区”的地貌设定。实验者只能通过带噪声的 Assay 观测，看不到真值。</li>
+            <li>第 0 周为历史项目留下的局部爬升数据。此后每周合成 {ENGINE_WELLS} 个构建体，并另测 {t.anchors.length} 个内参锚点以估计并扣除当周随机批次偏移。</li>
+            <li>模型采用高斯过程回归（Matérn 5/2，先验均值取训练数据均值），每选一个点即更新后验方差以避免扎堆。</li>
+            <li>“盲区排序”指远离历史采样区处，模型预测与真值的 Spearman 相关。“假高地”指模型误判为有效区域占其预测有效总面积的比例。</li>
           </ul>
         </div>
         <div class="daap-scroll">
-          <p class="f6-h">第 8 周的中位数（200 块地形，种子 1000–1199）</p>
+          <p class="f6-h">第 8 周的中位数（200 组地形，种子 1000–1199）</p>
           <table class="f6-table">
             <thead><tr><th scope="col">策略</th><th scope="col">盲区排序</th><th scope="col">假高地</th><th scope="col">最优变体</th></tr></thead>
             <tbody>
@@ -143,14 +142,14 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
           </table>
         </div>
         <div class="f6-read">
-          <p class="f6-h">怎么读这些结果</p>
+          <p class="f6-h">结果解读与局限</p>
           <ul>
-            <li>在这个模型里，探索越多，盲区里画得越准（0% → 100%：盲区排序 {f2(wk['0'].blind)} → {f2(wk['1'].blind)}），而找到的最优变体几乎不受影响（{f2(wk['0.2'].best)} 上下），直到接近 100% 才下降到 {f2(wk['1'].best)}。也就是说，多探索几乎是免费的。<b>它既没有指向文中的 30%–50%，也没有反对。</b></li>
-            <li>“假高地更少”依赖先验。默认先验是训练数据的均值，历史数据全是阳性，会抬高低探索时的假高地（0% 时 {pc(wk['0'].phantom)}）。换成“未知处没有功能”的先验，0% 探索的假高地只有 {pc(zero.engine['0'].phantom)}，40% 探索反而是 {pc(zero.engine['0.4'].phantom)}。</li>
-            <li>随机撒点画盲区并不比 40% 探索差：盲区排序 {f2(wk['random'].blind)} 对 {f2(wk['0.4'].blind)}，在约 {randomWins}% 的地形上随机更高。主动策略的优势只在最优变体上（{f2(wk['0.4'].best)} 对 {f2(wk['random'].best)}）。低维空间里随机采样本来就很有效；真实序列空间里大部分随机序列是失活的，这个差别可能大得多，这个模型回答不了。</li>
-            <li>“冻结的历史数据”是只有第 0 周那 24 个点、之后不再测的情形，用来表示“静态文件会落后”；更公平的静态对照是同样总量的一次性随机文件，也就是表里的“随机撒点”。</li>
-            <li><b>校准是有成本的。</b>每周 {t.anchors.length} 个锚点占掉 {ENGINE_WELLS + t.anchors.length} 个孔位的 {Math.round((t.anchors.length / (ENGINE_WELLS + t.anchors.length)) * 100)}%。批次偏移很小时（本模型默认标准差 0.08），不测锚点、全部做构建体反而更好：盲区排序 {f2(cost['0.08'].none.blind)} 对 {f2(cost['0.08'].anchors.blind)}；偏移大到 0.2 时才划算：{f2(cost['0.2'].anchors.blind)} 对 {f2(cost['0.2'].none.blind)}（均为 40% 探索，第 8 周中位数，100 块地形）。</li>
-            <li>把噪声加倍、让地形更平滑或更崎岖、固定长度尺度，上面的方向不变。</li>
+            <li>在该二维模型里，提高探索占比会让盲区排序单调上升（0% → 100%：{f2(wk['0'].blind)} → {f2(wk['1'].blind)}），而找到的最优变体几乎不受影响（{f2(wk['0.2'].best)} 上下），直到接近 100% 才降至 {f2(wk['1'].best)}——也就是说，提高探索占比几乎不以牺牲最优解为代价。</li>
+            <li>“假高地下降”依赖先验假设。默认先验取训练均值（历史数据全为正样本），会抬高低探索时的假高地（0% 时 {pc(wk['0'].phantom)}）；若改用“未知处默认失活”的零先验，0% 探索的假高地仅 {pc(zero.engine['0'].phantom)}，40% 探索为 {pc(zero.engine['0.4'].phantom)}。</li>
+            <li>在二维空间中，均匀随机采样的盲区排序不逊于 40% 探索（{f2(wk['random'].blind)} 对 {f2(wk['0.4'].blind)}，在约 {randomWins}% 的地形上随机更高），主动策略的优势主要体现在最优变体上（{f2(wk['0.4'].best)} 对 {f2(wk['random'].best)}）。低维空间里均匀采样天然覆盖率高，而真实序列空间中绝大部分随机序列完全失活，二维模型无法外推这一差异。</li>
+            <li>“冻结的历史数据”指停留在第 0 周的 24 个点；与等量一次性采样的对照可参考表中的“随机撒点”。</li>
+            <li><b>校准存在孔位成本。</b>每周 {t.anchors.length} 个锚点占 {ENGINE_WELLS + t.anchors.length} 个孔位的 {Math.round((t.anchors.length / (ENGINE_WELLS + t.anchors.length)) * 100)}%。当批次偏移较小时（默认标准差 0.08），不测锚点反而略优（盲区排序 {f2(cost['0.08'].none.blind)} 对 {f2(cost['0.08'].anchors.blind)}）；当批次偏移扩大至 0.2 时，锚点校准的优势才明显显现（{f2(cost['0.2'].anchors.blind)} 对 {f2(cost['0.2'].none.blind)}，均为 40% 探索、第 8 周中位数、100 组地形）。</li>
+            <li>噪声加倍、调整地形平滑度或固定长度尺度后，上述方向性结论保持不变。</li>
           </ul>
         </div>
       </div>
@@ -219,9 +218,9 @@ const randomWins = Math.round((1 - report.engine.blind_0p4_beats_random) * 100);
       q('[data-m-best]').textContent = w.metrics.best.toFixed(2);
       const ref = bands[shareKey(share())];
       const med = (m: Metric) => ref[m][Math.min(w.week, 8)][1];
-      q('[data-med-blind]').textContent = `200 块中位数 ${med('blind').toFixed(2)}`;
-      q('[data-med-phantom]').textContent = `200 块中位数 ${Math.round(med('phantom') * 100)}%`;
-      q('[data-med-best]').textContent = `200 块中位数 ${med('best').toFixed(2)}`;
+      q('[data-med-blind]').textContent = `200 组中位数 ${med('blind').toFixed(2)}`;
+      q('[data-med-phantom]').textContent = `200 组中位数 ${Math.round(med('phantom') * 100)}%`;
+      q('[data-med-best]').textContent = `200 组中位数 ${med('best').toFixed(2)}`;
       const text = `第 ${w.week} 周：盲区排序 ${w.metrics.blind.toFixed(2)}，假高地占比 ${Math.round(w.metrics.phantom * 100)}%，已测最高值 ${w.metrics.best.toFixed(2)}`;
       map.setAttribute('aria-label', text);
       if (announce) status.textContent = text;

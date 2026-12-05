@@ -19,17 +19,17 @@ const notYet = [
 <Figure
   n="8"
   kicker="边界一"
-  title="今天能做成产品的，和还不能的"
-  dek="产品化的底线，是存在忠实、可校准的高通量物理测量体系。左边是已经具备这个条件的表型，右边是目前还缺少保真度足够高的高通量代理体系的领域。"
+  title="哪些生物表型已具备产品化前提，哪些尚不成熟"
+  dek="数据产品化的底线，是底层存在忠实、可校准的高通量物理测量体系。左侧表型已具备这一前提，右侧领域目前仍缺乏高保真的高通量代理体系。"
   size="wide"
-  note="定性示意，只列出正文提到的例子，没有设置坐标轴，也没有给出各项的保真度数值。“部分可控的体外细胞通路响应”处在边缘，是否适合产品化需要逐个体系判断。"
+  note="列出正文讨论的典型生物层级。“部分可控的体外细胞通路响应”处在过渡边缘，需按具体体系判断。"
 >
   <div class="f8">
     <div class="f8-map">
       <section class="f8-land" aria-labelledby="f8-ready">
         <header class="f8-head">
-          <div class="f8-title" id="f8-ready">已测绘：可以产品化</div>
-          <div class="f8-sub">低成本可编程 DNA 合成 + 可复用的定量 Assay + 金标准锚点校准，能做出高度标准化、代理漂移小的数据产品。</div>
+          <div class="f8-title" id="f8-ready">已具备产品化条件</div>
+          <div class="f8-sub">可编程 DNA 合成 + 复用型定量 Assay + 金标准锚点校准，代理指标偏差可控。</div>
         </header>
         <ul class="f8-list">
           {ready.map((r) => (
@@ -42,12 +42,12 @@ const notYet = [
         </ul>
       </section>
 
-      <div class="f8-frontier" aria-hidden="true"><span>测量物理的前沿</span></div>
+      <div class="f8-frontier" aria-hidden="true"><span>高通量测量的边界</span></div>
 
       <section class="f8-terra" aria-labelledby="f8-not">
         <header class="f8-head">
-          <div class="f8-title" id="f8-not">尚未测绘：先不做成产品</div>
-          <div class="f8-sub">缺少保真度足够高的高通量代理体系。把不成熟的体外读数包装成“AI 级数据产品”，只会重演代理指标崩塌。</div>
+          <div class="f8-title" id="f8-not">尚不具备高保真代理体系</div>
+          <div class="f8-sub">缺乏忠实的高通量体外代理读数，强行产品化极易触发代理指标崩塌。</div>
         </header>
         <ul class="f8-list f8-list--not">
           {notYet.map((r) => (
@@ -57,7 +57,6 @@ const notYet = [
             </li>
           ))}
         </ul>
-        <p class="f8-do">更稳妥的做法：只在物理上能把数据做干净的领域做产品，同时继续攻关下一代测量技术。</p>
       </section>
     </div>
   </div>

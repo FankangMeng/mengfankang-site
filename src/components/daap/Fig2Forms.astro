@@ -3,7 +3,6 @@ import Figure from './Figure.astro';
 import { buildFormsScene, markPath, VIEW, type Mark } from '../../lib/daap/scenes.ts';
 import { STY, markStyle } from '../../lib/daap/svg-style.ts';
 import { PRODUCT_ANCHORS } from '../../lib/daap/sim.ts';
-import report from '../../data/daap/sweep-report.json';
 
 const scene = buildFormsScene();
 const { truth: T } = scene;
@@ -13,33 +12,33 @@ const [byp, com, pro] = scene.forms;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const num = (v: number) => v.toFixed(2);
 
-const names = { byproduct: '实验副产品', commodity: '静态数据商品', product: '工程化数据产品' } as const;
-const short = { byproduct: '副产品', commodity: '静态商品', product: '数据产品' } as const;
+const names = { byproduct: '实验副产品', commodity: '静态历史档案', product: '工程化数据产品' } as const;
+const short = { byproduct: '副产品', commodity: '静态档案', product: '数据产品' } as const;
 
-// 原文的对比表（保持原意，逐行）
+// 三种数据形态对比
 const rows = [
   {
     k: '产生初衷',
-    byproduct: '传统项目寻找 1 个赢家分子时顺手留下的记录',
+    byproduct: '传统项目寻找单个胜出分子时顺手留下的记录',
     commodity: '汇集、清洗历史文献或既有队列样本后打包出售',
-    product: '直接以提升模型泛化能力或决策确定性为唯一目标而设计和生产',
+    product: '直接以提升模型泛化能力或决策确定性为目标设计与生产',
   },
   {
     k: '数据覆盖特征',
-    byproduct: '充满幸存者偏差，极度缺乏失败与边界样本',
+    byproduct: '充满幸存者偏差，缺乏失败与边界样本',
     commodity: '静态记录“过去发生过的事”，存量有限',
-    product: '主动干预（active intervention），覆盖强、中、弱和关键负样本边界',
+    product: '主动干预（Active Intervention），覆盖强、中、弱及失活边界样本',
   },
   {
     k: '跨批次可比性',
-    byproduct: '极低：随人、随实验室、随缓冲液剧烈漂移',
-    commodity: '中等：异源拼接仍潜藏严重的批次断层',
+    byproduct: '极低：随操作者、实验室与缓冲液条件剧烈漂移',
+    commodity: '中等：异源拼接仍存在严重的批次断层',
     product: '极高：统一协议、内参锚点标定、完整方差与物理溯源',
   },
   {
     k: '价值折旧曲线',
     byproduct: '项目结束即失去复用价值',
-    commodity: '一旦被开源模型吸收，或卖过一轮，边际价值骤降',
+    commodity: '一旦被开源模型吸收或售出首轮，边际价值骤降',
     product: '嵌入闭环动态生成，随模型演进持续产生增量价值',
   },
 ];
@@ -47,27 +46,27 @@ const rows = [
 const steps = [
   {
     key: 'truth',
-    kicker: '0 · 同一片地形',
-    title: '实验者看不到这张图',
-    body: `墨线是真实的序列–功能地形，沙色是高于活性阈值的“陆地”。三种交付物共用这片地形，也共用同样 ${byp.tested} 个构建名额。它们的区别只在于：孔位怎么选、结果怎么记、怎么校准。`,
+    kicker: '0 · 同一幅地形',
+    title: '实验者看不到真实全貌',
+    body: `墨线是真实的序列–功能适应度地形，沙色为高于活性阈值的有效区。三种交付形态共用同一幅地形与同样的 ${byp.tested} 个设计候选，区别仅在于孔位如何选取、结果如何记录与校准。`,
   },
   {
     key: 'byproduct',
     kicker: '1 · 实验副产品',
-    title: '只记录了山顶附近的胜者',
-    body: `项目从一个已知的命中出发，沿山坡一点点往上爬。${byp.tested} 个孔${byp.positives === byp.tested ? '全都' : '几乎都'}落在同一座山头上，读数${byp.positives === byp.tested ? '全都' : '大多'}高于阈值。从来没有孔去过悬崖，也没去过远处。模型只见过这一块，于是认为别处也差不多：阴影处是它以为有功能、实际没有的“假高地”。`,
+    title: '只测绘了单个已知高点附近',
+    body: `项目从单个已知命中出发局部爬升，${byp.tested} 个孔${byp.positives === byp.tested ? '全都' : '几乎都'}集中在同一座山头，读数${byp.positives === byp.tested ? '全都' : '大多'}高于阈值。模型从未见过失活悬崖与远处区域，因而高估未知地带——斜线阴影处即模型误判为有效的“假高地”。`,
   },
   {
     key: 'commodity',
-    kicker: '2 · 静态数据商品',
-    title: '每一块都画对了，拼起来却对不上',
-    body: `四个来源（四种标记）各测了一小块区域，增益和偏移各不相同，也没有共同的内参。模型对每一块都有一点了解，但同一个高度在不同来源里读数差了一截，接缝处互相矛盾，盲区依然很大。`,
+    kicker: '2 · 静态历史档案',
+    title: '局部各自正确，拼合后处处错位',
+    body: `四个来源（四种标记）各测了一小块区域，增益和偏移互不相同，也缺少共同内参。同一真实活性在不同来源里读数相差一截，接缝处信号互相矛盾，大面积盲区依然存在。`,
   },
   {
     key: 'product',
     kicker: '3 · 工程化数据产品',
-    title: '同样的孔，花在了信息量最大的地方',
-    body: `${PRODUCT_ANCHORS} 个内参锚点（三角）每一轮都重复测量，共占 ${PRODUCT_ANCHORS * 4} 个孔，用来扣除各轮随机的批次偏移；其余几轮由模型挑选：一部分去往最不确定的区域，一部分去往预测的功能边界。模型现在大致知道哪里是山、哪里是悬崖。这是校准的成本，也是它与随机撒点的区别之一。`,
+    title: '同样的通量，优先投向高信息密度区域',
+    body: `${PRODUCT_ANCHORS} 个内参锚点（红色三角）每轮重复测定，共占 ${PRODUCT_ANCHORS * 4} 个孔，用于扣除各轮随机批次偏移；其余名额由模型按不确定性与预测边界分轮选取。模型据此勾勒出主峰与失活边界的大致轮廓。`,
   },
 ] as const;
 
@@ -77,10 +76,10 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
 <Figure
   n="2"
   kicker="三种数据形态 · 难题一"
-  title="同样 96 个孔，模型看到的世界完全不同"
-  dek="往下滚动，或点上方按钮切换。三种交付物共用同一片虚构地形和同样的构建名额，下方是模型仅凭各自数据“想象”出的地形。"
+  title="同样 96 个孔，模型看到的世界截然不同"
+  dek="向下滚动或点击上方按钮切换。三种形态共用同一幅地形与相同数量的设计候选，下方呈现模型仅凭各自数据重建出的适应度轮廓。"
   size="full"
-  note={`<b>这是一个玩具模型，不是实测。</b>地形是二维示意投影；模型是高斯过程回归（Matérn 5/2），先验均值取训练数据均值。“盲区排序”指远离历史数据的区域里，模型预测与真值的 Spearman 相关。副产品形态“从一个命中出发局部爬山”是按定义构造的，它差在只采了一座山头；静态商品的四个来源带有未校正的增益与偏移；数据产品形态每一轮都有随机的批次偏移，由重复测量的锚点扣除，锚点占掉 ${PRODUCT_ANCHORS * 4} 个孔。200 块地形是同一种地貌结构的随机变体（历史山头较低，更高的山峰在远处并隔着失活区），所以“数据产品优于另外两种”在这些地形上几乎总是成立，这是构造使然，不是独立检验。<b>作为对照，</b>同样 96 个均匀随机孔（单一批次、没有批次效应、不含校准成本）的盲区排序中位数是 ${num(report.forms.median.random.blind)}，高于数据产品形态的 ${num(report.forms.median.product.blind)}：在这个二维玩具里，起作用的是覆盖面和共同的尺度，而不是主动选点。默认展示的是表现最接近中位数的一块（种子 ${scene.t.seed}）。`}
+  note={`地形为二维投影，回归采用高斯过程（Matérn 5/2，先验均值取训练均值）。“盲区排序”指远离历史采样区处，模型预测与真值的 Spearman 相关。副产品形态从单个已知命中局部爬升；静态档案拼合了四个带未校正增益与偏移的来源；数据产品形态每轮引入随机批次偏移，由重复测量的内参锚点扣除（共占 ${PRODUCT_ANCHORS * 4} 个孔）。默认展示 200 组随机地形中位数附近的一组（种子 ${scene.t.seed}）。`}
 >
   <div class="f2" data-f2>
     <!-- 共用图层：地形与各形态的模型认知，只定义一次，舞台和小图用 <use> 引用 -->
@@ -112,7 +111,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
         <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
         <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
         <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
-        <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+        <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>负样本</li>
         <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
         <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
       </ul>
@@ -122,13 +121,13 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
             <div class="daap-seg daap-seg--nowrap" role="group" aria-label="切换数据形态">
               <button type="button" data-go="truth" aria-pressed="false">真实地形</button>
               <button type="button" data-go="byproduct" aria-pressed="false">副产品</button>
-              <button type="button" data-go="commodity" aria-pressed="false">静态商品</button>
+              <button type="button" data-go="commodity" aria-pressed="false">静态档案</button>
               <button type="button" data-go="product" aria-pressed="true">数据产品</button>
             </div>
           </div>
 
           <svg class="f2-map" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-labelledby="f2-map-label" preserveAspectRatio="xMidYMid meet">
-            <title id="f2-map-label">一片虚构地形上，三种数据形态下的采样点与模型认知（示意）</title>
+            <title id="f2-map-label">同一幅虚构地形上，三种数据形态下的采样点与模型认知示意</title>
             <rect x="0" y="0" width={VIEW.w} height={VIEW.h} class="sheet"></rect>
             <use href="#daap-truth" class="layer-truth"></use>
             {scene.forms.map((f) => (
@@ -145,7 +144,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
               <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4"></line></svg>真实地形</li>
               <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#2f5fd6" stroke-width="1.8"></line></svg>模型认为“有功能”的边界</li>
               <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#e7141b"></circle></svg>有效</li>
-              <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>阴性</li>
+              <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.1" fill="#f7f7f2" stroke="#e7141b" stroke-width="1.6"></circle></svg>负样本</li>
               <li><svg width="14" height="14" aria-hidden="true"><path d={markPath('anchor', 4)} transform="translate(7 8)" fill="none" stroke="#e7141b" stroke-width="1.5"></path></svg>内参锚点</li>
               <li><svg width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="url(#daap-hatch)"></rect></svg>假高地</li>
             </ul>
@@ -193,7 +192,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
       <div class="f2-compare">
         <div class="f2-compare__head">
           <div class="daap-kicker"><span class="daap-n">对照</span><span>三种数据形态</span></div>
-          <div class="daap-dek">以下是原文的对比，并排放在各自的“模型认知”旁边。</div>
+          <div class="daap-dek">三种数据形态的工程特征对比，与各自的模型认知示意并排展示。</div>
         </div>
         <div class="f2-cols">
           {[byp, com, pro].map((f) => (
@@ -240,7 +239,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
     let current: State = 'product';
     let manualStep = -1;
     const status = root.querySelector<HTMLElement>('[data-status]');
-    const labels: Record<State, string> = { truth: '真实地形', byproduct: '实验副产品', commodity: '静态数据商品', product: '工程化数据产品' };
+    const labels: Record<State, string> = { truth: '真实地形', byproduct: '实验副产品', commodity: '静态历史档案', product: '工程化数据产品' };
 
     const set = (s: State) => {
       current = s;

@@ -129,15 +129,39 @@
 
 .daap .daap-note {
   margin: 0 clamp(1.1rem, 2.6vw, 1.9rem);
-  padding: 0.75rem 0 clamp(1rem, 2vw, 1.3rem);
+  padding: 0;
   border-top: 1px solid var(--d-rule);
   font-size: 0.8rem;
-  line-height: 1.7;
+  line-height: 1.72;
   color: var(--d-muted);
   max-width: 60rem;
   text-wrap: pretty;
 }
 .daap .daap-note b { color: var(--d-ink-2); font-weight: 600; }
+.daap .daap-note-details > summary {
+  cursor: pointer;
+  padding: 0.65rem 0;
+  min-height: 44px;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--d-muted);
+  transition: color 0.18s;
+}
+.daap .daap-note-details > summary::-webkit-details-marker { display: none; }
+.daap .daap-note-details > summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--d-red-text);
+  width: 0.85rem;
+}
+.daap .daap-note-details[open] > summary::before { content: '−'; }
+.daap .daap-note-details > summary:hover { color: var(--d-ink); }
+.daap .daap-note-body {
+  padding: 0 0 clamp(0.95rem, 2vw, 1.25rem) 1.35rem;
+}
 
 /* --------------------------------------------------------------- 通用部件 */
 
