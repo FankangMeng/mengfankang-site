@@ -25,7 +25,9 @@ ESSAYS_DIR = ROOT / "src" / "content" / "essays"
 ART_DIR = ROOT / "public" / "images" / "essays"
 OUT_DIR = ROOT / "public" / "og"
 AVATAR_PATH = ROOT / "public" / "images" / "fankang-avatar.webp"
-VI_LOGO_SRC = ROOT.parent / "regenesis_vi_design" / "PNG" / "科技评论封面.png"
+# R 徽标，裁自品牌 VI 稿 regenesis_vi_design/PNG/科技评论封面.png 的右侧方块。
+# 放在仓库里，全新克隆或在副本里构建时也不会缺。
+LOGO_PATH = ROOT / "scripts" / "assets" / "regenesis-mark.png"
 
 
 def load_font(candidates: list[tuple[str, int]], size: int) -> ImageFont.FreeTypeFont:
@@ -36,7 +38,9 @@ def load_font(candidates: list[tuple[str, int]], size: int) -> ImageFont.FreeTyp
                 return ImageFont.truetype(str(p), size=size, index=index)
             except Exception:
                 pass
-    return ImageFont.load_default()
+    # 退回 PIL 默认字体会画出缺字的分享图，宁可让构建失败
+    tried = "、".join(dict.fromkeys(path for path, _ in candidates))
+    raise SystemExit(f"generate_og: 没有可用的字体（试过 {tried}）。分享图需要在带这些字体的 macOS 上生成。")
 
 
 SERIF_BOLD = [
@@ -90,21 +94,20 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
     return lines
 
 
-def extract_logo_badge(size: int = 84) -> Image.Image | None:
-    """Crop the clean right-side square R mark from regenesis VI asset."""
-    if not VI_LOGO_SRC.exists():
-        return None
-    im = Image.open(VI_LOGO_SRC).convert("RGBA")
-    w, h = im.size
-    # Right square panel holds the clean isolated Regenesis mark
-    sq = im.crop((int(w * 0.72), int(h * 0.08), int(w * 0.98), int(h * 0.92)))
+def check_assets() -> None:
+    """素材缺任何一个就直接报错，不生成缺件的分享图。"""
+    missing = [str(p) for p in (LOGO_PATH, AVATAR_PATH) if not p.is_file()]
+    if missing:
+        raise SystemExit("generate_og: 缺少素材：" + "、".join(missing))
+
+
+def load_logo_badge(size: int = 84) -> Image.Image:
+    sq = Image.open(LOGO_PATH).convert("RGBA")
     sq.thumbnail((size, size), Image.Resampling.LANCZOS)
     return sq
 
 
-def make_circular_avatar(size: int = 112) -> Image.Image | None:
-    if not AVATAR_PATH.exists():
-        return None
+def make_circular_avatar(size: int = 112) -> Image.Image:
     im = Image.open(AVATAR_PATH).convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
@@ -187,14 +190,12 @@ def render_card(
     # Right decorative mark or circular avatar
     if show_avatar:
         av = make_circular_avatar(126)
-        if av:
-            ax, ay = W - m - 160, top_y + 42
-            draw.ellipse((ax - 6, ay - 6, ax + 132, ay + 132), fill=BG, outline=RULE, width=2)
-            img.paste(av, (ax, ay), av)
+        ax, ay = W - m - 160, top_y + 42
+        draw.ellipse((ax - 6, ay - 6, ax + 132, ay + 132), fill=BG, outline=RULE, width=2)
+        img.paste(av, (ax, ay), av)
     else:
-        logo = extract_logo_badge(100)
-        if logo:
-            img.paste(logo, (W - m - 128, top_y + 34), logo)
+        logo = load_logo_badge(100)
+        img.paste(logo, (W - m - 128, top_y + 34), logo)
 
     # Bottom bar inside frame
     bot_y = H - m - 68
@@ -303,6 +304,8 @@ def parse_frontmatter(path: pathlib.Path) -> dict[str, str]:
 
 
 def main() -> int:
+    check_assets()
+
     # Core static pages
     render_card(
         OUT_DIR / "home.png",
