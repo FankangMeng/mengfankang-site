@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CategoryGlyph from '../../components/brand/CategoryGlyph.astro';
+import { columnOf } from '../../data/columns';
 
 const allEssays = (await getCollection('essays')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -29,19 +30,31 @@ function formatDate(d: Date) {
         ● WRITING // 2018 – 2026
       </div>
       <h1 class="page-title">文章与思考</h1>
-      <div class="hero-row">
-        <p class="page-lead">
-          记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇。
-        </p>
+      <p class="page-lead">
+        记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇。
+      </p>
+    </div>
+  </section>
 
-        <ul class="glyph-legend" aria-label="分类标志：同一条标志线的五种读法">
-          {categories.slice(1).map((cat) => (
-            <li>
-              <CategoryGlyph category={cat} size={48} />
-              <span>{cat}</span>
-            </li>
-          ))}
-        </ul>
+  <!-- VI 2.0 栏目封面（画板 04）：每个栏目一种底色和一种标志读法，点击即按栏目筛选 -->
+  <section class="columns-section" aria-label="栏目">
+    <div class="lab-shell">
+      <div class="column-grid">
+        {categories.slice(1).map((cat) => {
+          const col = columnOf(cat);
+          const count = allEssays.filter((e) => e.data.category === cat).length;
+          return (
+            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-label={`筛选栏目：${cat}，${count} 篇`}>
+              <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={196} /></span>
+              <span class="column-card-body">
+                <span class="mono-label column-card-en">{col.en}</span>
+                <span class="column-card-name">{cat}</span>
+                <span class="column-card-blurb">{col.blurb}</span>
+                <span class="mono-label column-card-count">{String(count).padStart(2, '0')} 篇</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -146,6 +159,10 @@ function formatDate(d: Date) {
     const emptyEl = document.getElementById('archive-empty');
 
     if (!rows.length) return;
+    // 页面加载和 ClientRouter 换页都会调用：同一份 DOM 只绑定一次，否则一次点击会被处理两遍
+    const ledger = document.getElementById('essay-ledger');
+    if (!ledger || ledger.dataset.bound === '1') return;
+    ledger.dataset.bound = '1';
 
     let activeCategory = '全部';
     let query = '';
@@ -184,6 +201,27 @@ function formatDate(d: Date) {
       });
     });
 
+    const cards = document.querySelectorAll<HTMLButtonElement>('.column-card');
+    const selectCategory = (cat: string) => {
+      const target = Array.from(buttons).find((b) => b.dataset.category === cat);
+      target?.click();
+      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === cat));
+    };
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const cat = card.dataset.column || '全部';
+        selectCategory(card.classList.contains('is-active') ? '全部' : cat);
+        document.getElementById('essay-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === btn.dataset.category));
+      });
+    });
+    const fromUrl = new URLSearchParams(location.search).get('category');
+    if (fromUrl && Array.from(buttons).some((b) => b.dataset.category === fromUrl)) selectCategory(fromUrl);
+
     searchInput?.addEventListener('input', (e) => {
       query = (e.target as HTMLInputElement).value.trim().toLowerCase();
       applyFilter();
@@ -201,36 +239,90 @@ function formatDate(d: Date) {
     background: var(--bg-surface);
   }
 
-  .hero-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
+  .columns-section {
+    padding: clamp(1.75rem, 3vw, 2.5rem) 0 0;
   }
 
-  /* VI 2.0 标志系统：五个分类各用标志线的一种读法 */
-  .glyph-legend {
-    --glyph-bg: var(--bg-surface);
-    display: flex;
-    gap: 1.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .column-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  .glyph-legend li {
+  .column-card {
+    position: relative;
+    overflow: hidden;
+    display: block;
+    min-height: 168px;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--rule);
+    background: var(--col-bg);
+    color: var(--ink-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.25s var(--ease-expo), box-shadow 0.25s var(--ease-expo);
+  }
+
+  .column-card:hover,
+  .column-card.is-active {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px var(--rule-strong);
+  }
+
+  .column-card:focus-visible {
+    outline: 2px solid #2b5ce6;
+    outline-offset: 2px;
+  }
+
+  .column-card-mark {
+    position: absolute;
+    right: -62px;
+    top: -22px;
+    color: var(--ink-primary);
+    opacity: 0.95;
+  }
+
+  .column-card-body {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.74rem;
-    color: var(--ink-secondary);
-    white-space: nowrap;
+    gap: 4px;
+    height: 100%;
+    min-height: 134px;
   }
 
-  @media (max-width: 960px) {
-    .glyph-legend {
-      display: none;
+  .column-card-en {
+    color: var(--ink-muted);
+  }
+
+  .column-card-name {
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .column-card-blurb {
+    max-width: 8.2em;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .column-card-count {
+    margin-top: auto;
+    color: var(--ink-primary);
+  }
+
+  @media (max-width: 1100px) {
+    .column-grid {
+      grid-template-columns: repeat(5, minmax(200px, 1fr));
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x mandatory;
+    }
+    .column-card {
+      scroll-snap-align: start;
     }
   }
 

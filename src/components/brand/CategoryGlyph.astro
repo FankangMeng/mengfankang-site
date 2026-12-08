@@ -1,10 +1,13 @@
 ---
 /**
- * 分类活体标志（VI 2.0 · 标志系统）：同一条标志线的五种读法，对应文章的五个分类。
- *   前沿进展 → 双链 Helix　　科技评论 → 神经 Neural（机器端用蓝点）
- *   深度专题 → 串珠 Peptide　人物史话 → 基础 Base　　随笔与演讲 → 像素 Pixel
- * 线条用 currentColor，起点红点固定在左上 45°。
+ * 分类活体标志（VI 2.0 · 标志系统）：同一条标志线的五种读法，对应文章的五个栏目（见 src/data/columns.ts）。
+ *   前沿进展 → 双链　　科技评论 → 神经（蓝点）　深度专题 → 串珠
+ *   人物史话 → 基础　　随笔与演讲 → 信号（来自画板 04 的「新闻动态」封面）
+ * 线条用 currentColor；红色元素用 --glyph-accent（红底页头上改为墨色），空心节点用 --glyph-bg 填充。
+ * 36px 以下几种读法分不清，只在较大尺寸使用。
  */
+import { columnOf } from '../../data/columns';
+
 interface Props {
   category: string;
   size?: number;
@@ -14,27 +17,12 @@ interface Props {
 const { category, size = 16, class: className = '' } = Astro.props;
 
 const D = 'M 20 70 H 210 A 54 54 0 0 1 210 178 H 150 A 54 54 0 0 0 150 286 H 165 C 230 286 272 336 272 400';
-const VARIANT: Record<string, 'helix' | 'neural' | 'peptide' | 'base' | 'pixel'> = {
-  前沿进展: 'helix',
-  科技评论: 'neural',
-  深度专题: 'peptide',
-  人物史话: 'base',
-  随笔与演讲: 'pixel',
-};
-const v = VARIANT[category] ?? 'base';
+const v = columnOf(category).variant;
 const uid = `cg-${Math.random().toString(36).slice(2, 9)}`;
-
-// 像素版：标志线在 26 单位网格上的栅格化结果（与 VI 画板一致）
-const PIXELS = [
-  [-10, 52], [16, 52], [42, 52], [68, 52], [94, 52], [120, 52], [146, 52], [172, 52], [198, 52], [224, 52],
-  [224, 78], [250, 78], [250, 104], [250, 130], [120, 156], [146, 156], [172, 156], [198, 156], [224, 156],
-  [250, 156], [94, 182], [120, 182], [146, 182], [172, 182], [198, 182], [224, 182], [68, 208], [94, 208],
-  [68, 234], [94, 234], [94, 260], [120, 260], [146, 260], [172, 260], [120, 286], [146, 286], [172, 286],
-  [198, 286], [224, 286], [224, 312], [250, 312], [250, 338], [250, 364], [276, 364], [250, 390], [276, 390],
-];
 const NODES = [
   [115, 70], [210, 70], [264, 124], [150, 178], [96, 232], [165, 286], [230, 306], [272, 400],
 ];
+const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
 ---
 
 <svg
@@ -45,7 +33,13 @@ const NODES = [
   aria-hidden="true"
   fill="none"
 >
-  {v === 'base' && (
+  {v === 'signal' && (
+    <g stroke-width="9" stroke-dasharray="18 14" style="stroke: var(--glyph-accent, #e7141b)">
+      <circle cx="96" cy="232" r="70" />
+      <circle cx="96" cy="232" r="108" />
+    </g>
+  )}
+  {(v === 'base' || v === 'signal') && (
     <path d={D} stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
   )}
   {v === 'helix' && (
@@ -61,6 +55,11 @@ const NODES = [
   {v === 'neural' && (
     <>
       <path d={D} stroke="currentColor" stroke-width="12" stroke-linecap="round" />
+      <g stroke="currentColor" stroke-width="10">
+        <line x1="115" y1="70" x2="150" y2="178" />
+        <line x1="264" y1="124" x2="150" y2="178" />
+        <line x1="96" y1="232" x2="230" y2="306" />
+      </g>
       <g stroke="currentColor" stroke-width="12" style="fill: var(--glyph-bg, #efefe9)">
         {NODES.map(([cx, cy]) => <circle cx={cx} cy={cy} r="22" />)}
       </g>
@@ -70,19 +69,15 @@ const NODES = [
   {v === 'peptide' && (
     <>
       <path d={D} stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-dasharray="0 52" />
-      <path d={D} stroke="#e7141b" stroke-width="40" stroke-linecap="round" stroke-dasharray="0 260" stroke-dashoffset="-156" />
+      <path d={D} stroke-width="40" stroke-linecap="round" stroke-dasharray="0 260" stroke-dashoffset="-156" style="stroke: var(--glyph-accent, #e7141b)" />
     </>
   )}
-  {v === 'pixel' && (
-    <g fill="currentColor">
-      {PIXELS.map(([x, y]) => <rect x={x} y={y} width="22" height="22" />)}
-    </g>
+  {v === 'signal' && (
+    <>
+      <circle cx="96" cy="232" r="34" stroke-width="12" style={`${ACCENT}; stroke: var(--glyph-bg, #efefe9)`} />
+    </>
   )}
-  {v !== 'neural' && (
-    v === 'pixel'
-      ? <rect x="-36" y="14" width="28" height="28" fill="#e7141b" />
-      : <circle cx="-20" cy="30" r="22" fill="#e7141b" />
-  )}
+  {v !== 'neural' && v !== 'signal' && <circle cx="-20" cy="30" r="22" style={ACCENT} />}
 </svg>
 
 <style>

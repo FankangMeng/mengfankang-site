@@ -3,9 +3,12 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorBanner from '../../components/essay/AuthorBanner.astro';
 import EssayPager from '../../components/essay/EssayPager.astro';
+import EndMark from '../../components/essay/EndMark.astro';
 import CategoryGlyph from '../../components/brand/CategoryGlyph.astro';
 import OneStroke from '../../components/brand/OneStroke.astro';
 import { ESSAY_GLYPHS } from '../../data/essay-glyphs';
+import ZaiChuang from '../../components/brand/ZaiChuang.astro';
+import { columnOf } from '../../data/columns';
 import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
@@ -29,6 +32,10 @@ const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h
 const isFeature = essay.data.presentation === 'feature';
 const hero = essay.data.hero;
 const glyph = ESSAY_GLYPHS[essay.id];
+const column = columnOf(essay.data.category);
+const yyyy = String(essay.data.date.getFullYear());
+const mm = String(essay.data.date.getMonth() + 1).padStart(2, '0');
+const dd = String(essay.data.date.getDate()).padStart(2, '0');
 
 function formatDate(d: Date) {
   const y = d.getFullYear();
@@ -120,6 +127,7 @@ function formatDate(d: Date) {
         </div>
 
         <div class="feature-foot" data-toc-hide>
+          <EndMark />
           <AuthorBanner />
           <EssayPager prev={prevEssay} next={nextEssay} />
         </div>
@@ -147,70 +155,77 @@ function formatDate(d: Date) {
     </article>
   ) : (
     <article class="essay-article" data-reader>
-      <!-- Essay Swiss Header Block -->
-      <header class="essay-header">
-        <div class="lab-shell">
-          <div class="breadcrumb-bar">
-            <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
-            <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
+      <!-- Essay Header：VI 2.0 栏目页头（画板 04）——底色随栏目，右侧是该栏目的活体标志 -->
+      <header class={`essay-header col-theme-${column.theme}`}>
+        <div class="essay-cover">
+          <div class="essay-cover-mark" aria-hidden="true">
+            <CategoryGlyph category={essay.data.category} size={560} />
           </div>
 
-          <div class="essay-header-stack">
-            <div class="essay-title-row">
-              <div class="essay-title-col reveal">
-                {essay.data.series && (
-                  <div class="series-pill">
-                    <span class="signal-dot"></span>
-                    <span>系列专题：{essay.data.series}</span>
-                  </div>
-                )}
-                <h1 class="essay-title">{essay.data.title}</h1>
-                {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
-              </div>
-
-              {glyph && (
-                <figure class="essay-plate reveal reveal-d1">
-                  <OneStroke name={glyph.name} width={196} />
-                  <figcaption class="essay-plate-cap">
-                    <span class="essay-plate-fig">FIG.00 · {glyph.label}</span>
-                    <span class="essay-plate-cat">
-                      <CategoryGlyph category={essay.data.category} size={36} />
-                      <span>{essay.data.category}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              )}
+          <div class="lab-shell essay-cover-inner">
+            <div class="breadcrumb-bar">
+              <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
+              <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
             </div>
 
-            <dl class="essay-meta-bar reveal reveal-d1">
-              <div class="meta-cell">
-                <dt class="mono-label">DATE</dt>
-                <dd>{formatDate(essay.data.date)}</dd>
+            <div class="col-strip reveal">
+              <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={`发布于 ${formatDate(essay.data.date)}`}>
+                <span>{mm}</span>
+                <span>/{dd}</span>
+                <span class="date-tube-yr">{yyyy}</span>
               </div>
-              <div class="meta-cell">
-                <dt class="mono-label">CATEGORY</dt>
-                <dd>{essay.data.category}</dd>
+              <div class="col-strip-text">
+                <div class="col-strip-name">
+                  <ZaiChuang height={18} />
+                  <span class="col-strip-rule" aria-hidden="true"></span>
+                  <a href={`/essays?category=${encodeURIComponent(essay.data.category)}`}>{essay.data.category}</a>
+                </div>
+                <span class="mono-label col-strip-code">{column.en} · {column.variantLabel}</span>
               </div>
-              <div class="meta-cell">
-                <dt class="mono-label">READING</dt>
-                <dd>{essay.data.readingMinutes} 分钟阅读</dd>
-              </div>
-              <div class="meta-cell">
-                <dt class="mono-label">AUTHOR</dt>
-                <dd>{essay.data.author}</dd>
-              </div>
-              {essay.data.sourceUrl && (
-                <div class="meta-cell meta-cell--source">
-                  <dt class="mono-label">SOURCE</dt>
-                  <dd>
-                    <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
-                      微信公众号原文 ↗
-                    </a>
-                  </dd>
+            </div>
+
+            <div class="essay-title-col reveal reveal-d1">
+              {essay.data.series && (
+                <div class="series-pill">
+                  <span class="signal-dot"></span>
+                  <span>系列专题：{essay.data.series}</span>
                 </div>
               )}
-            </dl>
+              <h1 class="essay-title">{essay.data.title}</h1>
+              {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
+            </div>
           </div>
+        </div>
+
+        <div class="lab-shell">
+          <dl class="essay-meta-bar reveal reveal-d1">
+            <div class="meta-cell">
+              <dt class="mono-label">DATE</dt>
+              <dd>{formatDate(essay.data.date)}</dd>
+            </div>
+            <div class="meta-cell">
+              <dt class="mono-label">CATEGORY</dt>
+              <dd>{essay.data.category}</dd>
+            </div>
+            <div class="meta-cell">
+              <dt class="mono-label">READING</dt>
+              <dd>{essay.data.readingMinutes} 分钟阅读</dd>
+            </div>
+            <div class="meta-cell">
+              <dt class="mono-label">AUTHOR</dt>
+              <dd>{essay.data.author}</dd>
+            </div>
+            {essay.data.sourceUrl && (
+              <div class="meta-cell meta-cell--source">
+                <dt class="mono-label">SOURCE</dt>
+                <dd>
+                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                    微信公众号原文 ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
       </header>
 
@@ -220,6 +235,16 @@ function formatDate(d: Date) {
           <!-- Sticky Left TOC & Metadata Rail -->
           <aside class="reading-rail">
             <div class="sticky-rail">
+              {glyph && (
+                <figure class="essay-plate">
+                  <OneStroke name={glyph.name} width={190} />
+                  <figcaption class="essay-plate-cap">
+                    <span>FIG.00</span>
+                    <span>{glyph.label}</span>
+                  </figcaption>
+                </figure>
+              )}
+
               {tocHeadings.length > 0 && (
                 <nav class="toc-box" aria-label="文章目录">
                   <div class="mono-label toc-head">OUTLINE // 目录</div>
@@ -268,6 +293,7 @@ function formatDate(d: Date) {
               <Content />
             </div>
 
+            <EndMark />
             <AuthorBanner />
             <EssayPager prev={prevEssay} next={nextEssay} />
           </div>
@@ -431,9 +457,36 @@ function formatDate(d: Date) {
   }
 
   .essay-header {
-    padding: 2rem 0 2.5rem;
+    padding: 0 0 2.25rem;
     border-bottom: 1px solid var(--rule-strong);
-    background: var(--bg-surface);
+    background: var(--col-bg, var(--bg-surface));
+    color: var(--ink-primary);
+  }
+
+  .essay-cover {
+    position: relative;
+    overflow: hidden;
+    padding-top: 2rem;
+  }
+
+  .essay-cover-inner {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 2rem;
+  }
+
+  /* 栏目封面里放大裁切的活体标志（画板 04） */
+  .essay-cover-mark {
+    position: absolute;
+    z-index: 0;
+    top: -70px;
+    right: max(-40px, calc((100vw - var(--max-w)) / 2 - 120px));
+    color: var(--ink-primary);
+    pointer-events: none;
+  }
+
+  .essay-cover-mark :global(svg) {
+    display: block;
   }
 
   .breadcrumb-bar {
@@ -445,6 +498,10 @@ function formatDate(d: Date) {
     border-bottom: 1px solid var(--rule);
   }
 
+  .essay-cover .breadcrumb-bar {
+    margin-right: min(400px, 32vw);
+  }
+
   .back-link {
     color: var(--ink-primary);
     transition: color 0.15s ease;
@@ -454,32 +511,89 @@ function formatDate(d: Date) {
     color: var(--signal);
   }
 
-  .essay-header-stack {
+  /* 栏目条：样品管日期块 + 再创｜栏目名 */
+  .col-strip {
     display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 1.6rem;
   }
 
-  .essay-title-row {
+  .date-tube {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 62px;
+    padding: 8px 0 6px;
+    background: #0d0b0b;
+    color: #efefe9;
+    border-top: 6px solid var(--cap, #e7141b);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.02;
+  }
+
+  .col-theme-ink .date-tube {
+    background: #efefe9;
+    color: #0d0b0b;
+  }
+
+  .date-tube-yr {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+  }
+
+  .col-strip-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .col-strip-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .col-strip-name a {
+    color: var(--ink-primary);
+  }
+
+  .col-strip-name a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .col-strip-rule {
+    width: 1.5px;
+    height: 20px;
+    background: var(--ink-primary);
+  }
+
+  .col-strip-code {
+    color: var(--ink-muted);
   }
 
   .essay-title-col {
-    max-width: 920px;
+    max-width: min(880px, calc(100% - min(400px, 32vw)));
     min-width: 0;
   }
 
-  /* VI 2.0 一笔插图：标志那支笔画的题图，每篇一个色点 */
+  /* VI 2.0 一笔插图：标志那支笔画的题图（左栏顶部），每幅一个色点 */
   .essay-plate {
-    --glyph-bg: var(--bg-canvas);
-    flex: 0 0 auto;
-    margin: 0;
-    width: 232px;
-    padding: 18px 18px 12px;
-    background: var(--bg-canvas);
+    --glyph-bg: var(--bg-surface);
+    margin: 0 0 1.75rem;
+    padding: 16px 16px 10px;
+    background: var(--bg-surface);
     border: 1px solid var(--rule);
     color: var(--ink-primary);
   }
@@ -487,30 +601,26 @@ function formatDate(d: Date) {
   .essay-plate-cap {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
     margin-top: 10px;
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px solid var(--rule);
-  }
-
-  .essay-plate-fig {
     font-family: var(--font-mono);
     font-size: 0.66rem;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
   }
 
-  .essay-plate-cat {
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 0.45rem;
-    font-size: 0.72rem;
-    color: var(--ink-secondary);
-  }
-
   @media (max-width: 860px) {
-    .essay-plate {
-      display: none;
+    .essay-cover-mark {
+      top: -30px;
+      right: -150px;
+      opacity: 0.22;
+    }
+    .essay-cover .breadcrumb-bar {
+      margin-right: 0;
+    }
+    .essay-title-col {
+      max-width: none;
     }
   }
 
@@ -701,7 +811,10 @@ function formatDate(d: Date) {
 
   @media (max-width: 980px) {
     .essay-header {
-      padding: 1.5rem 0 1.85rem;
+      padding: 0 0 1.85rem;
+    }
+    .essay-cover {
+      padding-top: 1.5rem;
     }
     .essay-meta-bar {
       display: grid;

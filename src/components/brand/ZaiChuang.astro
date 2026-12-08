@@ -1,0 +1,24 @@
+---
+/** 单线中文字标「再创」（VI 2.0）：与标志同一支笔，线宽 0.7s。几何来自 regenesis_vi_design/06_vi2_logo/source/lockup_parts.py */
+interface Props {
+  height?: number;
+  class?: string;
+}
+const { height = 20, class: className = '' } = Astro.props;
+const D =
+  'M 6 4 H 94 M 50 4 V 78 M 16 100 V 30 H 84 V 92 Q 84 100 74 100 M 16 54 H 84 M 0 78 H 100 ' +
+  'M 148 2 L 120 40 M 148 2 L 178 34 M 132 48 H 168 V 70 M 132 48 V 88 Q 132 98 142 98 H 172 V 88 ' +
+  'M 192 16 V 70 M 212 2 V 92 Q 212 100 202 100';
+---
+
+<svg
+  class={className}
+  viewBox="-8 -8 228 116"
+  width={Math.round((height * 228) / 116)}
+  height={height}
+  role="img"
+  aria-label="再创"
+  fill="none"
+>
+  <path d={D} stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

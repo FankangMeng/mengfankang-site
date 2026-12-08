@@ -1,0 +1,96 @@
+---
+/**
+ * 文末签名（VI 2.0 画板 05）：REGENESIS 按 ASCII → 2 bit → A/C/G/T 编码成 36 个碱基，
+ * A/C/G/T 对应四种长度，四根一组对应一个字母，字母 N 里的 ATG 标红；后接终止密码子 TAA。
+ */
+const SEQ = 'CCAGCACCCACTCACCCATGCACCCCATCAGCCCAT';
+const BARS = [
+  { x: 0, h: 16, atg: false },
+  { x: 22, h: 16, atg: false },
+  { x: 44, h: 8, atg: false },
+  { x: 66, h: 24, atg: false },
+  { x: 98, h: 16, atg: false },
+  { x: 120, h: 8, atg: false },
+  { x: 142, h: 16, atg: false },
+  { x: 164, h: 16, atg: false },
+  { x: 196, h: 16, atg: false },
+  { x: 218, h: 8, atg: false },
+  { x: 240, h: 16, atg: false },
+  { x: 262, h: 32, atg: false },
+  { x: 294, h: 16, atg: false },
+  { x: 316, h: 8, atg: false },
+  { x: 338, h: 16, atg: false },
+  { x: 360, h: 16, atg: false },
+  { x: 392, h: 16, atg: false },
+  { x: 414, h: 8, atg: true },
+  { x: 436, h: 32, atg: true },
+  { x: 458, h: 24, atg: true },
+  { x: 490, h: 16, atg: false },
+  { x: 512, h: 8, atg: false },
+  { x: 534, h: 16, atg: false },
+  { x: 556, h: 16, atg: false },
+  { x: 588, h: 16, atg: false },
+  { x: 610, h: 16, atg: false },
+  { x: 632, h: 8, atg: false },
+  { x: 654, h: 32, atg: false },
+  { x: 686, h: 16, atg: false },
+  { x: 708, h: 8, atg: false },
+  { x: 730, h: 24, atg: false },
+  { x: 752, h: 16, atg: false },
+  { x: 784, h: 16, atg: false },
+  { x: 806, h: 16, atg: false },
+  { x: 828, h: 8, atg: false },
+  { x: 850, h: 32, atg: false },
+];
+---
+
+<div class="end-mark">
+  <svg class="end-strand" viewBox="0 0 858 36" width="429" height="18" role="img" aria-label="REGENESIS 编码成的 36 个碱基">
+    <line x1="0" y1="2" x2="858" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    {BARS.map((b) => (
+      <rect x={b.x} y="2" width="8" height={b.h} rx="4" fill={b.atg ? '#e7141b' : 'currentColor'} />
+    ))}
+  </svg>
+  <div class="end-line">
+    <span class="end-square" aria-hidden="true"></span>
+    <span>TAA · 全文完</span>
+    <span class="end-seq" aria-hidden="true">{SEQ.slice(0, 16)}…</span>
+  </div>
+</div>
+
+<style>
+  .end-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 3.5rem 0 2.5rem;
+    color: var(--ink-primary);
+  }
+
+  .end-strand {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .end-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-secondary);
+  }
+
+  .end-square {
+    width: 9px;
+    height: 9px;
+    background: var(--ink-primary);
+  }
+
+  .end-seq {
+    color: var(--ink-muted);
+  }
+</style>

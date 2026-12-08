@@ -447,17 +447,25 @@ img {
   color: var(--signal);
 }
 
+/* VI 2.0 引语：红点代替引号和色条（画板 05） */
 .prose blockquote {
+  position: relative;
   margin: 1.85rem 0;
-  padding: 1.15rem 1.4rem;
-  background: var(--bg-surface);
-  border-left: 3px solid var(--signal);
-  border-top: 1px solid var(--rule);
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  padding: 0 0 0 1.9rem;
   color: var(--ink-secondary);
   font-size: 0.97rem;
   line-height: 1.82;
+}
+
+.prose blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal);
 }
 
 .prose blockquote p:last-child {
@@ -479,10 +487,51 @@ img {
   font-family: var(--font-mono);
 }
 
-.prose hr {
+/* VI 2.0 密码子分隔：斜线三条一组，中间一组红（画板 05） */
+.prose hr,
+.prose section[data-footnotes]::before {
+  content: '';
+  display: block;
+  height: 20px;
+  margin: 2.75rem auto;
+  max-width: 400px;
   border: none;
-  border-top: 1px solid var(--rule-mid);
-  margin: 2.5rem 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 20'%3E%3Cg stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cpath stroke='%230d0b0b' d='M6 16 13 4M15 16 22 4M24 16 31 4M50 16 57 4M59 16 66 4M68 16 75 4M94 16 101 4M103 16 110 4M112 16 119 4M138 16 145 4M147 16 154 4M156 16 163 4M226 16 233 4M235 16 242 4M244 16 251 4M270 16 277 4M279 16 286 4M288 16 295 4M314 16 321 4M323 16 330 4M332 16 339 4M358 16 365 4M367 16 374 4M376 16 383 4'/%3E%3Cpath stroke='%23e7141b' d='M182 16 189 4M191 16 198 4M200 16 207 4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* VI 2.0 小节标号：第一节 ATG（起始密码子），之后 §；标号是标题前的独立元素 */
+.prose .sec-mark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 3.2rem 0 0.55rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--rule);
+}
+
+.prose .sec-mark + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.sec-codon {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.sec-mark--start .sec-codon {
+  color: var(--signal);
+}
+
+.sec-num {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-primary);
 }
 
 .prose pre {
@@ -803,4 +852,50 @@ img {
   .site-footer {
     margin-top: 3.5rem;
   }
+}
+
+/* ==========================================================================
+   VI 2.0 栏目主题：页头底色随栏目变化。在作用域内重定义墨色与线条变量，
+   子元素沿用原有样式即可自动反白（见 src/data/columns.ts）
+   ========================================================================== */
+.col-theme-paper {
+  --col-bg: var(--bg-canvas);
+  --glyph-bg: var(--bg-canvas);
+  --glyph-accent: #e7141b;
+}
+
+.col-theme-stone {
+  --col-bg: var(--bg-recessed);
+  --glyph-bg: var(--bg-recessed);
+  --glyph-accent: #e7141b;
+}
+
+.col-theme-ink {
+  --col-bg: #0d0b0b;
+  --glyph-bg: #0d0b0b;
+  --glyph-accent: #e7141b;
+  --ink-primary: #efefe9;
+  --ink-secondary: #d6d3cb;
+  --ink-muted: #a9a59c;
+  --rule: rgba(239, 239, 233, 0.16);
+  --rule-mid: rgba(239, 239, 233, 0.32);
+  --rule-strong: rgba(239, 239, 233, 0.8);
+  --bg-canvas: #1d1b19;
+  --signal: #ff5a5f;
+  color: var(--ink-primary);
+}
+
+.col-theme-red {
+  --col-bg: #e7141b;
+  --glyph-bg: #e7141b;
+  --glyph-accent: #0d0b0b;
+  --ink-primary: #ffffff;
+  --ink-secondary: #ffffff;
+  --ink-muted: #ffe3e3;
+  --rule: rgba(255, 255, 255, 0.28);
+  --rule-mid: rgba(255, 255, 255, 0.45);
+  --rule-strong: rgba(255, 255, 255, 0.9);
+  --bg-canvas: #c90f15;
+  --signal: #ffffff;
+  color: var(--ink-primary);
 }
