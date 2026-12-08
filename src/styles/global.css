@@ -202,36 +202,34 @@ img {
   gap: 1.5rem;
 }
 
+/* VI 2.0：横排双语组合（标志 + 再创 + REGENESIS）。页眉宽度下用小号空心版，手机用实心主组合 */
 .brand-lockup {
   display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.brand-text {
-  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   line-height: 1.1;
 }
 
-.brand-wordmark {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-primary);
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 30px;
 }
 
-.brand-wordmark .accent-r {
-  color: var(--signal);
+.footer-logo {
+  display: block;
+  width: auto;
+  height: 34px;
+  margin-bottom: 1.1rem;
 }
 
 .brand-sub {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
-  margin-top: 2px;
+  padding-left: 1px;
 }
 
 .site-nav {
@@ -744,12 +742,8 @@ img {
     height: 58px;
     gap: 0.75rem;
   }
-  .brand-lockup {
-    gap: 0.55rem;
-  }
-  .brand-wordmark {
-    font-size: 0.84rem;
-    letter-spacing: 0.08em;
+  .brand-logo {
+    height: 26px;
   }
   .brand-sub {
     display: none;

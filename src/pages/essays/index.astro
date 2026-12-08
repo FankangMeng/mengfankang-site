@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryGlyph from '../../components/brand/CategoryGlyph.astro';
 
 const allEssays = (await getCollection('essays')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -28,9 +29,20 @@ function formatDate(d: Date) {
         ● WRITING // 2018 – 2026
       </div>
       <h1 class="page-title">文章与思考</h1>
-      <p class="page-lead">
-        记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇。
-      </p>
+      <div class="hero-row">
+        <p class="page-lead">
+          记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇。
+        </p>
+
+        <ul class="glyph-legend" aria-label="分类标志：同一条标志线的五种读法">
+          {categories.slice(1).map((cat) => (
+            <li>
+              <CategoryGlyph category={cat} size={48} />
+              <span>{cat}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -187,6 +199,39 @@ function formatDate(d: Date) {
     padding: clamp(2.25rem, 4.5vw, 3.25rem) 0 clamp(2rem, 3.5vw, 2.75rem);
     border-bottom: 1px solid var(--rule-strong);
     background: var(--bg-surface);
+  }
+
+  .hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  /* VI 2.0 标志系统：五个分类各用标志线的一种读法 */
+  .glyph-legend {
+    --glyph-bg: var(--bg-surface);
+    display: flex;
+    gap: 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .glyph-legend li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.74rem;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 960px) {
+    .glyph-legend {
+      display: none;
+    }
   }
 
   .page-title {

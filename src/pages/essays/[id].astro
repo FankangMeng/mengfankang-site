@@ -3,6 +3,9 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorBanner from '../../components/essay/AuthorBanner.astro';
 import EssayPager from '../../components/essay/EssayPager.astro';
+import CategoryGlyph from '../../components/brand/CategoryGlyph.astro';
+import OneStroke from '../../components/brand/OneStroke.astro';
+import { ESSAY_GLYPHS } from '../../data/essay-glyphs';
 import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
@@ -25,6 +28,7 @@ const { Content, headings } = await render(essay);
 const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
 const isFeature = essay.data.presentation === 'feature';
 const hero = essay.data.hero;
+const glyph = ESSAY_GLYPHS[essay.id];
 
 function formatDate(d: Date) {
   const y = d.getFullYear();
@@ -152,15 +156,30 @@ function formatDate(d: Date) {
           </div>
 
           <div class="essay-header-stack">
-            <div class="essay-title-col reveal">
-              {essay.data.series && (
-                <div class="series-pill">
-                  <span class="signal-dot"></span>
-                  <span>系列专题：{essay.data.series}</span>
-                </div>
+            <div class="essay-title-row">
+              <div class="essay-title-col reveal">
+                {essay.data.series && (
+                  <div class="series-pill">
+                    <span class="signal-dot"></span>
+                    <span>系列专题：{essay.data.series}</span>
+                  </div>
+                )}
+                <h1 class="essay-title">{essay.data.title}</h1>
+                {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
+              </div>
+
+              {glyph && (
+                <figure class="essay-plate reveal reveal-d1">
+                  <OneStroke name={glyph.name} width={196} />
+                  <figcaption class="essay-plate-cap">
+                    <span class="essay-plate-fig">FIG.00 · {glyph.label}</span>
+                    <span class="essay-plate-cat">
+                      <CategoryGlyph category={essay.data.category} size={36} />
+                      <span>{essay.data.category}</span>
+                    </span>
+                  </figcaption>
+                </figure>
               )}
-              <h1 class="essay-title">{essay.data.title}</h1>
-              {essay.data.subtitle && <p class="essay-subtitle">{essay.data.subtitle}</p>}
             </div>
 
             <dl class="essay-meta-bar reveal reveal-d1">
@@ -441,8 +460,58 @@ function formatDate(d: Date) {
     gap: 1.75rem;
   }
 
+  .essay-title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
   .essay-title-col {
     max-width: 920px;
+    min-width: 0;
+  }
+
+  /* VI 2.0 一笔插图：标志那支笔画的题图，每篇一个色点 */
+  .essay-plate {
+    --glyph-bg: var(--bg-canvas);
+    flex: 0 0 auto;
+    margin: 0;
+    width: 232px;
+    padding: 18px 18px 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--rule);
+    color: var(--ink-primary);
+  }
+
+  .essay-plate-cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .essay-plate-fig {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .essay-plate-cat {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 860px) {
+    .essay-plate {
+      display: none;
+    }
   }
 
   .series-pill {
