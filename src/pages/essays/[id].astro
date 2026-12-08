@@ -63,10 +63,31 @@ function formatDate(d: Date) {
   {isFeature ? (
     <article class="feature" data-reader data-feature>
       <header class="feature-head">
-        <div class="lab-shell">
+        <!-- VI 2.0 栏目页头（画板 04）：与普通版式同一套栏目封面，题图放在封面之下 -->
+        <div class={`feature-cover col-theme-${column.theme}`}>
+        <div class="essay-cover-mark" aria-hidden="true">
+          <CategoryGlyph category={essay.data.category} size={470} />
+        </div>
+        <div class="lab-shell essay-cover-inner">
           <div class="breadcrumb-bar">
             <a href="/essays" class="mono-label back-link">← ALL ESSAYS</a>
             <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
+          </div>
+
+          <div class="col-strip reveal">
+            <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={`发布于 ${formatDate(essay.data.date)}`}>
+              <span>{mm}</span>
+              <span>/{dd}</span>
+              <span class="date-tube-yr">{yyyy}</span>
+            </div>
+            <div class="col-strip-text">
+              <div class="col-strip-name">
+                <ZaiChuang height={18} />
+                <span class="col-strip-rule" aria-hidden="true"></span>
+                <a href={`/essays?category=${encodeURIComponent(essay.data.category)}`}>{essay.data.category}</a>
+              </div>
+              <span class="mono-label col-strip-code">{column.en} · {column.variantLabel}</span>
+            </div>
           </div>
 
           <div class="feature-title-block reveal">
@@ -108,6 +129,7 @@ function formatDate(d: Date) {
               </div>
             )}
           </dl>
+        </div>
         </div>
 
         {hero && (
@@ -159,7 +181,7 @@ function formatDate(d: Date) {
       <header class={`essay-header col-theme-${column.theme}`}>
         <div class="essay-cover">
           <div class="essay-cover-mark" aria-hidden="true">
-            <CategoryGlyph category={essay.data.category} size={560} />
+            <CategoryGlyph category={essay.data.category} size={440} />
           </div>
 
           <div class="lab-shell essay-cover-inner">
@@ -479,8 +501,8 @@ function formatDate(d: Date) {
   .essay-cover-mark {
     position: absolute;
     z-index: 0;
-    top: -70px;
-    right: max(-40px, calc((100vw - var(--max-w)) / 2 - 120px));
+    top: -48px;
+    right: max(-30px, calc((100vw - var(--max-w)) / 2 - 90px));
     color: var(--ink-primary);
     pointer-events: none;
   }
@@ -862,13 +884,30 @@ function formatDate(d: Date) {
   }
 
   .feature-head {
-    padding: 2rem 0 0;
+    padding: 0;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--rule-strong);
   }
 
+  .feature-cover {
+    position: relative;
+    overflow: hidden;
+    padding-top: 2rem;
+    background: var(--col-bg);
+    color: var(--ink-primary);
+    margin-bottom: 1.6rem;
+  }
+
+  .feature-cover .essay-cover-inner {
+    padding-bottom: 0.4rem;
+  }
+
+  .feature-cover .breadcrumb-bar {
+    margin-right: min(420px, 32vw);
+  }
+
   .feature-title-block {
-    max-width: 980px;
+    max-width: min(980px, calc(100% - min(420px, 32vw)));
     padding-bottom: 1.6rem;
   }
 
@@ -992,10 +1031,14 @@ function formatDate(d: Date) {
   }
 
   @media (max-width: 720px) {
-    .feature-head {
+    .feature-cover {
       padding-top: 1.4rem;
     }
+    .feature-cover .breadcrumb-bar {
+      margin-right: 0;
+    }
     .feature-title-block {
+      max-width: none;
       padding-bottom: 1.2rem;
     }
     .feature-toc {

@@ -45,7 +45,7 @@ function formatDate(d: Date) {
           const count = allEssays.filter((e) => e.data.category === cat).length;
           return (
             <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-label={`筛选栏目：${cat}，${count} 篇`}>
-              <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={196} /></span>
+              <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={246} /></span>
               <span class="column-card-body">
                 <span class="mono-label column-card-en">{col.en}</span>
                 <span class="column-card-name">{cat}</span>
@@ -243,18 +243,19 @@ function formatDate(d: Date) {
     padding: clamp(1.75rem, 3vw, 2.5rem) 0 0;
   }
 
+  /* 栏目卡沿用画板 04 封面的比例：卡高 180，标志高 = 1.36 × 卡高，右移 20、上移 27（封面 269 高时为 30 / 40） */
   .column-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .column-card {
     position: relative;
     overflow: hidden;
     display: block;
-    min-height: 168px;
-    padding: 18px 18px 16px;
+    height: 180px;
+    padding: 20px 22px 18px;
     border: 1px solid var(--rule);
     background: var(--col-bg);
     color: var(--ink-primary);
@@ -262,6 +263,10 @@ function formatDate(d: Date) {
     text-align: left;
     cursor: pointer;
     transition: transform 0.25s var(--ease-expo), box-shadow 0.25s var(--ease-expo);
+  }
+
+  .column-card:first-child {
+    grid-column: span 2;
   }
 
   .column-card:hover,
@@ -277,19 +282,21 @@ function formatDate(d: Date) {
 
   .column-card-mark {
     position: absolute;
-    right: -62px;
-    top: -22px;
+    right: -20px;
+    top: -27px;
     color: var(--ink-primary);
-    opacity: 0.95;
+  }
+
+  .column-card-mark :global(svg) {
+    display: block;
   }
 
   .column-card-body {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     height: 100%;
-    min-height: 134px;
   }
 
   .column-card-en {
@@ -297,14 +304,14 @@ function formatDate(d: Date) {
   }
 
   .column-card-name {
-    font-size: 1.32rem;
+    font-size: 1.6rem;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .column-card-blurb {
-    max-width: 8.2em;
-    font-size: 0.78rem;
+    max-width: 11em;
+    font-size: 0.82rem;
     line-height: 1.55;
     color: var(--ink-secondary);
   }
@@ -314,15 +321,21 @@ function formatDate(d: Date) {
     color: var(--ink-primary);
   }
 
-  @media (max-width: 1100px) {
+  @media (max-width: 900px) {
     .column-grid {
-      grid-template-columns: repeat(5, minmax(200px, 1fr));
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scroll-snap-type: x mandatory;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .column-grid {
+      grid-template-columns: 1fr;
+    }
+    .column-card:first-child {
+      grid-column: auto;
     }
     .column-card {
-      scroll-snap-align: start;
+      height: 160px;
     }
   }
 
