@@ -338,6 +338,8 @@ function formatDate(d: Date) {
 </BaseLayout>
 
 <script>
+  import { openFigureLightbox } from '../../lib/lightbox';
+
   // 阅读器：进度条、目录高亮、图片放大。立即挂载，并在 ClientRouter 换页后重新挂载；
   // 以 data-bound 防止同一页重复绑定，换页前统一取消监听。
   let controller: AbortController | null = null;
@@ -437,32 +439,21 @@ function formatDate(d: Date) {
       signal.addEventListener('abort', () => cancelAnimationFrame(showRaf));
     }
 
-    // Lightweight Click-to-Zoom for High-Res Essay Figures（仅限段落里的插图；交互图自己处理）
-    document.querySelectorAll<HTMLImageElement>('.prose p > img').forEach((img) => {
-      img.addEventListener('click', () => {
-        const overlay = document.createElement('div');
-        overlay.style.cssText =
-          'position:fixed;inset:0;z-index:100;background:rgba(13,11,11,0.88);display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out;';
-        const frame = document.createElement('div');
-        frame.style.cssText =
-          'background:#f7f7f2;padding:1.25rem;border:1px solid rgba(255,255,255,0.22);max-width:95vw;max-height:92vh;display:flex;align-items:center;justify-content:center;';
-        const full = document.createElement('img');
-        full.src = img.src;
-        full.alt = img.alt;
-        full.style.cssText =
-          'max-width:100%;max-height:86vh;object-fit:contain;mix-blend-mode:multiply;';
-        frame.appendChild(full);
-        overlay.appendChild(frame);
-        const close = () => {
-          overlay.remove();
-          document.removeEventListener('keydown', onKey);
-        };
-        const onKey = (ev: KeyboardEvent) => {
-          if (ev.key === 'Escape') close();
-        };
-        overlay.addEventListener('click', close);
-        document.addEventListener('keydown', onKey);
-        document.body.appendChild(overlay);
+    // Accessible Click/Keyboard-to-Zoom for High-Res Essay Figures（仅限段落里的插图按钮；交互图自己处理）
+    document.querySelectorAll<HTMLButtonElement>('.prose button.figure-zoom-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const img = btn.querySelector<HTMLImageElement>('img');
+        if (!img) return;
+        const parentParagraph = btn.closest('p');
+        const nextEl = parentParagraph?.nextElementSibling;
+        const captionEl =
+          nextEl?.tagName === 'P' ? nextEl.querySelector<HTMLElement>('em:only-child') : null;
+        openFigureLightbox({
+          src: img.currentSrc || img.src,
+          alt: img.alt,
+          caption: captionEl?.textContent?.trim() || undefined,
+          trigger: btn,
+        });
       }, { signal });
     });
   }

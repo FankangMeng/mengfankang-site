@@ -1,0 +1,32 @@
+---
+/**
+ * Shared native <dialog> lightbox mounted once in BaseLayout.astro.
+ * Used for both essay figure zooms and the WeChat QR modal.
+ */
+---
+
+<dialog
+  id="site-lightbox"
+  class="site-lightbox"
+  aria-labelledby="site-lightbox-title"
+  aria-modal="true"
+>
+  <div class="site-lightbox-frame specimen-frame">
+    <header class="site-lightbox-header">
+      <div class="site-lightbox-heading">
+        <span class="mono-label site-lightbox-kicker" data-lightbox-kicker>FIGURE ZOOM</span>
+        <span class="site-lightbox-sep" aria-hidden="true">/</span>
+        <h2 id="site-lightbox-title" class="site-lightbox-title" data-lightbox-title></h2>
+      </div>
+      <button
+        type="button"
+        class="site-lightbox-close"
+        data-lightbox-close
+        aria-label="关闭弹窗"
+      >
+        <span aria-hidden="true">×</span> 关闭
+      </button>
+    </header>
+    <div class="site-lightbox-body" data-lightbox-body></div>
+  </div>
+</dialog>
