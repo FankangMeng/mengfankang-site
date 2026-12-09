@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { essay, prevEssay, nextEssay } = Astro.props;
-const { Content, headings } = await render(essay);
+const { Content, headings, remarkPluginFrontmatter } = await render(essay);
 const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
 const isFeature = essay.data.presentation === 'feature';
 const hero = essay.data.hero;
@@ -62,7 +62,7 @@ function formatDate(d: Date) {
   title={`${essay.data.title} — 孟凡康 · 再创丨Regenesis`}
   description={essay.data.summary}
   activePath="essays"
-  hasMath={!isFeature}
+  hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
   ogType="article"
   ogImage={`/og/${essay.id}.png`}
   publishedTime={essay.data.date.toISOString()}

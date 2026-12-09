@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler deploy",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
+    "test:math": "node --test src/lib/remark-detect-math.test.mjs",
     "sweep:daap": "node scripts/daap/sweep.ts",
     "art:daap": "uv run scripts/art/render_terrain.py",
     "social:daap": "node scripts/social/export.mjs"
@@ -19,6 +20,8 @@
     "@astrojs/mdx": "^4.3.14",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
     "astro": "^5.7.0",
     "d3-contour": "^4.0.3",
     "rehype-katex": "^7.0.1",
