@@ -53,7 +53,7 @@ const focusBtns = [
       </div>
     </div>
 
-    <div class="f7-say" aria-live="polite">
+    <div class="f7-say">
       {Object.entries(says).map(([k, v]) => <p data-say={k}>{v}</p>)}
     </div>
 
@@ -107,14 +107,19 @@ const focusBtns = [
 
 <script>
   import { mountAll } from '../../lib/daap/mount.ts';
+  import { announce } from '../../lib/daap/a11y.ts';
+
   mountAll('[data-f7]', (root, signal) => {
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-focus-btn]'));
     btns.forEach((b) =>
       b.addEventListener(
         'click',
         () => {
-          root.dataset.focus = b.dataset.focusBtn;
+          const focus = b.dataset.focusBtn!;
+          root.dataset.focus = focus;
           btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          const say = root.querySelector<HTMLElement>(`[data-say="${focus}"]`)?.textContent?.trim() ?? '';
+          announce(root, `${b.textContent?.trim() ?? focus}：${say}`, { signal });
         },
         { signal },
       ),

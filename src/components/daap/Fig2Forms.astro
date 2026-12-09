@@ -172,7 +172,6 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
                 <div class="daap-metric"><dt>真实最高值</dt><dd>约 1.00</dd></div>
               </dl>
             </div>
-            <p class="daap-sr" role="status" data-status></p>
           </div>
         </div>
 
@@ -227,18 +226,25 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
 
 <script>
   import { mountAll, reducedMotion } from '../../lib/daap/mount.ts';
+  import { announce, setSvgLabel } from '../../lib/daap/a11y.ts';
 
   type State = 'truth' | 'byproduct' | 'commodity' | 'product';
   const ORDER: State[] = ['truth', 'byproduct', 'commodity', 'product'];
+  const MAP_LABELS: Record<State, string> = {
+    truth: '同一幅虚构地形：真实适应度地形与活性阈值（尚未采样）',
+    byproduct: '同一幅虚构地形上的实验副产品形态：仅在单个高点附近局部爬升，存在大面积假高地',
+    commodity: '同一幅虚构地形上的静态历史档案形态：四个未校准来源拼合，接缝处信号错位',
+    product: '同一幅虚构地形上的工程化数据产品形态：内参锚点扣除批次偏移，主动探索覆盖主峰与失活边界',
+  };
 
   mountAll('[data-f2]', (root, signal) => {
     const stage = root.querySelector<HTMLElement>('.f2-stage')!;
+    const map = root.querySelector<SVGSVGElement>('.f2-map');
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
     const steps = Array.from(root.querySelectorAll<HTMLElement>('.f2-step'));
     const layout = root.querySelector<HTMLElement>('.f2-layout')!;
     let current: State = 'product';
     let manualStep = -1;
-    const status = root.querySelector<HTMLElement>('[data-status]');
     const labels: Record<State, string> = { truth: '真实地形', byproduct: '实验副产品', commodity: '静态历史档案', product: '工程化数据产品' };
 
     const set = (s: State) => {
@@ -246,6 +252,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
       stage.dataset.state = s;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === s)));
       root.querySelectorAll<HTMLElement>('.f2-metric-set').forEach((m) => (m.hidden = m.dataset.for !== s));
+      setSvgLabel(map, MAP_LABELS[s]);
     };
     root.classList.add('is-live');
     set('truth');
@@ -295,9 +302,10 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
       b.addEventListener(
         'click',
         () => {
+          const next = b.dataset.go as State;
           manualStep = activeStep();
-          set(b.dataset.go as State);
-          if (status) status.textContent = `当前显示：${labels[b.dataset.go as State]}`;
+          set(next);
+          announce(root, `当前显示：${labels[next]}`, { signal });
         },
         { signal },
       ),
@@ -341,6 +349,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
   .f2-map { display: block; border: 1px solid var(--d-rule-mid); background: var(--d-paper); aspect-ratio: 4 / 3; width: min(100%, calc((100svh - 330px) * 4 / 3)); min-width: min(100%, 360px); height: auto; margin-inline: auto; }
   .f2-stage__foot { display: flex; flex-direction: column; gap: 0.7rem; }
   .f2-metrics { display: block; }
+  .f2-metrics .daap-metric dd small { display: inline; margin-top: 0; }
   .f2-metric-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .f2-metric-set[hidden] { display: none; }
   .f2:not(.is-live) .f2-metric-set:not([data-for='product']) { display: none; }

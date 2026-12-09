@@ -73,7 +73,7 @@ const sens = { x: lg(S_REF), y0: sB, y1: cal(fB, sB) };
   size="wide"
   note="两家实验室测定同一组 8 个已知锚点变体，并在对数坐标下各自做线性拟合校准。共同锚点能扣除系统性增益与偏移，但无法修正仅在特定实验条件下才发生的物理变化（菱形点）。"
 >
-  <div class="f3" data-f3 data-state="read" data-cal="off">
+  <div class="f3" data-f3 data-state="read" data-cal="off" data-cal-a={fmtNm(abCal.A)} data-cal-b={fmtNm(abCal.B)} data-cal-ratio={ratio.toFixed(1)}>
     <div class="f3-bar">
       <div class="daap-seg daap-seg--nowrap" role="group" aria-label="切换步骤">
         <button type="button" data-go="read" aria-pressed="true">① 只看读数</button>
@@ -94,7 +94,7 @@ const sens = { x: lg(S_REF), y0: sB, y1: cal(fB, sB) };
             <div><dt>测量温度</dt><dd>25 °C</dd></div>
             <div><dt>阴阳性内参校准曲线</dt><dd>每批带同一内参面板</dd></div>
           </dl>
-          <div class="f3-card__cal" aria-hidden="true">校准后 ≈ <b>{fmtNm(abCal.A)}</b> nM</div>
+          <div class="f3-card__cal">校准后 ≈ <b>{fmtNm(abCal.A)}</b> nM</div>
         </article>
 
         <div class="f3-vs" aria-hidden="true">?</div>
@@ -109,7 +109,7 @@ const sens = { x: lg(S_REF), y0: sB, y1: cal(fB, sB) };
             <div><dt>测量温度</dt><dd>37 °C</dd></div>
             <div><dt>阴阳性内参校准曲线</dt><dd class="is-missing">无</dd></div>
           </dl>
-          <div class="f3-card__cal" aria-hidden="true">校准后 ≈ <b>{fmtNm(abCal.B)}</b> nM</div>
+          <div class="f3-card__cal">校准后 ≈ <b>{fmtNm(abCal.B)}</b> nM</div>
         </article>
 
         <p class="f3-say" data-say="read">只看这一列，它们一模一样。</p>
@@ -189,25 +189,64 @@ const sens = { x: lg(S_REF), y0: sB, y1: cal(fB, sB) };
 
 <script>
   import { mountAll } from '../../lib/daap/mount.ts';
+  import { announce, setSvgLabel } from '../../lib/daap/a11y.ts';
+
+  const STEP_NAMES: Record<string, string> = {
+    read: '步骤一，只看读数',
+    meta: '步骤二，展开元数据',
+    anchor: '步骤三，用内参锚点校准',
+  };
 
   mountAll('[data-f3]', (root, signal) => {
     const go = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-go]'));
     const cal = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-cal]'));
+    const chart = root.querySelector<SVGSVGElement>('.f3-chart');
+    const calA = root.dataset.calA ?? '';
+    const calB = root.dataset.calB ?? '';
+    const calRatio = root.dataset.calRatio ?? '';
+
+    const updateChartLabel = () => {
+      const state = root.dataset.state ?? 'read';
+      const isCal = root.dataset.cal === 'on';
+      const stepName = STEP_NAMES[state] ?? state;
+      const calState = isCal ? '校准后' : '校准前';
+      const detail = isCal
+        ? `两家实验室的 8 个内参锚点已拉回对角线，两个 10 nM 读数换算后分别约为甲 ${calA} nM 与乙 ${calB} nM（相差约 ${calRatio} 倍）`
+        : `两家实验室对同一组 8 个内参锚点的原始读数存在系统偏差，校准后两个 10 nM 读数分别约为甲 ${calA} nM 与乙 ${calB} nM`;
+      setSvgLabel(chart, `${stepName}（${calState}）：${detail}`);
+    };
+
+    const setCal = (c: string, shouldAnnounce = true) => {
+      root.dataset.cal = c;
+      cal.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cal === c)));
+      updateChartLabel();
+      if (shouldAnnounce) {
+        const msg =
+          c === 'on'
+            ? `图表已切换为校准后：两个 10 nM 读数分别换算为约 ${calA} nM 和 ${calB} nM，相差约 ${calRatio} 倍`
+            : '图表已切换为校准前：显示两家实验室对 8 个内参锚点的原始读数与各自拟合线';
+        announce(root, msg, { signal });
+      }
+    };
+
     const setState = (s: string) => {
       root.dataset.state = s;
       go.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === s)));
-      if (s === 'anchor') setCal('on');
-      else setCal('off');
+      setCal(s === 'anchor' ? 'on' : 'off', false);
+      const msg =
+        s === 'anchor'
+          ? `已切换至${STEP_NAMES[s]}（校准后）：实验室甲换算后约 ${calA} nM，实验室乙约 ${calB} nM，相差约 ${calRatio} 倍`
+          : s === 'meta'
+            ? `已切换至${STEP_NAMES[s]}：两家实验室的宿主、离子强度、温度与质控条件不同`
+            : `已切换至${STEP_NAMES[s]}：两张卡片均显示 KD 等于 10 nM`;
+      announce(root, msg, { signal });
     };
-    const setCal = (c: string) => {
-      root.dataset.cal = c;
-      cal.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cal === c)));
-    };
+
     go.forEach((b) => b.addEventListener('click', () => setState(b.dataset.go!), { signal }));
-    cal.forEach((b) => b.addEventListener('click', () => setCal(b.dataset.cal!), { signal }));
+    cal.forEach((b) => b.addEventListener('click', () => setCal(b.dataset.cal!, true), { signal }));
+    updateChartLabel();
 
     // 图里的文字按渲染宽度放大，让它们在手机上也约为 12px
-    const chart = root.querySelector<SVGSVGElement>('.f3-chart');
     if (chart && 'ResizeObserver' in window) {
       const vb = 600;
       const ro = new ResizeObserver(() => {

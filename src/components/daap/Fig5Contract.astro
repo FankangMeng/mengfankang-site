@@ -58,14 +58,15 @@ const total = groups.reduce((n, g) => n + g.fields.length, 0);
         <div class="f5-doc">
           <div class="f5-doc__name daap-mono">results_final_v3(1).xlsx</div>
           <table class="f5-xl">
-            <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+            <caption class="daap-sr">作坊式交付示例表格（results_final_v3(1).xlsx）：仅包含序列与活性两列</caption>
+            <thead><tr><th scope="col"><span class="daap-sr">行号</span></th><th scope="col">A</th><th scope="col">B</th></tr></thead>
             <tbody>
-              <tr><th>1</th><td class="h">sequence</td><td class="h">activity</td></tr>
-              <tr><th>2</th><td>MKTAYIAKQR…</td><td>[ 数值 ]</td></tr>
-              <tr><th>3</th><td>MKTAYIAKQL…</td><td>[ 数值 ]</td></tr>
-              <tr><th>4</th><td>MKTAYIVKQR…</td><td>[ 数值 ]</td></tr>
-              <tr><th>5</th><td>MKSAYIAKQR…</td><td>[ 数值 ]</td></tr>
-              <tr><th>6</th><td>…</td><td>…</td></tr>
+              <tr><th scope="row">1</th><td class="h">sequence</td><td class="h">activity</td></tr>
+              <tr><th scope="row">2</th><td>MKTAYIAKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th scope="row">3</th><td>MKTAYIAKQL…</td><td>[ 数值 ]</td></tr>
+              <tr><th scope="row">4</th><td>MKTAYIVKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th scope="row">5</th><td>MKSAYIAKQR…</td><td>[ 数值 ]</td></tr>
+              <tr><th scope="row">6</th><td>…</td><td>…</td></tr>
             </tbody>
           </table>
         </div>
@@ -81,16 +82,19 @@ const total = groups.reduce((n, g) => n + g.fields.length, 0);
                 <div class="f5-group__note">{g.note}</div>
               </header>
               <ul class="f5-fields">
-                {g.fields.map((f) => (
-                  <li>
-                    <button type="button" class="f5-field" aria-expanded="false" data-field>
-                      <span class="f5-field__zh">{f.zh}</span>
-                      <code class="f5-field__k">{f.k}</code>
-                      <span class="f5-field__v">{f.v}</span>
-                    </button>
-                    <div class="f5-why" hidden><b>缺了它：</b>{f.why}</div>
-                  </li>
-                ))}
+                {g.fields.map((f) => {
+                  const whyId = `f5-why-${g.key}-${f.k}`;
+                  return (
+                    <li>
+                      <button type="button" class="f5-field" aria-expanded="false" aria-controls={whyId} data-field>
+                        <span class="f5-field__zh">{f.zh}</span>
+                        <code class="f5-field__k">{f.k}</code>
+                        <span class="f5-field__v">{f.v}</span>
+                      </button>
+                      <div class="f5-why" id={whyId} hidden><b>缺了它：</b>{f.why}</div>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}
@@ -102,14 +106,23 @@ const total = groups.reduce((n, g) => n + g.fields.length, 0);
 
 <script>
   import { mountAll } from '../../lib/daap/mount.ts';
+  import { announce } from '../../lib/daap/a11y.ts';
+
+  const VIEW_LABELS: Record<string, string> = {
+    sheet: '已切换为作坊式交付：仅含序列与活性两列的表格',
+    spec: '已切换为产品式交付：包含 3 类共 9 项元数据的数据契约',
+  };
+
   mountAll('[data-f5]', (root, signal) => {
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
     btns.forEach((b) =>
       b.addEventListener(
         'click',
         () => {
-          root.dataset.view = b.dataset.viewBtn;
+          const view = b.dataset.viewBtn!;
+          root.dataset.view = view;
           btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          announce(root, VIEW_LABELS[view] ?? `已切换为${b.textContent?.trim() ?? view}`, { signal });
         },
         { signal },
       ),

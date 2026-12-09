@@ -92,7 +92,7 @@ const modes = [
         {modes.map((m, i) => <button type="button" data-mode-btn={m.key} aria-pressed={i === 0 ? 'true' : 'false'}>{m.label}</button>)}
       </div>
     </div>
-    <div class="f1-say" aria-live="polite">
+    <div class="f1-say">
       {modes.map((m) => <p data-say={m.key}>{m.say}</p>)}
     </div>
 
@@ -127,14 +127,19 @@ const modes = [
 
 <script>
   import { mountAll } from '../../lib/daap/mount.ts';
+  import { announce } from '../../lib/daap/a11y.ts';
+
   mountAll('[data-f1]', (root, signal) => {
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]'));
     btns.forEach((b) =>
       b.addEventListener(
         'click',
         () => {
-          root.dataset.mode = b.dataset.modeBtn;
+          const mode = b.dataset.modeBtn!;
+          root.dataset.mode = mode;
           btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          const say = root.querySelector<HTMLElement>(`[data-say="${mode}"]`)?.textContent?.trim() ?? '';
+          announce(root, `${b.textContent?.trim() ?? mode}：${say}`, { signal });
         },
         { signal },
       ),

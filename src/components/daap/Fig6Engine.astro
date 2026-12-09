@@ -70,7 +70,6 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
           <span class="daap-mono f6-week__n">第 <b data-week>0</b> 周</span>
           <span class="f6-week__sub" data-counts>历史项目留下的数据：从一个命中出发的局部爬升</span>
         </div>
-        <p class="daap-sr" role="status" data-status></p>
 
         <div class="f6-control">
           <label for="f6-share" class="f6-label">投向探索的通量比例<output class="f6-out" data-out for="f6-share">40%</output></label>
@@ -89,9 +88,9 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
         </div>
 
         <dl class="daap-metrics f6-metrics">
-          <div class="daap-metric"><dt>盲区排序</dt><dd data-m-blind>{m0.blind.toFixed(2)}</dd><small data-med-blind></small></div>
-          <div class="daap-metric"><dt>假高地占比</dt><dd data-m-phantom>{Math.round(m0.phantom * 100)}%</dd><small data-med-phantom></small></div>
-          <div class="daap-metric"><dt>已测最高值</dt><dd data-m-best>{m0.best.toFixed(2)}</dd><small data-med-best></small></div>
+          <div class="daap-metric"><dt>盲区排序</dt><dd><span data-m-blind>{m0.blind.toFixed(2)}</span><small data-med-blind></small></dd></div>
+          <div class="daap-metric"><dt>假高地占比</dt><dd><span data-m-phantom>{Math.round(m0.phantom * 100)}%</span><small data-med-phantom></small></dd></div>
+          <div class="daap-metric"><dt>已测最高值</dt><dd><span data-m-best>{m0.best.toFixed(2)}</span><small data-med-best></small></dd></div>
         </dl>
 
         <div class="f6-chart-wrap">
@@ -101,11 +100,11 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
             <button type="button" data-metric="best" aria-pressed="false">最优变体</button>
           </div>
           <svg class="f6-chart" viewBox="0 0 360 190" role="img" aria-label="各周指标变化" data-chart></svg>
-          <ul class="daap-legend f6-chart-legend" aria-hidden="true">
-            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="2"></line></svg>当前地形</li>
-            <li><svg width="22" height="10"><rect x="0" y="1" width="22" height="8" fill="#0d0b0b" opacity="0.14"></rect></svg>200 组地形的四分位（同一比例）</li>
-            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"></line></svg>随机采样（中位数）</li>
-            <li><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"></line></svg>冻结的历史数据（不再继续测）</li>
+          <ul class="daap-legend f6-chart-legend" aria-label="折线图图例">
+            <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="2"></line></svg>当前地形</li>
+            <li><svg width="22" height="10" aria-hidden="true"><rect x="0" y="1" width="22" height="8" fill="#0d0b0b" opacity="0.14"></rect></svg>200 组地形的四分位（同一比例）</li>
+            <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"></line></svg>随机采样（中位数）</li>
+            <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"></line></svg>冻结的历史数据（不再继续测）</li>
           </ul>
         </div>
       </div>
@@ -163,6 +162,7 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
 
 <script>
   import { mountAll, onceVisible, reducedMotion } from '../../lib/daap/mount.ts';
+  import { announce, setSvgLabel } from '../../lib/daap/a11y.ts';
   import { makeTerrain, createEngine } from '../../lib/daap/sim.ts';
   import { truthLayers, modelLayers, marks } from '../../lib/daap/scenes.ts';
   import { truthSvg, modelSvg, marksSvg, ringsSvg } from '../../lib/daap/draw.ts';
@@ -171,6 +171,8 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
   type Metric = 'blind' | 'phantom' | 'best';
   const POOL = Array.from({ length: 200 }, (_, i) => 1000 + i);
   const RANGE: Record<Metric, [number, number]> = { blind: [-0.4, 1], phantom: [0, 1], best: [0.4, 1] };
+  const METRIC_LABEL: Record<Metric, string> = { blind: '盲区排序', phantom: '假高地占比', best: '最优变体' };
+  const fmtMetric = (m: Metric, v: number) => (m === 'phantom' ? `${Math.round(v * 100)}%` : v.toFixed(2));
   const bands = band.band as unknown as Record<string, Record<Metric, number[][]>>;
   const shareKey = (s: number) => (Math.round(s * 10) / 10).toString();
   const CHART_W = 360;
@@ -182,7 +184,6 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
     const chart = q<SVGSVGElement>('[data-chart]');
     const slider = q<HTMLInputElement>('[data-share]');
     const out = q<HTMLOutputElement>('[data-out]');
-    const status = q<HTMLElement>('[data-status]');
     const btnNext = q<HTMLButtonElement>('[data-next]');
     const btnRun = q<HTMLButtonElement>('[data-run]');
     const btnReset = q<HTMLButtonElement>('[data-reset]');
@@ -202,7 +203,7 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
     const setDisabled = (b: HTMLButtonElement, off: boolean) => b.setAttribute('aria-disabled', String(off));
     const isOff = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
 
-    function draw(announce = true) {
+    function draw(shouldAnnounce = true) {
       const w = engine.weeks[engine.weeks.length - 1];
       if (renderedSeed !== seed) {
         layer('truth').innerHTML = truthSvg(truthL);
@@ -226,8 +227,8 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
       q('[data-med-phantom]').textContent = `200 组中位数 ${Math.round(med('phantom') * 100)}%`;
       q('[data-med-best]').textContent = `200 组中位数 ${med('best').toFixed(2)}`;
       const text = `第 ${w.week} 周：盲区排序 ${w.metrics.blind.toFixed(2)}，假高地占比 ${Math.round(w.metrics.phantom * 100)}%，已测最高值 ${w.metrics.best.toFixed(2)}`;
-      map.setAttribute('aria-label', text);
-      if (announce) status.textContent = text;
+      setSvgLabel(map, text);
+      if (shouldAnnounce) announce(root, text, { signal });
       setDisabled(btnNext, w.week >= 8);
       setDisabled(btnRun, w.week >= 8 && !timer);
       drawChart();
@@ -259,6 +260,13 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
         `<line x1="${sx(0)}" x2="${sx(8)}" y1="${sy(frozen)}" y2="${sy(frozen)}" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3.5" stroke-linecap="round"/>` +
         `<polyline points="${live.map(([i, v]) => `${sx(i)},${sy(v)}`).join(' ')}" fill="none" stroke="#0d0b0b" stroke-width="2.2" stroke-linejoin="round"/>` +
         live.map(([i, v], idx) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="${idx === live.length - 1 ? 5 : 2.6}" fill="${idx === live.length - 1 ? '#e7141b' : '#0d0b0b'}"/>`).join('');
+      const last = engine.weeks[engine.weeks.length - 1];
+      const curVal = fmtMetric(metric, last.metrics[metric]);
+      const medVal = fmtMetric(metric, ref[Math.min(last.week, 8)][1]);
+      setSvgLabel(
+        chart,
+        `各周${METRIC_LABEL[metric]}变化折线图（探索比例 ${slider.value}%）：第 ${last.week} 周当前地形 ${curVal}，200 组地形中位数 ${medVal}`,
+      );
     }
 
     const measure = () => {
@@ -307,11 +315,33 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
       engine = createEngine(terrain, seed);
       draw(true);
     }, { signal });
-    slider.addEventListener('input', () => { out.textContent = `${slider.value}%`; draw(false); }, { signal });
+    const sliderSummary = () => {
+      const w = engine.weeks[engine.weeks.length - 1];
+      const ref = bands[shareKey(share())];
+      const med = (m: Metric) => ref[m][Math.min(w.week, 8)][1];
+      return `探索比例 ${slider.value}%：第 ${w.week} 周 200 组中位数盲区排序 ${med('blind').toFixed(2)}，假高地占比 ${Math.round(med('phantom') * 100)}%，已测最高值 ${med('best').toFixed(2)}`;
+    };
+    slider.addEventListener('input', () => {
+      out.textContent = `${slider.value}%`;
+      draw(false);
+      announce(root, sliderSummary(), { debounce: 250, signal });
+    }, { signal });
+    slider.addEventListener('change', () => {
+      out.textContent = `${slider.value}%`;
+      draw(false);
+      announce(root, sliderSummary(), { signal });
+    }, { signal });
     metricBtns.forEach((b) => b.addEventListener('click', () => {
       metric = b.dataset.metric as Metric;
       metricBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       drawChart();
+      const w = engine.weeks[engine.weeks.length - 1];
+      const ref = bands[shareKey(share())][metric];
+      announce(
+        root,
+        `折线图指标已切换为${METRIC_LABEL[metric]}：第 ${w.week} 周当前地形 ${fmtMetric(metric, w.metrics[metric])}，200 组中位数 ${fmtMetric(metric, ref[Math.min(w.week, 8)][1])}`,
+        { signal },
+      );
     }, { signal }));
 
     onceVisible(root, () => { measure(); draw(false); }, signal);

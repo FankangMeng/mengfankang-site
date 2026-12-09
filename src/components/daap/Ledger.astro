@@ -51,18 +51,20 @@ const ariaLabel = kind === 'invoice' ? '示意：成本加成的实验服务报�
     </div>
     <div class="ledger-title">{d.title}</div>
     <div class="ledger-sub">{d.sub}</div>
-    <table class="ledger-table">
-      <thead>
-        <tr>{head.map((h, i) => <th scope="col" class={i > 0 ? 'r' : ''}>{h}</th>)}</tr>
-      </thead>
-      <tbody>
-        {d.rows.map((r) => (
-          <tr>{r.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
-        ))}
-        <tr class="ledger-mark">{d.mark.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
-        <tr class="ledger-sum">{d.sum.map((c, i) => <th scope={i === 0 ? 'row' : undefined} class={i > 0 ? 'r' : ''}>{c}</th>)}</tr>
-      </tbody>
-    </table>
+    <div class="daap-scroll">
+      <table class="ledger-table">
+        <thead>
+          <tr>{head.map((h, i) => <th scope="col" class={i > 0 ? 'r' : ''}>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {d.rows.map((r) => (
+            <tr>{r.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
+          ))}
+          <tr class="ledger-mark">{d.mark.map((c, i) => <td class={i > 0 ? 'r' : ''}>{c}</td>)}</tr>
+          <tr class="ledger-sum">{d.sum.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td class="r">{c}</td>))}</tr>
+        </tbody>
+      </table>
+    </div>
     <div class="ledger-foot">{d.foot}</div>
   </div>
   <figcaption class="ledger-cap">
@@ -95,16 +97,14 @@ const ariaLabel = kind === 'invoice' ? '示意：成本加成的实验服务报�
   .feature-prose .daap-ledger .ledger-table .r { text-align: right; white-space: nowrap; color: var(--d-ink-2); font-variant-numeric: tabular-nums; }
   .feature-prose .daap-ledger .ledger-mark td { color: var(--d-ink); font-weight: 600; }
   .feature-prose .daap-ledger .ledger-mark td.r { color: var(--d-ink); }
-  .feature-prose .daap-ledger .ledger-sum th { border-bottom: 0; border-top: 2px solid var(--d-ink); padding-top: 0.55rem; font-weight: 700; font-family: var(--font-serif); font-size: 0.95rem; }
+  .feature-prose .daap-ledger .ledger-sum th,
+  .feature-prose .daap-ledger .ledger-sum td { border-bottom: 0; border-top: 2px solid var(--d-ink); padding-top: 0.55rem; font-weight: 700; font-family: var(--font-serif); font-size: 0.95rem; }
   .feature-prose .daap-ledger .ledger-foot { margin-top: 0.8rem; font-size: 0.8rem; line-height: 1.7; color: var(--d-ink-2); }
   .feature-prose .daap-ledger .ledger-cap { font-size: 0.78rem; color: var(--d-muted); text-align: center; max-width: 34rem; line-height: 1.65; }
   @media (max-width: 520px) {
     .feature-prose .daap-ledger .ledger-sheet { transform: none; width: 100%; padding: 1rem 1rem 0.9rem; }
-    .feature-prose .daap-ledger .ledger-table thead { display: none; }
-    .feature-prose .daap-ledger .ledger-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6rem; padding: 0.4rem 0; border-bottom: 1px dashed rgba(13, 11, 11, 0.3); }
-    .feature-prose .daap-ledger .ledger-table td, .feature-prose .daap-ledger .ledger-table th { border: 0; padding: 0.1rem 0.2rem; }
-    .feature-prose .daap-ledger .ledger-table tr > :first-child { grid-column: 1 / -1; }
-    .feature-prose .daap-ledger .ledger-table .r { text-align: left; white-space: normal; }
-    .feature-prose .daap-ledger .ledger-sum { border-top: 2px solid var(--d-ink); }
+    .feature-prose .daap-ledger .ledger-table { font-size: 0.82rem; }
+    .feature-prose .daap-ledger .ledger-table th,
+    .feature-prose .daap-ledger .ledger-table td { padding: 0.35rem 0.25rem; }
   }
 </style>

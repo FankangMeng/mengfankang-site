@@ -241,7 +241,7 @@
 .daap .daap-metric + .daap-metric { padding-left: 0.9rem; border-left: 1px solid var(--d-rule); }
 .daap .daap-metric dt { font-size: 0.78rem; color: var(--d-muted); }
 .daap .daap-metric dd { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.daap .daap-metric small { font-size: 0.75rem; color: var(--d-muted); font-weight: 400; }
+.daap .daap-metric dd small { display: block; margin-top: 0.12rem; font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.4; color: var(--d-muted); font-weight: 400; }
 
 /* 可滚动表格容器 */
 .daap .daap-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
