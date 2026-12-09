@@ -119,6 +119,8 @@ const jsonLd =
     <ClientRouter />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">跳至主要内容</a>
+
     <!-- Top Laboratory Telemetry Bar -->
     <div class="telemetry-bar">
       <div class="lab-shell telemetry-inner">
@@ -164,7 +166,7 @@ const jsonLd =
       </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
 
