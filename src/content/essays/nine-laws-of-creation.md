@@ -2,7 +2,9 @@
 idCode: 'RG-001'
 title: '造物九律：如何无中生有'
 date: 2018-08-14
-category: '深度专题'
+category: '随笔与演讲'
+origin: '译介摘录'
+author: '凯文·凯利（孟凡康 编选）'
 tags: ['合成生物学', '失控', '系统论']
 summary: '重读《失控》中的造物九律，从分布式演化、自下而上涌现与适应性边界重新理解工程化生命。'
 featured: false

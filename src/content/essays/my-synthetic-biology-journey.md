@@ -5,7 +5,7 @@ date: 2025-08-06
 category: '随笔与演讲'
 tags: ['个人叙事', '合成生物学', '创业', '再创']
 summary: '回望自己从求学、科研到创办再创与投身创业的合成生物学之路——为什么始终相信分享与构建的力量。'
-featured: true
+featured: false
 readingMinutes: 12
 sourceUrl: 'https://mp.weixin.qq.com/s/wRReLa2dDFp3kFlMZGh1pA'
 coverImage: '/images/essays/my-synthetic-biology-journey/fig_01.webp'

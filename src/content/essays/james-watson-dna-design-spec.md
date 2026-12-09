@@ -5,7 +5,7 @@ date: 2025-11-08
 category: '人物史话'
 tags: ['詹姆斯·沃森', 'DNA双螺旋', '分子生物学史']
 summary: '回望 DNA 双螺旋结构发现背后的历史与争议，从工程视角重新审视自然界最优雅的“生命设计规范”。'
-featured: false
+featured: true
 readingMinutes: 6
 sourceUrl: 'https://mp.weixin.qq.com/s/jwXmKJEXa3Ldhur_iVVYrw'
 coverImage: '/images/essays/james-watson-dna-design-spec/fig_01.webp'

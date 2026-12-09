@@ -118,6 +118,12 @@ function formatDate(d: Date) {
               <dt class="mono-label">AUTHOR</dt>
               <dd>{essay.data.author}</dd>
             </div>
+            {essay.data.origin !== '原创' && (
+              <div class="meta-cell">
+                <dt class="mono-label">TYPE</dt>
+                <dd>{essay.data.origin}</dd>
+              </div>
+            )}
             {essay.data.sourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
@@ -237,6 +243,12 @@ function formatDate(d: Date) {
               <dt class="mono-label">AUTHOR</dt>
               <dd>{essay.data.author}</dd>
             </div>
+            {essay.data.origin !== '原创' && (
+              <div class="meta-cell">
+                <dt class="mono-label">TYPE</dt>
+                <dd>{essay.data.origin}</dd>
+              </div>
+            )}
             {essay.data.sourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>

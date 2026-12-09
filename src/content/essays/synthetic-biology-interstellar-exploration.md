@@ -2,10 +2,10 @@
 idCode: 'RG-018'
 title: '合成生物学支撑星际探索的三个底层逻辑'
 date: 2026-02-03
-category: '深度专题'
+category: '科技评论'
 tags: ['合成生物学', '星际探索', '太空技术', 'ISRU']
 summary: '物理学逐步解决了“抵达”太空的难题，而“长期驻留”的瓶颈必须由生物学打破：从求生到生产的演化重构、指数级自复制扩张，以及从原子运输到比特传输的供应链变革。'
-featured: true
+featured: false
 readingMinutes: 4
 sourceUrl: 'https://mp.weixin.qq.com/s/NbC41xw3USZxL8xcfm-e3A'
 coverImage: '/images/essays/synthetic-biology-interstellar-exploration/fig_01.webp'

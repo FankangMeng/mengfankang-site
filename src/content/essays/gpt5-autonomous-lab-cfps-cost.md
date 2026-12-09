@@ -5,7 +5,7 @@ date: 2026-02-06
 category: '科技评论'
 tags: ['GPT-5', '无细胞蛋白合成', 'CFPS', '自动化实验室']
 summary: '6 个月、580 块孔板、36,000 个反应条件：在 40% 降本宣称的背后，拆解 AI 对人类 SOTA 的依赖、Pydantic 物理约束范式与数据口径反差。'
-featured: false
+featured: true
 readingMinutes: 7
 sourceUrl: 'https://mp.weixin.qq.com/s/nul6R_hp1GFJsooIsblb9A'
 coverImage: '/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp'
@@ -56,7 +56,7 @@ coverImage: '/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp'
 
 ### 成本计算的口径差异
 
-OpenAI 声称 SOTA 成本为 \$698/g。但翻阅 Olsen et al. (2025) 原文，作者计算的试剂成本（Reagent Cost）实际上仅为 \$36–\$55/g。\$698 这个数字，很大程度上是 OpenAI 重新加上了某些特定条件（如 Lysate 和 DNA 成本的特定核算方式）后“推算”出来的。当然 OpenAI 最优化版本的纯试剂大约是 \$26/g，也是更低的。笔者只是觉得这篇论文在数据展示上有一些让人迷糊。
+OpenAI 声称 SOTA 成本为 \$698/g。但翻阅 Olsen et al. (2025) 原文，作者计算的试剂成本（Reagent Cost）实际上仅为 \$36–\$55/g。\$698 这个数字，很大程度上是 OpenAI 重新加上了某些特定条件（如 Lysate 和 DNA 成本的特定核算方式）后“推算”出来的。当然 OpenAI 最优化版本的纯试剂大约是 \$26/g，也是更低的。我只是觉得这篇论文在数据展示上有一些让人迷糊。
 
 ### 产率对比的错位
 

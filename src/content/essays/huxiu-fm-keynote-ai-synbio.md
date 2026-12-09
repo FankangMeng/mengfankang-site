@@ -5,7 +5,7 @@ date: 2025-11-22
 category: '随笔与演讲'
 tags: ['演讲', 'BioAI', '合成生物学', '虎嗅']
 summary: '虎嗅 F&M 创新节主题演讲实录：当 AI 学会阅读与编写生命代码，合成生物学将如何重写制造、医疗与人类自身。'
-featured: true
+featured: false
 readingMinutes: 8
 sourceUrl: 'https://mp.weixin.qq.com/s/iFO654_rjDm6EcE_H3IlPA'
 coverImage: '/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp'

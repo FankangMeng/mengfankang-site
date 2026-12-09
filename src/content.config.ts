@@ -9,6 +9,7 @@ const essays = defineCollection({
     subtitle: z.string().optional(),
     date: z.coerce.date(),
     category: z.enum(['深度专题', '科技评论', '前沿进展', '人物史话', '随笔与演讲']),
+    origin: z.enum(['原创', '资料整理', '译介摘录']).default('原创'),
     tags: z.array(z.string()),
     summary: z.string(),
     series: z.string().optional(),

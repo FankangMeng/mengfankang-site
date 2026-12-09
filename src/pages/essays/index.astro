@@ -7,6 +7,8 @@ import { columnOf } from '../../data/columns';
 const allEssays = (await getCollection('essays')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const originalCount = allEssays.filter((e) => e.data.origin === '原创').length;
+const curatedCount = allEssays.length - originalCount;
 
 const categories = ['全部', '深度专题', '科技评论', '前沿进展', '人物史话', '随笔与演讲'];
 
@@ -31,7 +33,7 @@ function formatDate(d: Date) {
       </div>
       <h1 class="page-title">文章与思考</h1>
       <p class="page-lead">
-        记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇。
+        记录自 2018 年以来关于合成生物学、人工智能、学科先驱与深空生命工程的长文与评论，共 {allEssays.length} 篇（个人原创 {originalCount} 篇，资料整理与译介摘录 {curatedCount} 篇）。
       </p>
     </div>
   </section>
@@ -87,14 +89,26 @@ function formatDate(d: Date) {
           ))}
         </div>
 
-        <div class="search-box">
-          <span class="mono-label search-prefix">SEARCH</span>
-          <input
-            type="search"
-            id="archive-search"
-            placeholder="检索标题或关键词..."
-            aria-label="搜索文章"
-          />
+        <div class="archive-tools">
+          <button
+            type="button"
+            class="origin-toggle"
+            id="original-only-toggle"
+            aria-pressed="false"
+          >
+            <span class="origin-toggle-dot" aria-hidden="true"></span>
+            <span>仅看原创</span>
+          </button>
+
+          <div class="search-box">
+            <span class="mono-label search-prefix">SEARCH</span>
+            <input
+              type="search"
+              id="archive-search"
+              placeholder="检索标题或关键词..."
+              aria-label="搜索文章"
+            />
+          </div>
         </div>
       </div>
 
@@ -112,7 +126,8 @@ function formatDate(d: Date) {
             href={`/essays/${essay.id}`}
             class="ledger-row"
             data-category={essay.data.category}
-            data-search={`${essay.data.title} ${essay.data.summary} ${essay.data.tags.join(' ')} ${essay.data.category}`.toLowerCase()}
+            data-origin={essay.data.origin}
+            data-search={`${essay.data.title} ${essay.data.summary} ${essay.data.tags.join(' ')} ${essay.data.category} ${essay.data.origin}`.toLowerCase()}
           >
             <div class="col-id">
               <span class="row-dot"></span>
@@ -126,6 +141,9 @@ function formatDate(d: Date) {
               <div class="row-title">
                 {essay.data.title}
                 {essay.data.featured && <span class="featured-tag">精选</span>}
+                {essay.data.origin !== '原创' && (
+                  <span class="origin-tag">{essay.data.origin}</span>
+                )}
               </div>
               <p class="row-summary">{essay.data.summary}</p>
               <div class="row-tags">
@@ -153,6 +171,7 @@ function formatDate(d: Date) {
 <script>
   function initArchiveFilter() {
     const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const originalToggle = document.getElementById('original-only-toggle') as HTMLButtonElement | null;
     const searchInput = document.getElementById('archive-search') as HTMLInputElement | null;
     const rows = document.querySelectorAll<HTMLAnchorElement>('.ledger-row');
     const countEl = document.getElementById('archive-count');
@@ -165,6 +184,7 @@ function formatDate(d: Date) {
     ledger.dataset.bound = '1';
 
     let activeCategory = '全部';
+    let originalOnly = false;
     let query = '';
     const total = rows.length;
 
@@ -172,10 +192,12 @@ function formatDate(d: Date) {
       let visible = 0;
       rows.forEach((row) => {
         const cat = row.dataset.category || '';
+        const origin = row.dataset.origin || '原创';
         const text = row.dataset.search || '';
         const matchCat = activeCategory === '全部' || cat === activeCategory;
+        const matchOrigin = !originalOnly || origin === '原创';
         const matchQuery = !query || text.includes(query);
-        const show = matchCat && matchQuery;
+        const show = matchCat && matchOrigin && matchQuery;
         row.style.display = show ? '' : 'none';
         if (show) visible++;
       });
@@ -221,6 +243,13 @@ function formatDate(d: Date) {
     });
     const fromUrl = new URLSearchParams(location.search).get('category');
     if (fromUrl && Array.from(buttons).some((b) => b.dataset.category === fromUrl)) selectCategory(fromUrl);
+
+    originalToggle?.addEventListener('click', () => {
+      originalOnly = !originalOnly;
+      originalToggle.classList.toggle('is-active', originalOnly);
+      originalToggle.setAttribute('aria-pressed', String(originalOnly));
+      applyFilter();
+    });
 
     searchInput?.addEventListener('input', (e) => {
       query = (e.target as HTMLInputElement).value.trim().toLowerCase();
@@ -407,6 +436,54 @@ function formatDate(d: Date) {
     color: var(--ink-inverse);
   }
 
+  .archive-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .origin-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    appearance: none;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    padding: 0.48rem 0.85rem;
+    min-height: 38px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .origin-toggle:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .origin-toggle.is-active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--ink-inverse);
+  }
+
+  .origin-toggle-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rule-mid);
+    transition: background-color 0.2s ease;
+  }
+
+  .origin-toggle.is-active .origin-toggle-dot {
+    background: var(--signal);
+  }
+
   .search-box {
     display: flex;
     align-items: center;
@@ -541,6 +618,17 @@ function formatDate(d: Date) {
     letter-spacing: 0.05em;
   }
 
+  .origin-tag {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    padding: 0.08rem 0.42rem;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-surface);
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
   .row-summary {
     margin: 0.45rem 0 0.6rem;
     font-size: 0.89rem;
@@ -591,9 +679,13 @@ function formatDate(d: Date) {
       flex-direction: column;
       align-items: stretch;
     }
+    .archive-tools {
+      width: 100%;
+    }
     .search-box {
       min-width: 0;
-      width: 100%;
+      flex: 1;
+      width: auto;
     }
     .ledger-head {
       display: none;

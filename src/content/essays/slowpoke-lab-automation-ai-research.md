@@ -5,7 +5,7 @@ date: 2026-02-09
 category: '科技评论'
 tags: ['自动化', 'AI变革', '合成生物学', '分子克隆']
 summary: '从自己在帝国理工学院写下的 Slowpoke 自动化克隆协议出发，回顾 AI 时代前后科研编程范式的剧变，以及实验室自动化落地中“实用性高于炫技”的切身体会。'
-featured: false
+featured: true
 readingMinutes: 9
 sourceUrl: 'https://mp.weixin.qq.com/s/YERCMRLlfoyIVWIqlkX5WA'
 coverImage: '/images/essays/slowpoke-lab-automation-ai-research/fig_01.webp'

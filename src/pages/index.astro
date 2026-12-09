@@ -15,9 +15,10 @@ const seriesFirst = allEssays.find((e) => e.id === 'bioai-physical-economics');
 const flagshipDate = flagshipEssay.data.date;
 const flagshipHero = flagshipEssay.data.hero;
 
-// Curated featured essays for the homepage (excluding the flagship spotlighted right above)
+// Curated featured original essays for the homepage (excluding the flagship spotlighted right above)
+const originalCount = allEssays.filter((e) => e.data.origin === '原创').length;
 const selectedEssays = allEssays
-  .filter((e) => e.id !== flagshipEssay.id && e.data.featured)
+  .filter((e) => e.id !== flagshipEssay.id && e.data.featured && e.data.origin === '原创')
   .slice(0, 6);
 
 function formatDate(d: Date) {
@@ -286,7 +287,7 @@ function formatDate(d: Date) {
       </div>
 
       <div class="section-footer-cta">
-        <span class="mono-label">2018 – 2026 · 共收录 {allEssays.length} 篇文章</span>
+        <span class="mono-label">2018 – 2026 · 共收录 {allEssays.length} 篇（个人原创 {originalCount} 篇）</span>
         <a href="/essays" class="btn-ghost">
           <span>查看全部文章</span>
           <span aria-hidden="true">→</span>
