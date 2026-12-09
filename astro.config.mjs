@@ -19,4 +19,12 @@ export default defineConfig({
       theme: 'github-light',
     },
   },
+  vite: {
+    build: {
+      // Keep bundled <script> chunks as external /_astro/*.js modules so strict CSP
+      // `script-src 'self'` never blocks small scripts or triggers ClientRouter's
+      // `data:application/javascript,` inline-module fallback.
+      assetsInlineLimit: (filePath) => (filePath.endsWith('.js') ? false : undefined),
+    },
+  },
 });
