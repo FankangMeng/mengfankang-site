@@ -46,6 +46,29 @@ export default function rehypeArticleKit() {
       if (node.type === 'element' && node.tagName === 'hr') {
         node.properties = { ...(node.properties || {}), className: ['codon-rule'] };
       }
+      if (node.type === 'element' && node.tagName === 'p' && Array.isArray(node.children)) {
+        const meaningful = node.children.filter(
+          (child) => !(child.type === 'text' && !child.value.trim())
+        );
+        if (
+          meaningful.length > 0 &&
+          meaningful.every((child) => child.type === 'element' && child.tagName === 'img')
+        ) {
+          node.children = meaningful.map((imgNode) => {
+            const alt = String(imgNode.properties?.alt || '').trim();
+            return {
+              type: 'element',
+              tagName: 'button',
+              properties: {
+                type: 'button',
+                className: ['figure-zoom-trigger'],
+                ariaLabel: alt ? `放大查看插图：${alt}` : '放大查看插图',
+              },
+              children: [imgNode],
+            };
+          });
+        }
+      }
       out.push(node);
     }
     tree.children = out;

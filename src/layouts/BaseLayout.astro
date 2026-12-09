@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import LightboxDialog from '../components/LightboxDialog.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -243,36 +244,18 @@ const jsonLd =
       </div>
     </footer>
 
+    <LightboxDialog />
+
     <script>
+      import { initLightbox, openQrLightbox } from '../lib/lightbox';
+
       function initQrLightbox() {
+        initLightbox();
         document.querySelectorAll<HTMLElement>('.qr-zoom-trigger').forEach((btn) => {
           if (btn.dataset.qrBound) return;
           btn.dataset.qrBound = '1';
           btn.addEventListener('click', () => {
-            const overlay = document.createElement('div');
-            overlay.className = 'qr-lightbox-overlay';
-            overlay.innerHTML = `
-              <div class="qr-lightbox-card specimen-frame" role="dialog" aria-label="微信二维码">
-                <div class="qr-lightbox-head">
-                  <span class="mono-label" style="color:var(--signal);">● WECHAT // QR</span>
-                  <span class="mono-label">mengfankang2014</span>
-                </div>
-                <div class="qr-lightbox-img-wrap">
-                  <img src="/images/wechat-qr.webp" alt="孟凡康微信二维码" width="240" height="240" />
-                </div>
-                <div class="qr-lightbox-foot">微信扫一扫，添加孟凡康</div>
-              </div>
-            `;
-            const close = () => {
-              overlay.remove();
-              document.removeEventListener('keydown', onKey);
-            };
-            const onKey = (ev: KeyboardEvent) => {
-              if (ev.key === 'Escape') close();
-            };
-            overlay.addEventListener('click', close);
-            document.addEventListener('keydown', onKey);
-            document.body.appendChild(overlay);
+            openQrLightbox({ trigger: btn });
           });
         });
       }
