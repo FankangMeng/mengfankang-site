@@ -305,8 +305,9 @@ function formatDate(d: Date) {
   }
 
   .column-card:focus-visible {
-    outline: 2px solid #2b5ce6;
+    outline: 2px solid var(--focus-ring-color);
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--focus-ring-halo);
   }
 
   .column-card-mark {
@@ -509,7 +510,6 @@ function formatDate(d: Date) {
     font-family: var(--font-sans);
     font-size: 16px; /* Prevents iOS Safari zoom on input focus */
     color: var(--ink-primary);
-    outline: none;
   }
 
   .ledger-table {
