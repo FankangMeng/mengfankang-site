@@ -25,9 +25,10 @@ ESSAYS_DIR = ROOT / "src" / "content" / "essays"
 ART_DIR = ROOT / "public" / "images" / "essays"
 OUT_DIR = ROOT / "public" / "og"
 AVATAR_PATH = ROOT / "public" / "images" / "fankang-avatar.webp"
-# R 徽标，裁自品牌 VI 稿 regenesis_vi_design/PNG/科技评论封面.png 的右侧方块。
-# 放在仓库里，全新克隆或在副本里构建时也不会缺。
+# VI 2.0 标志：精修版 R 徽标（纸色方块）和 L2 双语小号组合标（与网站页眉同一文件）。
+# 由 scripts/assets/render-brand.mjs 从 SVG 生成并放在仓库里，全新克隆或在副本里构建时也不会缺。
 LOGO_PATH = ROOT / "scripts" / "assets" / "regenesis-mark.png"
+LOCKUP_PATH = ROOT / "scripts" / "assets" / "regenesis-lockup-l2.png"
 
 
 def load_font(candidates: list[tuple[str, int]], size: int) -> ImageFont.FreeTypeFont:
@@ -96,7 +97,7 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
 
 def check_assets() -> None:
     """素材缺任何一个就直接报错，不生成缺件的分享图。"""
-    missing = [str(p) for p in (LOGO_PATH, AVATAR_PATH) if not p.is_file()]
+    missing = [str(p) for p in (LOGO_PATH, LOCKUP_PATH, AVATAR_PATH) if not p.is_file()]
     if missing:
         raise SystemExit("generate_og: 缺少素材：" + "、".join(missing))
 
@@ -105,6 +106,11 @@ def load_logo_badge(size: int = 84) -> Image.Image:
     sq = Image.open(LOGO_PATH).convert("RGBA")
     sq.thumbnail((size, size), Image.Resampling.LANCZOS)
     return sq
+
+
+def load_lockup(height: int = 30) -> Image.Image:
+    im = Image.open(LOCKUP_PATH).convert("RGBA")
+    return im.resize((round(im.width * height / im.height), height), Image.Resampling.LANCZOS)
 
 
 def make_circular_avatar(size: int = 112) -> Image.Image:
@@ -203,18 +209,9 @@ def render_card(
     f_author = load_font(SANS_MED, 21)
     draw.text((m + 32, bot_y + 21), "孟凡康 · Fankang Meng", fill=INK, font=f_author)
 
-    # Brand lockup bottom right: 再创丨 + R (red) + egenesis
-    f_brand = load_font(SANS_MED, 21)
-    zh_part = "再创丨"
-    r_part = "R"
-    en_part = "egenesis"
-    zh_w = draw.textlength(zh_part, font=f_brand)
-    r_w = draw.textlength(r_part, font=f_brand)
-    en_w = draw.textlength(en_part, font=f_brand)
-    bx = W - m - 32 - (zh_w + r_w + en_w)
-    draw.text((bx, bot_y + 21), zh_part, fill=INK, font=f_brand)
-    draw.text((bx + zh_w, bot_y + 21), r_part, fill=SIGNAL, font=f_brand)
-    draw.text((bx + zh_w + r_w, bot_y + 21), en_part, fill=INK, font=f_brand)
+    # Brand lockup bottom right: VI 2.0 L2 双语小号组合标
+    lockup = load_lockup(34)
+    img.paste(lockup, (W - m - 32 - lockup.width, bot_y + 17), lockup)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(out_path, "PNG", optimize=True)
@@ -276,12 +273,8 @@ def render_card_art(
     draw.line((m, bot, m + pw, bot), fill=INK, width=2)
     f_a = load_font(SANS_MED, 21)
     draw.text((m + 32, bot + 18), "孟凡康 · Fankang Meng", fill=INK, font=f_a)
-    zh, r_, en = "再创丨", "R", "egenesis"
-    zw, rw, ew = (draw.textlength(t, font=f_a) for t in (zh, r_, en))
-    bx = m + pw - 32 - (zw + rw + ew)
-    draw.text((bx, bot + 18), zh, fill=INK, font=f_a)
-    draw.text((bx + zw, bot + 18), r_, fill=SIGNAL, font=f_a)
-    draw.text((bx + zw + rw, bot + 18), en, fill=INK, font=f_a)
+    lockup = load_lockup(34)
+    img.paste(lockup, (m + pw - 32 - lockup.width, bot + 14), lockup)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(out_path, "PNG", optimize=True)
     print(f"Generated OG card (art): {out_path.name}")
