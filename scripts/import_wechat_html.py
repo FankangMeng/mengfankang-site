@@ -59,7 +59,7 @@ class WeChatContentParser(HTMLParser):
         skip_first_img: bool = False,
     ):
         super().__init__(convert_charrefs=True)
-        self.html_dir = html_dir
+        self.html_dir = html_dir.resolve()
         self.img_out_dir = img_out_dir
         self.img_url_prefix = img_url_prefix
         self.skip_first_img = skip_first_img
@@ -101,9 +101,22 @@ class WeChatContentParser(HTMLParser):
             return None
 
         decoded = unquote(src).split("?")[0].split("#")[0]
-        if decoded.startswith("./"):
+        while decoded.startswith("./"):
             decoded = decoded[2:]
-        candidate = (self.html_dir / decoded).resolve()
+        if (
+            not decoded
+            or "\x00" in decoded
+            or "\\" in decoded
+            or pathlib.Path(decoded).is_absolute()
+            or bool(pathlib.PureWindowsPath(decoded).drive)
+        ):
+            return None
+        try:
+            candidate = (self.html_dir / decoded).resolve()
+        except (OSError, RuntimeError, ValueError):
+            return None
+        if not candidate.is_relative_to(self.html_dir):
+            return None
         if not candidate.exists() or not candidate.is_file():
             return None
 
