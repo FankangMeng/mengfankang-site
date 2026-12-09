@@ -46,7 +46,7 @@ function formatDate(d: Date) {
           const col = columnOf(cat);
           const count = allEssays.filter((e) => e.data.category === cat).length;
           return (
-            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-label={`筛选栏目：${cat}，${count} 篇`}>
+            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-pressed="false">
               <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={246} /></span>
               <span class="column-card-body">
                 <span class="mono-label column-card-en">{col.en}</span>
@@ -54,6 +54,7 @@ function formatDate(d: Date) {
                 <span class="column-card-blurb">{col.blurb}</span>
                 <span class="mono-label column-card-count">{String(count).padStart(2, '0')} 篇</span>
               </span>
+              <span class="sr-only">（按此栏目筛选）</span>
             </button>
           );
         })}
@@ -68,7 +69,13 @@ function formatDate(d: Date) {
           <span class="section-num">INDEX</span>
           <h2 class="section-heading">全部文章</h2>
         </div>
-        <span class="mono-label" id="archive-count">
+        <span
+          class="mono-label"
+          id="archive-count"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {String(allEssays.length).padStart(2, '0')} / {String(allEssays.length).padStart(2, '0')}
         </span>
       </div>
@@ -79,10 +86,13 @@ function formatDate(d: Date) {
           {categories.map((cat, idx) => (
             <button
               type="button"
+              id={`archive-tab-${idx}`}
               class={`filter-btn ${idx === 0 ? 'is-active' : ''}`}
               data-category={cat}
               role="tab"
               aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="essay-ledger"
+              tabindex={idx === 0 ? 0 : -1}
             >
               {cat}
             </button>
@@ -112,7 +122,12 @@ function formatDate(d: Date) {
         </div>
       </div>
 
-      <div class="ledger-table" id="essay-ledger">
+      <div
+        class="ledger-table"
+        id="essay-ledger"
+        role="tabpanel"
+        aria-labelledby="archive-tab-0"
+      >
         <div class="ledger-head">
           <span>ID</span>
           <span>DATE</span>
@@ -159,10 +174,13 @@ function formatDate(d: Date) {
           </a>
         ))}
 
-        <div id="archive-empty" class="archive-empty" hidden>
-          <span class="mono-label">NO MATCHES</span>
-          <p>没有找到符合条件的文章，请尝试更换分类或清空关键词。</p>
-        </div>
+        <div
+          id="archive-empty"
+          class="archive-empty"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></div>
       </div>
     </div>
   </section>
@@ -170,7 +188,7 @@ function formatDate(d: Date) {
 
 <script>
   function initArchiveFilter() {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
     const originalToggle = document.getElementById('original-only-toggle') as HTMLButtonElement | null;
     const searchInput = document.getElementById('archive-search') as HTMLInputElement | null;
     const rows = document.querySelectorAll<HTMLAnchorElement>('.ledger-row');
@@ -186,9 +204,31 @@ function formatDate(d: Date) {
     let activeCategory = '全部';
     let originalOnly = false;
     let query = '';
+    let statusTimer: number | null = null;
     const total = rows.length;
 
-    const applyFilter = () => {
+    const updateStatus = (visible: number) => {
+      if (!ledger.isConnected) return;
+      if (countEl) {
+        countEl.textContent = `${String(visible).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      if (emptyEl) {
+        if (visible === 0) {
+          if (emptyEl.childElementCount === 0) {
+            const label = document.createElement('span');
+            label.className = 'mono-label';
+            label.textContent = 'NO MATCHES';
+            const message = document.createElement('p');
+            message.textContent = '没有找到符合条件的文章，请尝试更换分类或清空关键词。';
+            emptyEl.replaceChildren(label, message);
+          }
+        } else if (emptyEl.childElementCount > 0) {
+          emptyEl.replaceChildren();
+        }
+      }
+    };
+
+    const applyFilter = (options?: { deferStatus?: boolean }) => {
       let visible = 0;
       rows.forEach((row) => {
         const cat = row.dataset.category || '';
@@ -202,47 +242,90 @@ function formatDate(d: Date) {
         if (show) visible++;
       });
 
-      if (countEl) {
-        countEl.textContent = `${String(visible).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      if (statusTimer !== null) {
+        window.clearTimeout(statusTimer);
+        statusTimer = null;
       }
-      if (emptyEl) {
-        emptyEl.hidden = visible > 0;
+
+      if (options?.deferStatus) {
+        statusTimer = window.setTimeout(() => {
+          statusTimer = null;
+          updateStatus(visible);
+        }, 250);
+      } else {
+        updateStatus(visible);
       }
     };
 
-    buttons.forEach((btn) => {
+    const cards = document.querySelectorAll<HTMLButtonElement>('.column-card');
+    const syncColumnCards = (cat: string) => {
+      cards.forEach((c) => {
+        const isActive = c.dataset.column === cat;
+        c.classList.toggle('is-active', isActive);
+        c.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    const activateTab = (btn: HTMLButtonElement, moveFocus = false) => {
+      buttons.forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle('is-active', isSelected);
+        b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        b.tabIndex = isSelected ? 0 : -1;
+      });
+      if (btn.id) {
+        ledger.setAttribute('aria-labelledby', btn.id);
+      }
+      activeCategory = btn.dataset.category || '全部';
+      syncColumnCards(activeCategory);
+      applyFilter();
+      if (moveFocus) {
+        btn.focus();
+      }
+    };
+
+    buttons.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
-        buttons.forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        activeCategory = btn.dataset.category || '全部';
-        applyFilter();
+        activateTab(btn, false);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx: number | null = null;
+        if (e.key === 'ArrowRight') {
+          nextIdx = (idx + 1) % buttons.length;
+        } else if (e.key === 'ArrowLeft') {
+          nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        } else if (e.key === 'Home') {
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          nextIdx = buttons.length - 1;
+        }
+        if (nextIdx !== null) {
+          e.preventDefault();
+          activateTab(buttons[nextIdx], true);
+        }
       });
     });
 
-    const cards = document.querySelectorAll<HTMLButtonElement>('.column-card');
-    const selectCategory = (cat: string) => {
-      const target = Array.from(buttons).find((b) => b.dataset.category === cat);
-      target?.click();
-      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === cat));
+    const selectCategory = (cat: string, moveFocus = false) => {
+      const target = buttons.find((b) => b.dataset.category === cat);
+      if (target) {
+        activateTab(target, moveFocus);
+      }
     };
+
     cards.forEach((card) => {
       card.addEventListener('click', () => {
         const cat = card.dataset.column || '全部';
-        selectCategory(card.classList.contains('is-active') ? '全部' : cat);
-        document.getElementById('essay-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        selectCategory(card.classList.contains('is-active') ? '全部' : cat, false);
+        ledger.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === btn.dataset.category));
-      });
-    });
+
     const fromUrl = new URLSearchParams(location.search).get('category');
-    if (fromUrl && Array.from(buttons).some((b) => b.dataset.category === fromUrl)) selectCategory(fromUrl);
+    if (fromUrl && buttons.some((b) => b.dataset.category === fromUrl)) {
+      selectCategory(fromUrl, false);
+    }
 
     originalToggle?.addEventListener('click', () => {
       originalOnly = !originalOnly;
@@ -253,7 +336,7 @@ function formatDate(d: Date) {
 
     searchInput?.addEventListener('input', (e) => {
       query = (e.target as HTMLInputElement).value.trim().toLowerCase();
-      applyFilter();
+      applyFilter({ deferStatus: true });
     });
   }
 
@@ -305,8 +388,9 @@ function formatDate(d: Date) {
   }
 
   .column-card:focus-visible {
-    outline: 2px solid #2b5ce6;
+    outline: 2px solid var(--focus-ring-color);
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--focus-ring-halo);
   }
 
   .column-card-mark {
@@ -402,7 +486,8 @@ function formatDate(d: Date) {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 2px;
+    padding: 6px;
+    margin: -6px;
   }
 
   .filter-pills::-webkit-scrollbar {
@@ -428,6 +513,12 @@ function formatDate(d: Date) {
     border-color: var(--ink-primary);
     color: var(--ink-primary);
     background: var(--bg-recessed);
+  }
+
+  .filter-btn:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--focus-ring-halo);
   }
 
   .filter-btn.is-active {
@@ -509,7 +600,6 @@ function formatDate(d: Date) {
     font-family: var(--font-sans);
     font-size: 16px; /* Prevents iOS Safari zoom on input focus */
     color: var(--ink-primary);
-    outline: none;
   }
 
   .ledger-table {
@@ -671,6 +761,10 @@ function formatDate(d: Date) {
     padding: 3rem 1rem;
     text-align: center;
     color: var(--ink-secondary);
+  }
+
+  .archive-empty:empty {
+    padding: 0;
   }
 
   /* Responsive / Mobile-First Card Stacking */

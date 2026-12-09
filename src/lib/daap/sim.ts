@@ -17,9 +17,9 @@ export type Sample = Point & {
   anchor?: boolean;
 };
 
-type Peak = { x: number; y: number; sx: number; sy: number; rot: number; h: number };
+type Peak = { x: number; y: number; sx: number; sy: number; rot: number; cos?: number; sin?: number; h: number };
 type Wave = { kx: number; ky: number; phase: number; amp: number };
-type Pit = { x: number; y: number; r: number; squash: number; rot: number };
+type Pit = { x: number; y: number; r: number; squash: number; rot: number; cos?: number; sin?: number };
 
 export type Terrain = {
   seed: number;
@@ -55,7 +55,11 @@ export function gauss(rand: () => number): number {
 
 const between = (rand: () => number, lo: number, hi: number) => lo + rand() * (hi - lo);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Point, b: Point) => {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+};
 
 /* ------------------------------------------------------------------ 地形 */
 
@@ -67,20 +71,42 @@ export function makeTerrain(seed: number, opt: TerrainOptions = {}): Terrain {
   const r = rng(seed * 7919 + 17);
   const j = (c: number, d: number) => c + between(r, -d, d);
 
+  const makePeak = (x: number, y: number, sx: number, sy: number, rot: number, h: number): Peak => ({
+    x,
+    y,
+    sx,
+    sy,
+    rot,
+    cos: Math.cos(rot),
+    sin: Math.sin(rot),
+    h,
+  });
+  const makePit = (x: number, y: number, r: number, squash: number, rot: number): Pit => ({
+    x,
+    y,
+    r,
+    squash,
+    rot,
+    cos: Math.cos(rot),
+    sin: Math.sin(rot),
+  });
+
   // 左侧：历史项目所在的局部山头
-  const local: Peak = { x: j(0.23, 0.04), y: j(0.6, 0.08), sx: j(0.14, 0.02), sy: j(0.12, 0.02), rot: j(0.4, 0.6), h: j(0.64, 0.05) };
+  const local: Peak = makePeak(j(0.23, 0.04), j(0.6, 0.08), j(0.14, 0.02), j(0.12, 0.02), j(0.4, 0.6), j(0.64, 0.05));
   // 右下：更高、但与历史数据隔着低谷的全局高峰
-  const global: Peak = { x: j(0.76, 0.07), y: j(0.31, 0.08), sx: j(0.115, 0.015), sy: j(0.085, 0.012), rot: j(-0.55, 0.4), h: j(0.92, 0.04) };
+  const global: Peak = makePeak(j(0.76, 0.07), j(0.31, 0.08), j(0.115, 0.015), j(0.085, 0.012), j(-0.55, 0.4), j(0.92, 0.04));
   // 上方：一条中等高度的狭长山脊
-  const ridge: Peak = { x: j(0.63, 0.1), y: j(0.8, 0.05), sx: j(0.2, 0.03), sy: j(0.055, 0.01), rot: j(0.18, 0.3), h: j(0.54, 0.08) };
-  const minor: Peak[] = [0, 1, 2].map(() => ({
-    x: between(r, 0.08, 0.94),
-    y: between(r, 0.06, 0.94),
-    sx: between(r, 0.05, 0.1),
-    sy: between(r, 0.05, 0.1),
-    rot: between(r, -1.5, 1.5),
-    h: between(r, 0.2, 0.42),
-  }));
+  const ridge: Peak = makePeak(j(0.63, 0.1), j(0.8, 0.05), j(0.2, 0.03), j(0.055, 0.01), j(0.18, 0.3), j(0.54, 0.08));
+  const minor: Peak[] = [0, 1, 2].map(() =>
+    makePeak(
+      between(r, 0.08, 0.94),
+      between(r, 0.06, 0.94),
+      between(r, 0.05, 0.1),
+      between(r, 0.05, 0.1),
+      between(r, -1.5, 1.5),
+      between(r, 0.2, 0.42),
+    ),
+  );
 
   // 崎岖度：随机傅里叶波叠加
   const waves: Wave[] = Array.from({ length: 14 }, () => {
@@ -92,9 +118,15 @@ export function makeTerrain(seed: number, opt: TerrainOptions = {}): Terrain {
 
   // 失活悬崖：几块功能近乎归零、边缘陡峭的区域
   const pits: Pit[] = [
-    { x: (local.x + global.x) / 2 + between(r, -0.05, 0.05), y: (local.y + global.y) / 2 + between(r, -0.04, 0.04), r: between(r, 0.1, 0.13), squash: between(r, 0.55, 0.75), rot: between(r, 0.7, 1.3) },
-    { x: between(r, 0.82, 0.96), y: between(r, 0.62, 0.8), r: between(r, 0.08, 0.12), squash: between(r, 0.6, 0.9), rot: between(r, -1, 1) },
-    { x: between(r, 0.3, 0.46), y: between(r, 0.08, 0.2), r: between(r, 0.08, 0.12), squash: between(r, 0.6, 0.9), rot: between(r, -1, 1) },
+    makePit(
+      (local.x + global.x) / 2 + between(r, -0.05, 0.05),
+      (local.y + global.y) / 2 + between(r, -0.04, 0.04),
+      between(r, 0.1, 0.13),
+      between(r, 0.55, 0.75),
+      between(r, 0.7, 1.3),
+    ),
+    makePit(between(r, 0.82, 0.96), between(r, 0.62, 0.8), between(r, 0.08, 0.12), between(r, 0.6, 0.9), between(r, -1, 1)),
+    makePit(between(r, 0.3, 0.46), between(r, 0.08, 0.2), between(r, 0.08, 0.12), between(r, 0.6, 0.9), between(r, -1, 1)),
   ];
 
   const terrain: Terrain = {
@@ -137,15 +169,15 @@ function pickAnchors(t: Terrain, r: () => number): Point[] {
 export function viability(t: Terrain, x: number, y: number): number {
   let alive = 1;
   for (const q of t.pits) {
-    const c = Math.cos(q.rot);
-    const s = Math.sin(q.rot);
+    const c = q.cos ?? Math.cos(q.rot);
+    const s = q.sin ?? Math.sin(q.rot);
     const dx = x - q.x;
     const dy = y - q.y;
     const u = c * dx + s * dy;
     const w = (-s * dx + c * dy) / q.squash;
     const theta = Math.atan2(w, u);
     const wobble = 1 + 0.085 * Math.sin(2 * theta + q.rot * 5) + 0.07 * Math.sin(3 * theta + q.rot * 11) + 0.025 * Math.sin(7 * theta + q.rot * 3);
-    const edge = (Math.hypot(u, w) - q.r * wobble) / 0.012;
+    const edge = (Math.sqrt(u * u + w * w) - q.r * wobble) / 0.012;
     alive *= 1 / (1 + Math.exp(-edge));
   }
   return alive;
@@ -155,8 +187,8 @@ export function viability(t: Terrain, x: number, y: number): number {
 export function truth(t: Terrain, x: number, y: number): number {
   let v = 0.1;
   for (const p of t.peaks) {
-    const c = Math.cos(p.rot);
-    const s = Math.sin(p.rot);
+    const c = p.cos ?? Math.cos(p.rot);
+    const s = p.sin ?? Math.sin(p.rot);
     const dx = x - p.x;
     const dy = y - p.y;
     const u = (c * dx + s * dy) / p.sx;
@@ -251,13 +283,20 @@ export function fit(samples: Sample[], opt: ModelOptions = {}): Model {
   const noiseVar = noise * noise;
   const y = Float64Array.from(samples, (p) => p.v - mean);
 
+  const dists = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < i; k++) {
+      dists[i * n + k] = dist(samples[i], samples[k]);
+    }
+  }
+
   let best: Model | null = null;
   let bestLml = -Infinity;
   for (const l of lengthscales) {
     const K = new Float64Array(n * n);
     for (let i = 0; i < n; i++) {
       for (let k = 0; k <= i; k++) {
-        K[i * n + k] = variance * matern52(dist(samples[i], samples[k]), l);
+        K[i * n + k] = variance * matern52(dists[i * n + k], l);
       }
       K[i * n + i] += noiseVar + 1e-8;
     }
@@ -281,9 +320,11 @@ function cross(m: Model, p: Point): Float64Array {
 }
 
 export function predictMean(m: Model, p: Point): number {
-  const k = cross(m, p);
+  const { samples, variance, lengthscale, alpha } = m;
   let s = m.mean;
-  for (let i = 0; i < k.length; i++) s += k[i] * m.alpha[i];
+  for (let i = 0; i < samples.length; i++) {
+    s += variance * matern52(dist(p, samples[i]), lengthscale) * alpha[i];
+  }
   return s;
 }
 
@@ -354,14 +395,29 @@ export type Metrics = {
   best: number;
 };
 
+const evalTruthCache = new WeakMap<Terrain, Float64Array>();
+
+function evalTruth(t: Terrain): Float64Array {
+  let cached = evalTruthCache.get(t);
+  if (!cached) {
+    cached = new Float64Array(EVAL.length);
+    for (let i = 0; i < EVAL.length; i++) {
+      cached[i] = truth(t, EVAL[i].x, EVAL[i].y);
+    }
+    evalTruthCache.set(t, cached);
+  }
+  return cached;
+}
+
 export function evaluate(t: Terrain, m: Model, mask: boolean[], tested: Point[]): Metrics {
   const mu: number[] = [];
   const fv: number[] = [];
   let claimed = 0;
   let wrong = 0;
-  EVAL.forEach((p, i) => {
-    const pred = predictMean(m, p);
-    const real = truth(t, p.x, p.y);
+  const reals = evalTruth(t);
+  for (let i = 0; i < EVAL.length; i++) {
+    const pred = predictMean(m, EVAL[i]);
+    const real = reals[i];
     if (pred > t.tau) {
       claimed++;
       if (real <= t.tau) wrong++;
@@ -370,7 +426,7 @@ export function evaluate(t: Terrain, m: Model, mask: boolean[], tested: Point[])
       mu.push(pred);
       fv.push(real);
     }
-  });
+  }
   const best = tested.reduce((b, p) => Math.max(b, truth(t, p.x, p.y)), 0);
   return { blind: spearman(mu, fv), phantom: claimed ? wrong / claimed : 0, best };
 }
