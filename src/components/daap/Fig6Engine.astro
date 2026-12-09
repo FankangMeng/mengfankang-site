@@ -41,7 +41,7 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
   dek={`每周合成 ${ENGINE_WELLS} 个新设计候选，并附带 ${t.anchors.length} 个内参锚点用于扣除批次偏移。调节下方比例，决定多少通量投向高不确定性区域与预测边界，其余投向当前预测最优处。`}
   size="wide"
 >
-  <div class="f6" data-f6 data-seed={SEED}>
+  <div class="f6" data-f6 data-seed={SEED} data-m0={JSON.stringify(m0)}>
     <div class="f6-main">
       <div class="f6-stage">
         <svg class="f6-map" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="虚构地形上的采样与模型认知" data-map>
@@ -162,161 +162,10 @@ const frozen = { blind: week0.blind[0][1], phantom: week0.phantom[0][1], best: w
 </Figure>
 
 <script>
-  import { mountAll, onceVisible, reducedMotion } from '../../lib/daap/mount.ts';
-  import { makeTerrain, createEngine } from '../../lib/daap/sim.ts';
-  import { truthLayers, modelLayers, marks } from '../../lib/daap/scenes.ts';
-  import { truthSvg, modelSvg, marksSvg, ringsSvg } from '../../lib/daap/draw.ts';
-  import band from '../../data/daap/engine-band.json';
+  import { mountAll } from '../../lib/daap/mount.ts';
+  import { mountFig6 } from '../../lib/daap/fig6-controller.ts';
 
-  type Metric = 'blind' | 'phantom' | 'best';
-  const POOL = Array.from({ length: 200 }, (_, i) => 1000 + i);
-  const RANGE: Record<Metric, [number, number]> = { blind: [-0.4, 1], phantom: [0, 1], best: [0.4, 1] };
-  const bands = band.band as unknown as Record<string, Record<Metric, number[][]>>;
-  const shareKey = (s: number) => (Math.round(s * 10) / 10).toString();
-  const CHART_W = 360;
-
-  mountAll('[data-f6]', (root, signal) => {
-    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
-    const map = q<SVGSVGElement>('[data-map]');
-    const layer = (n: string) => map.querySelector<SVGGElement>(`[data-layer="${n}"]`)!;
-    const chart = q<SVGSVGElement>('[data-chart]');
-    const slider = q<HTMLInputElement>('[data-share]');
-    const out = q<HTMLOutputElement>('[data-out]');
-    const status = q<HTMLElement>('[data-status]');
-    const btnNext = q<HTMLButtonElement>('[data-next]');
-    const btnRun = q<HTMLButtonElement>('[data-run]');
-    const btnReset = q<HTMLButtonElement>('[data-reset]');
-    const btnMap = q<HTMLButtonElement>('[data-newmap]');
-    const metricBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-metric]'));
-
-    let seed = Number(root.dataset.seed);
-    let renderedSeed = seed; // 初始的地形来自页面共用的 <use>
-    let terrain = makeTerrain(seed);
-    let truthL = truthLayers(terrain);
-    let engine = createEngine(terrain, seed);
-    let metric: Metric = 'blind';
-    let timer = 0;
-    let k = 1; // SVG 文字放大系数：让图里的字在任何宽度下约为 12px
-
-    const share = () => Number(slider.value) / 100;
-    const setDisabled = (b: HTMLButtonElement, off: boolean) => b.setAttribute('aria-disabled', String(off));
-    const isOff = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
-
-    function draw(announce = true) {
-      const w = engine.weeks[engine.weeks.length - 1];
-      if (renderedSeed !== seed) {
-        layer('truth').innerHTML = truthSvg(truthL);
-        renderedSeed = seed;
-      }
-      layer('model').innerHTML = modelSvg(modelLayers(terrain, w.model, truthL.field), 'daap-hatch');
-      layer('marks').innerHTML = marksSvg(marks(w.recorded, terrain.tau));
-      layer('new').innerHTML = w.picks.length ? ringsSvg(w.picks) : '';
-      q('[data-week]').textContent = String(w.week);
-      const by = (kind: string) => w.picks.filter((p) => p.why === kind).length;
-      q('[data-counts]').textContent =
-        w.week === 0
-          ? '历史项目留下的数据：从一个命中出发的局部爬升'
-          : `累计 ${w.tested.length} 个构建体。本周 ${w.picks.length} 个：${by('exploit')} 个投向预测最好处，${by('uncertain')} 个投向不确定处，${by('boundary')} 个投向功能边界`;
-      q('[data-m-blind]').textContent = w.metrics.blind.toFixed(2);
-      q('[data-m-phantom]').textContent = `${Math.round(w.metrics.phantom * 100)}%`;
-      q('[data-m-best]').textContent = w.metrics.best.toFixed(2);
-      const ref = bands[shareKey(share())];
-      const med = (m: Metric) => ref[m][Math.min(w.week, 8)][1];
-      q('[data-med-blind]').textContent = `200 组中位数 ${med('blind').toFixed(2)}`;
-      q('[data-med-phantom]').textContent = `200 组中位数 ${Math.round(med('phantom') * 100)}%`;
-      q('[data-med-best]').textContent = `200 组中位数 ${med('best').toFixed(2)}`;
-      const text = `第 ${w.week} 周：盲区排序 ${w.metrics.blind.toFixed(2)}，假高地占比 ${Math.round(w.metrics.phantom * 100)}%，已测最高值 ${w.metrics.best.toFixed(2)}`;
-      map.setAttribute('aria-label', text);
-      if (announce) status.textContent = text;
-      setDisabled(btnNext, w.week >= 8);
-      setDisabled(btnRun, w.week >= 8 && !timer);
-      drawChart();
-    }
-
-    function drawChart() {
-      const W = CHART_W;
-      const H = 190;
-      const m = { l: 36, r: 10, t: 10, b: 28 };
-      const [lo, hi] = RANGE[metric];
-      const sx = (wk: number) => m.l + (wk / 8) * (W - m.l - m.r);
-      const sy = (v: number) => H - m.b - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (H - m.t - m.b);
-      const ref = bands[shareKey(share())][metric];
-      const rnd = bands['random'][metric];
-      const frozen = engine.weeks[0].metrics[metric];
-      const live = engine.weeks.map((w, i) => [i, w.metrics[metric]] as const);
-      const upper = ref.map((r, i) => `${sx(i)},${sy(r[2])}`);
-      const lower = ref.map((r, i) => `${sx(i)},${sy(r[0])}`).reverse();
-      const ticks = metric === 'best' ? [0.4, 0.7, 1] : metric === 'blind' ? [0, 0.5, 1] : [0, 0.5, 1];
-      const fmt = (v: number) => (metric === 'phantom' ? `${Math.round(v * 100)}%` : v.toFixed(1));
-      const fs = `font-size:calc(11px * ${k})`;
-      const step = k > 1.25 ? 2 : 1; // 窄屏只标偶数周
-      chart.innerHTML =
-        ticks.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="rgba(13,11,11,.14)"/><text x="${m.l - 6}" y="${sy(v) + 4}" text-anchor="end" style="${fs}" fill="#5e5a54">${fmt(v)}</text>`).join('') +
-        Array.from({ length: 9 }, (_, i) => (i % step === 0 ? `<text x="${sx(i)}" y="${H - 8}" text-anchor="middle" style="${fs}" fill="#5e5a54">${i}</text>` : '')).join('') +
-        `<text x="${W - m.r}" y="${H - 22}" text-anchor="end" style="${fs}" fill="#5e5a54">周</text>` +
-        `<polygon points="${upper.concat(lower).join(' ')}" fill="#0d0b0b" opacity="0.14"/>` +
-        `<polyline points="${rnd.map((r, i) => `${sx(i)},${sy(r[1])}`).join(' ')}" fill="none" stroke="#0d0b0b" stroke-width="1.4" stroke-dasharray="3 3"/>` +
-        `<line x1="${sx(0)}" x2="${sx(8)}" y1="${sy(frozen)}" y2="${sy(frozen)}" stroke="#0d0b0b" stroke-width="1.6" stroke-dasharray="1 3.5" stroke-linecap="round"/>` +
-        `<polyline points="${live.map(([i, v]) => `${sx(i)},${sy(v)}`).join(' ')}" fill="none" stroke="#0d0b0b" stroke-width="2.2" stroke-linejoin="round"/>` +
-        live.map(([i, v], idx) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="${idx === live.length - 1 ? 5 : 2.6}" fill="${idx === live.length - 1 ? '#e7141b' : '#0d0b0b'}"/>`).join('');
-    }
-
-    const measure = () => {
-      const w = chart.getBoundingClientRect().width;
-      const next = w > 0 ? Math.max(1, CHART_W / w) : 1;
-      if (Math.abs(next - k) > 0.05) {
-        k = next;
-        drawChart();
-      }
-    };
-    const ro = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
-    ro?.observe(chart);
-    signal.addEventListener('abort', () => ro?.disconnect());
-
-    const stepOnce = (render = true) => {
-      if (engine.weeks.length > 8) return false;
-      engine.step(share());
-      if (render) draw(false);
-      return true;
-    };
-    const stop = (announce = false) => {
-      window.clearTimeout(timer);
-      timer = 0;
-      btnRun.textContent = '连跑到第 8 周';
-      setDisabled(btnRun, engine.weeks.length > 8);
-      if (announce) draw(true);
-    };
-
-    btnNext.addEventListener('click', () => { if (isOff(btnNext)) return; stop(); stepOnce(); draw(true); }, { signal });
-    btnRun.addEventListener('click', () => {
-      if (timer) return stop(true);
-      if (isOff(btnRun)) return;
-      if (reducedMotion()) { while (stepOnce(false)) {} draw(true); return; }
-      btnRun.textContent = '暂停';
-      const tick = () => { if (stepOnce()) timer = window.setTimeout(tick, 520); else stop(true); };
-      tick();
-    }, { signal });
-    btnReset.addEventListener('click', () => { stop(); engine = createEngine(terrain, seed); draw(true); }, { signal });
-    btnMap.addEventListener('click', () => {
-      stop();
-      let next = seed;
-      while (next === seed) next = POOL[Math.floor(Math.random() * POOL.length)];
-      seed = next;
-      terrain = makeTerrain(seed);
-      truthL = truthLayers(terrain);
-      engine = createEngine(terrain, seed);
-      draw(true);
-    }, { signal });
-    slider.addEventListener('input', () => { out.textContent = `${slider.value}%`; draw(false); }, { signal });
-    metricBtns.forEach((b) => b.addEventListener('click', () => {
-      metric = b.dataset.metric as Metric;
-      metricBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      drawChart();
-    }, { signal }));
-
-    onceVisible(root, () => { measure(); draw(false); }, signal);
-    return () => { window.clearTimeout(timer); };
-  });
+  mountAll('[data-f6]', (root, signal) => mountFig6(root, signal));
 </script>
 
 <style is:global>
