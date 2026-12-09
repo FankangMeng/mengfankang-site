@@ -10,6 +10,7 @@
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
     "deploy": "npm run build && wrangler deploy",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
+    "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
     "sweep:daap": "node scripts/daap/sweep.ts",
     "art:daap": "uv run scripts/art/render_terrain.py",
     "social:daap": "node scripts/social/export.mjs"
