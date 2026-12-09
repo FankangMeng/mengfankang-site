@@ -7,7 +7,6 @@ interface Props {
   title: string;
   description?: string;
   activePath?: 'home' | 'essays' | 'podcast' | 'about';
-  hasMath?: boolean;
   ogType?: 'website' | 'article';
   ogImage?: string;
   publishedTime?: string;
@@ -18,7 +17,6 @@ const {
   title,
   description = '孟凡康（Fankang Meng）个人品牌网站 — 合成生物学、人工智能与深空生命工程，「再创丨Regenesis」创办者与主编。',
   activePath = 'home',
-  hasMath = false,
   ogType = 'website',
   ogImage = '/og/home.png',
   publishedTime,
@@ -108,14 +106,6 @@ const jsonLd =
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-
-    {hasMath && (
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
-        crossorigin="anonymous"
-      />
-    )}
 
     <ClientRouter />
   </head>

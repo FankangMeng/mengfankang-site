@@ -9,6 +9,7 @@ import OneStroke from '../../components/brand/OneStroke.astro';
 import { ESSAY_GLYPHS } from '../../data/essay-glyphs';
 import ZaiChuang from '../../components/brand/ZaiChuang.astro';
 import { columnOf } from '../../data/columns';
+import 'katex/dist/katex.min.css';
 import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
@@ -49,7 +50,6 @@ function formatDate(d: Date) {
   title={`${essay.data.title} — 孟凡康 · 再创丨Regenesis`}
   description={essay.data.summary}
   activePath="essays"
-  hasMath={!isFeature}
   ogType="article"
   ogImage={`/og/${essay.id}.png`}
   publishedTime={essay.data.date.toISOString()}
