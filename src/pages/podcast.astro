@@ -1,6 +1,32 @@
 ---
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { podcastEpisodes, podcastShow } from '../data/podcast';
+
+const transcriptEntries = await getCollection('podcastTranscripts');
+const transcriptMap = new Map(
+  transcriptEntries.flatMap((entry) => [
+    [entry.id, entry],
+    [entry.data.episodeId, entry],
+  ]),
+);
+
+const episodesWithTranscripts = await Promise.all(
+  podcastEpisodes.map(async (item) => {
+    const slug = item.transcriptSlug ?? item.id;
+    const entry = transcriptMap.get(slug) ?? transcriptMap.get(item.id);
+    if (!entry) {
+      console.warn(`[podcast] Missing transcript markdown for episode "${item.id}" (expected slug "${slug}").`);
+      return { item, TranscriptContent: null, language: 'zh-CN' };
+    }
+    const { Content } = await render(entry);
+    return {
+      item,
+      TranscriptContent: Content,
+      language: entry.data.language ?? 'zh-CN',
+    };
+  }),
+);
 ---
 
 <BaseLayout
@@ -33,62 +59,89 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
       </div>
 
       <div class="ep-list">
-        {podcastEpisodes.map((item) => (
-          <article class="ep-row" id={item.id}>
-            <div class="ep-plate specimen-frame">
-              <div class="ep-plate-top">
-                <span class="signal-dot"></span>
-                <span class="mono-label">{item.date}</span>
-              </div>
-              <div class="ep-plate-num">{item.ep}</div>
-              <div class="ep-plate-foot">
-                <span class="mono-label">DURATION</span>
-                <span class="mono-label" style="color:var(--ink-primary);">{item.duration}</span>
-              </div>
-            </div>
-
-            <div class="ep-content">
-              <div class="ep-meta">
-                <span class="mono-label">{item.ep}</span>
-                <span class="mono-label ep-meta-date">{item.date}</span>
-              </div>
-              <h3 class="ep-title">
-                {item.xiaoyuzhouUrl ? (
-                  <a href={item.xiaoyuzhouUrl} target="_blank" rel="noopener noreferrer">
-                    {item.title}
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              <p class="ep-summary">{item.summary}</p>
-
-              <div class="inline-player">
-                <div class="player-label">
-                  <span class="signal-dot"></span>
-                  <span class="mono-label" style="color:var(--ink-primary);">AUDIO // {item.ep} · {item.duration}</span>
+        {episodesWithTranscripts.map(({ item, TranscriptContent, language }) => {
+          const hasHeading = Boolean(item.title?.trim());
+          return (
+            <article class="ep-row" id={item.id}>
+              <div class="ep-plate specimen-frame">
+                <div class="ep-plate-top">
+                  <span class="signal-dot" aria-hidden="true"></span>
+                  <span class="mono-label">{item.date}</span>
                 </div>
-                <audio controls preload="none" class="audio-el">
-                  <source src={item.audioUrl} type="audio/mpeg" />
-                  你的浏览器不支持音频播放。
-                </audio>
+                <div class="ep-plate-num">{item.ep}</div>
+                <div class="ep-plate-foot">
+                  <span class="mono-label">DURATION</span>
+                  <span class="mono-label" style="color:var(--ink-primary);">{item.duration}</span>
+                </div>
               </div>
 
-              {item.xiaoyuzhouUrl && (
-                <div class="ep-actions">
-                  <a
-                    href={item.xiaoyuzhouUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-primary ep-cta"
+              <div class="ep-content">
+                <div class="ep-meta">
+                  <span class="mono-label" id={`${item.id}-ep`}>{item.ep}</span>
+                  <span class="mono-label ep-meta-date">{item.date}</span>
+                </div>
+                <h3 class="ep-title" id={`${item.id}-title`}>
+                  {item.xiaoyuzhouUrl ? (
+                    <a href={item.xiaoyuzhouUrl} target="_blank" rel="noopener noreferrer">
+                      {item.title}
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
+                <p class="ep-summary">{item.summary}</p>
+
+                <div class="inline-player">
+                  <div class="player-label">
+                    <span class="signal-dot" aria-hidden="true"></span>
+                    <span class="mono-label" style="color:var(--ink-primary);">AUDIO // {item.ep} · {item.duration}</span>
+                  </div>
+                  <audio
+                    controls
+                    preload="none"
+                    class="audio-el"
+                    aria-labelledby={hasHeading ? `${item.id}-ep ${item.id}-title` : undefined}
+                    aria-label={!hasHeading ? `${item.ep} ${item.title} 音频播放器` : undefined}
                   >
-                    <span>小宇宙 FM ↗</span>
-                  </a>
+                    <source src={item.audioUrl} type="audio/mpeg" />
+                    你的浏览器不支持音频播放。
+                  </audio>
                 </div>
-              )}
-            </div>
-          </article>
-        ))}
+
+                {TranscriptContent ? (
+                  <details class="ep-transcript">
+                    <summary class="ep-transcript-summary">
+                      <span class="mono-label ep-transcript-label">
+                        TRANSCRIPT · {item.ep} 完整文字稿
+                      </span>
+                      <span class="mono-label ep-transcript-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="ep-transcript-body" lang={language}>
+                      <TranscriptContent />
+                    </div>
+                  </details>
+                ) : (
+                  <p class="ep-transcript-pending mono-label">
+                    TRANSCRIPT · {item.ep} 文字稿整理中
+                  </p>
+                )}
+
+                {item.xiaoyuzhouUrl && (
+                  <div class="ep-actions">
+                    <a
+                      href={item.xiaoyuzhouUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary ep-cta"
+                    >
+                      <span>小宇宙 FM ↗</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -214,6 +267,98 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
     height: 38px;
   }
 
+  .ep-transcript {
+    margin: 0 0 1.15rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-mid);
+    max-width: 560px;
+  }
+
+  .ep-transcript-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.72rem 1rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .ep-transcript-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ep-transcript-summary:hover {
+    background: var(--bg-recessed);
+  }
+
+  .ep-transcript-summary:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+  }
+
+  .ep-transcript-label {
+    color: var(--ink-primary);
+  }
+
+  .ep-transcript-icon {
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .ep-transcript-icon::before {
+    content: '+';
+  }
+
+  .ep-transcript[open] .ep-transcript-icon::before {
+    content: '−';
+  }
+
+  .ep-transcript-body {
+    border-top: 1px solid var(--rule);
+    padding: 1rem 1.05rem;
+    max-width: 64ch;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--ink-secondary);
+    overflow-wrap: break-word;
+  }
+
+  .ep-transcript-body :global(p) {
+    margin: 0 0 0.95rem;
+  }
+
+  .ep-transcript-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .ep-transcript-body :global(strong) {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .ep-transcript-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    background: transparent;
+    padding: 0;
+    margin-right: 0.3rem;
+  }
+
+  .ep-transcript-pending {
+    margin: 0 0 1.15rem;
+    padding: 0.72rem 1rem;
+    max-width: 560px;
+    background: var(--bg-surface);
+    border: 1px dashed var(--rule-mid);
+    color: var(--ink-muted);
+  }
+
   .ep-actions {
     display: flex;
     flex-wrap: wrap;
@@ -260,7 +405,9 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
     .ep-meta-date {
       display: none;
     }
-    .inline-player {
+    .inline-player,
+    .ep-transcript,
+    .ep-transcript-pending {
       max-width: 100%;
     }
     .ep-cta {

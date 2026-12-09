@@ -31,4 +31,13 @@ const essays = defineCollection({
   }),
 });
 
-export const collections = { essays };
+const podcastTranscripts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/podcast-transcripts' }),
+  schema: z.object({
+    episodeId: z.string(),
+    language: z.string().default('zh-CN'),
+    speakers: z.array(z.string()).optional(),
+  }),
+});
+
+export const collections = { essays, podcastTranscripts };
