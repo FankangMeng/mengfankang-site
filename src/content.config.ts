@@ -15,7 +15,21 @@ const essays = defineCollection({
     series: z.string().optional(),
     featured: z.boolean().default(false),
     readingMinutes: z.number().optional(),
-    sourceUrl: z.string().url().optional(),
+    sourceUrl: z
+      .string()
+      .url()
+      .refine(
+        (val) => {
+          try {
+            const { protocol } = new URL(val);
+            return protocol === 'http:' || protocol === 'https:';
+          } catch {
+            return false;
+          }
+        },
+        { message: 'sourceUrl must use http:// or https:// protocol' }
+      )
+      .optional(),
     coverImage: z.string().optional(),
     author: z.string().default('孟凡康'),
     /** 'feature'：居中专题版式，带通栏题图与可交互插图。不能叫 layout：MDX 会把它当成布局组件路径。 */

@@ -37,6 +37,19 @@ const yyyy = String(essay.data.date.getFullYear());
 const mm = String(essay.data.date.getMonth() + 1).padStart(2, '0');
 const dd = String(essay.data.date.getDate()).padStart(2, '0');
 
+function getSafeHttpUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  try {
+    const { protocol } = new URL(trimmed);
+    return protocol === 'http:' || protocol === 'https:' ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+const safeSourceUrl = getSafeHttpUrl(essay.data.sourceUrl);
+
 function formatDate(d: Date) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -124,11 +137,11 @@ function formatDate(d: Date) {
                 <dd>{essay.data.origin}</dd>
               </div>
             )}
-            {essay.data.sourceUrl && (
+            {safeSourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
                 <dd>
-                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                  <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
                     微信公众号原文 ↗
                   </a>
                 </dd>
@@ -249,11 +262,11 @@ function formatDate(d: Date) {
                 <dd>{essay.data.origin}</dd>
               </div>
             )}
-            {essay.data.sourceUrl && (
+            {safeSourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
                 <dd>
-                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                  <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
                     微信公众号原文 ↗
                   </a>
                 </dd>
