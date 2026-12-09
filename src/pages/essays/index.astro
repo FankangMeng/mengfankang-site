@@ -46,7 +46,7 @@ function formatDate(d: Date) {
           const col = columnOf(cat);
           const count = allEssays.filter((e) => e.data.category === cat).length;
           return (
-            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-label={`筛选栏目：${cat}，${count} 篇`}>
+            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-pressed="false">
               <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={246} /></span>
               <span class="column-card-body">
                 <span class="mono-label column-card-en">{col.en}</span>
@@ -54,6 +54,7 @@ function formatDate(d: Date) {
                 <span class="column-card-blurb">{col.blurb}</span>
                 <span class="mono-label column-card-count">{String(count).padStart(2, '0')} 篇</span>
               </span>
+              <span class="sr-only">（按此栏目筛选）</span>
             </button>
           );
         })}
@@ -224,10 +225,17 @@ function formatDate(d: Date) {
     });
 
     const cards = document.querySelectorAll<HTMLButtonElement>('.column-card');
+    const syncColumnCards = (cat: string) => {
+      cards.forEach((c) => {
+        const isActive = c.dataset.column === cat;
+        c.classList.toggle('is-active', isActive);
+        c.setAttribute('aria-pressed', String(isActive));
+      });
+    };
     const selectCategory = (cat: string) => {
       const target = Array.from(buttons).find((b) => b.dataset.category === cat);
       target?.click();
-      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === cat));
+      syncColumnCards(cat);
     };
     cards.forEach((card) => {
       card.addEventListener('click', () => {
@@ -238,7 +246,7 @@ function formatDate(d: Date) {
     });
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        cards.forEach((c) => c.classList.toggle('is-active', c.dataset.column === btn.dataset.category));
+        syncColumnCards(btn.dataset.category || '全部');
       });
     });
     const fromUrl = new URLSearchParams(location.search).get('category');
