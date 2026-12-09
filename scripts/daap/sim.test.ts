@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   TAU,
+  blindMask,
   byproduct,
   commodity,
   compareForms,
   createEngine,
+  evaluate,
   fit,
   makeTerrain,
   predict,
@@ -23,6 +25,7 @@ import {
   spearman,
   truth,
   viability,
+  type Terrain,
 } from '../../src/lib/daap/sim.ts';
 
 const report = JSON.parse(readFileSync(new URL('../../src/data/daap/sweep-report.json', import.meta.url), 'utf8'));
@@ -192,4 +195,50 @@ test('实时复算：在 12 块评估地形上，数据产品形态的盲区排�
     if (f.product.metrics.blind > f.byproduct.metrics.blind && f.product.metrics.blind > f.commodity.metrics.blind) ok++;
   }
   assert.ok(ok >= 10, `只有 ${ok}/12 块地形成立`);
+});
+
+test('predictMean 与 predict().mu 数值一致', () => {
+  const t = makeTerrain(1118);
+  const past = byproduct(t, 24, 1118);
+  const m = fit(past.recorded);
+  for (let j = 0; j < 10; j++) {
+    for (let i = 0; i < 10; i++) {
+      const p = { x: (i + 0.5) / 10, y: (j + 0.5) / 10 };
+      const mean = predictMean(m, p);
+      const { mu } = predict(m, p);
+      assert.ok(Math.abs(mean - mu) <= 1e-12, `predictMean=${mean} vs predict().mu=${mu}`);
+    }
+  }
+});
+
+test('evaluate 按地形实例缓存真值：同一种子不同 TerrainOptions 互不串用', () => {
+  const smooth = makeTerrain(1118, { rugged: 0.2 });
+  const rugged = makeTerrain(1118, { rugged: 3.5 });
+  assert.equal(smooth.seed, rugged.seed);
+
+  const past = byproduct(smooth, 24, 1118);
+  const mask = blindMask(past.tested);
+  const model = fit(past.recorded);
+
+  const mSmooth1 = evaluate(smooth, model, mask, past.tested);
+  const mRugged = evaluate(rugged, model, mask, past.tested);
+  const mSmooth2 = evaluate(smooth, model, mask, past.tested);
+
+  assert.deepEqual(mSmooth1, mSmooth2);
+  assert.notEqual(mSmooth1.blind, mRugged.blind);
+});
+
+test('手动构造未预计算 cos/sin 的 Terrain 字面量仍能正常计算 truth 与 viability', () => {
+  const t = makeTerrain(1118);
+  const stripped: Terrain = {
+    ...t,
+    peaks: t.peaks.map(({ x, y, sx, sy, rot, h }) => ({ x, y, sx, sy, rot, h })),
+    pits: t.pits.map(({ x, y, r, squash, rot }) => ({ x, y, r, squash, rot })),
+  };
+  for (let i = 0; i < 25; i++) {
+    const x = (i * 0.19) % 1;
+    const y = (i * 0.31) % 1;
+    assert.equal(viability(stripped, x, y), viability(t, x, y));
+    assert.equal(truth(stripped, x, y), truth(t, x, y));
+  }
 });
