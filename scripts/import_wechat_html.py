@@ -20,17 +20,50 @@ from __future__ import annotations
 import argparse
 import datetime
 import html as html_lib
+import json
 import pathlib
 import re
 import sys
 from html.parser import HTMLParser
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 from PIL import Image
 
 VOID_TAGS = frozenset({
     "area", "base", "br", "col", "embed", "hr", "img", "input",
     "link", "meta", "param", "source", "track", "wbr",
 })
+
+
+def yaml_scalar(value: str) -> str:
+    """Encode a string as a strict JSON-quoted YAML 1.2 scalar."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def validate_source_url(raw: str) -> str:
+    """Allow only http/https URLs with a netloc and no whitespace or control chars."""
+    if not raw:
+        return ""
+    if any(c.isspace() or ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F for c in raw):
+        return ""
+    parsed = urlsplit(raw)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        return ""
+    return raw
+
+
+def sanitize_alt_text(raw: str, fallback: str) -> str:
+    """Strip newlines and escape Markdown/HTML delimiters in image alt text."""
+    alt = re.sub(r"[\r\n]+", " ", raw).strip()
+    if not alt or alt.lower() == "image":
+        alt = fallback
+    alt = html_lib.escape(alt, quote=False)
+    alt = alt.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    return alt
+
+
+def escape_pre_backticks(text: str) -> str:
+    """Escape runs of 3+ backticks inside fenced code blocks so they cannot close early."""
+    return re.sub(r"`{3,}", lambda m: "\\`" * len(m.group(0)), text)
 
 
 def parse_wechat_date(raw: str) -> str | None:
@@ -74,6 +107,7 @@ class WeChatContentParser(HTMLParser):
         self.in_li_depth = 0
         self.blockquote_depth = 0
         self.in_pre = False
+        self._pre_start_idx: int | None = None
         self.bold_depth = 0
 
         self.seen_large_imgs = 0
@@ -134,9 +168,7 @@ class WeChatContentParser(HTMLParser):
                 rgb.save(self.img_out_dir / fname, "WEBP", quality=90)
                 url = f"{self.img_url_prefix}/{fname}"
                 self.saved_images.append(url)
-                alt = self._attr(attrs, "alt").strip()
-                if not alt or alt.lower() == "image":
-                    alt = f"配图 {self.img_counter}"
+                alt = sanitize_alt_text(self._attr(attrs, "alt"), f"配图 {self.img_counter}")
                 return f"\n\n![{alt}]({url})\n\n"
         except Exception:
             return None
@@ -203,6 +235,7 @@ class WeChatContentParser(HTMLParser):
             role = "pre"
             self.in_pre = True
             self.chunks.append("\n\n```\n")
+            self._pre_start_idx = len(self.chunks)
         elif tag == "code" and not self.in_pre:
             role = "code"
             self.chunks.append("`")
@@ -267,6 +300,10 @@ class WeChatContentParser(HTMLParser):
                 self.blockquote_depth = max(0, self.blockquote_depth - 1)
                 self.chunks.append("\n\n")
             elif role == "pre":
+                if self._pre_start_idx is not None:
+                    pre_body = "".join(self.chunks[self._pre_start_idx:])
+                    self.chunks[self._pre_start_idx:] = [escape_pre_backticks(pre_body)]
+                    self._pre_start_idx = None
                 self.in_pre = False
                 self.chunks.append("\n```\n\n")
             elif role == "code":
@@ -284,13 +321,20 @@ class WeChatContentParser(HTMLParser):
             return
         if not self.in_pre:
             text = re.sub(r"[ \t\r\n]+", " ", data).replace("\u00a0", " ")
+            text = html_lib.escape(text, quote=False)
         else:
-            text = data
+            text = escape_pre_backticks(data)
         if not text:
             return
         self.chunks.append(text)
 
     def get_markdown(self, strip_footer: bool = True) -> str:
+        if self.in_pre and self._pre_start_idx is not None:
+            pre_body = "".join(self.chunks[self._pre_start_idx:])
+            self.chunks[self._pre_start_idx:] = [escape_pre_backticks(pre_body)]
+            self._pre_start_idx = None
+            self.in_pre = False
+            self.chunks.append("\n```\n\n")
         raw = "".join(self.chunks)
 
         # Clean empty bold markers and tidy inner spaces
@@ -374,8 +418,7 @@ def main() -> int:
     extracted_url = ""
     if m_url:
         u = html_lib.unescape(m_url.group(1)).replace("\\x26amp;", "&").replace("\\x26", "&").split("#")[0]
-        if u.startswith("http"):
-            extracted_url = u
+        extracted_url = validate_source_url(u)
 
     js_start = full_html.find('id="js_content"')
     if js_start == -1:
@@ -407,26 +450,27 @@ def main() -> int:
     summary = args.summary.strip() or re.sub(r"[#>*`!\[\]\(\)]", "", md_body).replace("\n", " ").strip()[:115] + "…"
     tags = [t.strip() for t in args.tags.split(",") if t.strip()]
 
+    date_yaml = pub_date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_date) else yaml_scalar(pub_date)
     fm = [
         "---",
-        f"idCode: '{args.id_code}'",
-        f"title: '{title.replace(chr(39), '')}'",
+        f"idCode: {yaml_scalar(args.id_code)}",
+        f"title: {yaml_scalar(title)}",
     ]
     if args.subtitle:
-        fm.append(f"subtitle: '{args.subtitle.replace(chr(39), '')}'")
+        fm.append(f"subtitle: {yaml_scalar(args.subtitle)}")
     fm.extend([
-        f"date: {pub_date}",
-        f"category: '{args.category}'",
-        "tags: [" + ", ".join(f"'{t}'" for t in tags) + "]",
-        f"summary: '{summary.replace(chr(39), '')}'",
+        f"date: {date_yaml}",
+        f"category: {yaml_scalar(args.category)}",
+        "tags: [" + ", ".join(yaml_scalar(t) for t in tags) + "]",
+        f"summary: {yaml_scalar(summary)}",
         f"featured: {'true' if args.featured else 'false'}",
         f"readingMinutes: {mins}",
     ])
-    source_url = args.url.strip() or extracted_url
+    source_url = validate_source_url(args.url.strip()) or extracted_url
     if source_url:
-        fm.append(f"sourceUrl: '{source_url}'")
+        fm.append(f"sourceUrl: {yaml_scalar(source_url)}")
     if wx.saved_images:
-        fm.append(f"coverImage: '{wx.saved_images[0]}'")
+        fm.append(f"coverImage: {yaml_scalar(wx.saved_images[0])}")
     fm.append("---")
 
     out_md = repo_website / "src" / "content" / "essays" / f"{args.slug}.md"
