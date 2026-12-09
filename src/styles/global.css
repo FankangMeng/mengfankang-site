@@ -27,15 +27,20 @@
   --rule-strong: rgba(13, 11, 11, 0.88);
 
   /* Typography */
-  --font-display: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
-  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', ui-monospace, Menlo, monospace;
 
   /* Layout Rhythm */
   --max-w: 1360px;
   --gutter: clamp(1rem, 3vw, 2.5rem);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Focus & Scroll Tokens */
+  --focus-ring-color: #0d0b0b;
+  --focus-ring-halo: #f7f7f2;
+  --header-offset: 84px;
 }
 
 *,
@@ -53,6 +58,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-offset);
 }
 
 body {
@@ -82,12 +88,73 @@ img {
   height: auto;
 }
 
+/* Global Dual-Color Focus Indicator (WCAG 2.2 SC 2.4.7 / C40 / G195) */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-halo);
+}
+
+main#main-content:focus {
+  outline: none;
+}
+
+/* Skip to Main Content Link (WCAG 2.2 SC 2.4.1 Bypass Blocks) */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  background: var(--ink-primary);
+  color: var(--ink-inverse);
+  border: 1px solid var(--ink-primary);
+  border-left: 3px solid var(--signal);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 2rem));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s var(--ease-expo), opacity 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring-halo);
+}
+
 /* Container with Swiss outer rail */
 .lab-shell {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
   padding-inline: var(--gutter);
+}
+
+/* Visually hidden text for assistive technologies */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Precision Monospace Metadata Label */
@@ -375,6 +442,9 @@ img {
   }
   .signal-dot--pulse {
     animation: none;
+  }
+  .skip-link {
+    transition: none;
   }
 }
 
@@ -937,6 +1007,9 @@ img {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --header-offset: 72px;
+  }
   .telemetry-bar {
     display: none;
   }

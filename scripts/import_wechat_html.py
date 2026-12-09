@@ -24,13 +24,18 @@ import pathlib
 import re
 import sys
 from html.parser import HTMLParser
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 from PIL import Image
 
 VOID_TAGS = frozenset({
     "area", "base", "br", "col", "embed", "hr", "img", "input",
     "link", "meta", "param", "source", "track", "wbr",
 })
+
+
+def is_http_url(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
 
 def parse_wechat_date(raw: str) -> str | None:
@@ -59,7 +64,7 @@ class WeChatContentParser(HTMLParser):
         skip_first_img: bool = False,
     ):
         super().__init__(convert_charrefs=True)
-        self.html_dir = html_dir
+        self.html_dir = html_dir.resolve()
         self.img_out_dir = img_out_dir
         self.img_url_prefix = img_url_prefix
         self.skip_first_img = skip_first_img
@@ -101,9 +106,22 @@ class WeChatContentParser(HTMLParser):
             return None
 
         decoded = unquote(src).split("?")[0].split("#")[0]
-        if decoded.startswith("./"):
+        while decoded.startswith("./"):
             decoded = decoded[2:]
-        candidate = (self.html_dir / decoded).resolve()
+        if (
+            not decoded
+            or "\x00" in decoded
+            or "\\" in decoded
+            or pathlib.Path(decoded).is_absolute()
+            or bool(pathlib.PureWindowsPath(decoded).drive)
+        ):
+            return None
+        try:
+            candidate = (self.html_dir / decoded).resolve()
+        except (OSError, RuntimeError, ValueError):
+            return None
+        if not candidate.is_relative_to(self.html_dir):
+            return None
         if not candidate.exists() or not candidate.is_file():
             return None
 
@@ -351,6 +369,14 @@ def main() -> int:
     parser.add_argument("--keep-footer", action="store_true", help="Keep trailing //作者 footer block")
     args = parser.parse_args()
 
+    cli_url = args.url.strip()
+    if cli_url and not is_http_url(cli_url):
+        print(
+            f"Error: --url must use http:// or https:// protocol: {cli_url}",
+            file=sys.stderr,
+        )
+        return 1
+
     html_path = pathlib.Path(args.html_file).resolve()
     if not html_path.exists():
         print(f"Error: HTML file not found: {html_path}", file=sys.stderr)
@@ -373,8 +399,8 @@ def main() -> int:
     m_url = re.search(r'property="og:url"\s+content="([^"]+)"', full_html) or re.search(r'var\s+msg_link\s*=\s*"([^"]+)"', full_html)
     extracted_url = ""
     if m_url:
-        u = html_lib.unescape(m_url.group(1)).replace("\\x26amp;", "&").replace("\\x26", "&").split("#")[0]
-        if u.startswith("http"):
+        u = html_lib.unescape(m_url.group(1)).replace("\\x26amp;", "&").replace("\\x26", "&").split("#")[0].strip()
+        if is_http_url(u):
             extracted_url = u
 
     js_start = full_html.find('id="js_content"')
@@ -422,8 +448,8 @@ def main() -> int:
         f"featured: {'true' if args.featured else 'false'}",
         f"readingMinutes: {mins}",
     ])
-    source_url = args.url.strip() or extracted_url
-    if source_url:
+    source_url = cli_url or extracted_url
+    if source_url and is_http_url(source_url):
         fm.append(f"sourceUrl: '{source_url}'")
     if wx.saved_images:
         fm.append(f"coverImage: '{wx.saved_images[0]}'")

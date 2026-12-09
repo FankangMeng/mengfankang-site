@@ -243,6 +243,8 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
     const steps = Array.from(root.querySelectorAll<HTMLElement>('.f2-step'));
     const layout = root.querySelector<HTMLElement>('.f2-layout')!;
+    const metricSets = Array.from(root.querySelectorAll<HTMLElement>('.f2-metric-set'));
+    const compareEl = root.querySelector<HTMLElement>('.f2-compare')!;
     let current: State = 'product';
     let manualStep = -1;
     const labels: Record<State, string> = { truth: '真实地形', byproduct: '实验副产品', commodity: '静态历史档案', product: '工程化数据产品' };
@@ -251,23 +253,27 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
       current = s;
       stage.dataset.state = s;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === s)));
-      root.querySelectorAll<HTMLElement>('.f2-metric-set').forEach((m) => (m.hidden = m.dataset.for !== s));
+      metricSets.forEach((m) => (m.hidden = m.dataset.for !== s));
       setSvgLabel(map, MAP_LABELS[s]);
     };
     root.classList.add('is-live');
     set('truth');
 
-    const mobile = () => window.matchMedia('(max-width: 900px)').matches;
+    const mobileQuery = window.matchMedia('(max-width: 900px)');
+    let isMobile = mobileQuery.matches;
+    mobileQuery.addEventListener('change', (e) => { isMobile = e.matches; }, { signal });
     const readingLine = () => {
-      if (!mobile()) return window.innerHeight * 0.5;
+      if (!isMobile) return window.innerHeight * 0.5;
       const r = stage.getBoundingClientRect();
       return r.bottom + 90;
     };
 
+    let inView = !('IntersectionObserver' in window);
     let frame = 0;
     const onScroll = () => {
-      cancelAnimationFrame(frame);
+      if (!inView || frame) return;
       frame = requestAnimationFrame(() => {
+        frame = 0;
         const box = layout.getBoundingClientRect();
         if (box.bottom < 0 || box.top > window.innerHeight) return;
         const line = readingLine();
@@ -284,7 +290,7 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
           }
         });
         // 读完最后一步后，视线落在对照区时回到“数据产品”
-        const compare = root.querySelector<HTMLElement>('.f2-compare')!.getBoundingClientRect();
+        const compare = compareEl.getBoundingClientRect();
         const target: State = ORDER[best];
         // 手动选择后，保持到滚到另一个步骤为止
         if (manualStep >= 0 && best === manualStep) return;
@@ -310,12 +316,23 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
         { signal },
       ),
     );
+    let io: IntersectionObserver | null = null;
     if (!reducedMotion()) {
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver((entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          if (inView) onScroll();
+        });
+        io.observe(layout);
+      }
       window.addEventListener('scroll', onScroll, { passive: true, signal });
       window.addEventListener('resize', onScroll, { passive: true, signal });
       onScroll();
     }
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      io?.disconnect();
+    };
   });
 </script>
 
