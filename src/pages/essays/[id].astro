@@ -9,7 +9,6 @@ import OneStroke from '../../components/brand/OneStroke.astro';
 import { ESSAY_GLYPHS } from '../../data/essay-glyphs';
 import ZaiChuang from '../../components/brand/ZaiChuang.astro';
 import { columnOf } from '../../data/columns';
-import 'katex/dist/katex.min.css';
 import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
@@ -28,7 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { essay, prevEssay, nextEssay } = Astro.props;
-const { Content, headings } = await render(essay);
+const { Content, headings, remarkPluginFrontmatter } = await render(essay);
 const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
 const isFeature = essay.data.presentation === 'feature';
 const hero = essay.data.hero;
@@ -37,6 +36,19 @@ const column = columnOf(essay.data.category);
 const yyyy = String(essay.data.date.getFullYear());
 const mm = String(essay.data.date.getMonth() + 1).padStart(2, '0');
 const dd = String(essay.data.date.getDate()).padStart(2, '0');
+
+function getSafeHttpUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  try {
+    const { protocol } = new URL(trimmed);
+    return protocol === 'http:' || protocol === 'https:' ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+const safeSourceUrl = getSafeHttpUrl(essay.data.sourceUrl);
 
 function formatDate(d: Date) {
   const y = d.getFullYear();
@@ -50,6 +62,7 @@ function formatDate(d: Date) {
   title={`${essay.data.title} — 孟凡康 · 再创丨Regenesis`}
   description={essay.data.summary}
   activePath="essays"
+  hasMath={Boolean(remarkPluginFrontmatter?.hasMath)}
   ogType="article"
   ogImage={`/og/${essay.id}.png`}
   publishedTime={essay.data.date.toISOString()}
@@ -124,11 +137,11 @@ function formatDate(d: Date) {
                 <dd>{essay.data.origin}</dd>
               </div>
             )}
-            {essay.data.sourceUrl && (
+            {safeSourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
                 <dd>
-                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                  <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
                     微信公众号原文 ↗
                   </a>
                 </dd>
@@ -249,11 +262,11 @@ function formatDate(d: Date) {
                 <dd>{essay.data.origin}</dd>
               </div>
             )}
-            {essay.data.sourceUrl && (
+            {safeSourceUrl && (
               <div class="meta-cell meta-cell--source">
                 <dt class="mono-label">SOURCE</dt>
                 <dd>
-                  <a href={essay.data.sourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
+                  <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" class="wechat-link">
                     微信公众号原文 ↗
                   </a>
                 </dd>
@@ -355,20 +368,24 @@ function formatDate(d: Date) {
     const { signal } = ac;
 
     const progressBar = document.getElementById('reading-progress');
-    const updateProgress = () => {
-      if (!progressBar) return;
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      progressBar.style.width = `${pct}%`;
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true, signal });
-    updateProgress();
+    let viewportHeight = window.innerHeight;
+    let docHeight = document.documentElement.scrollHeight - viewportHeight;
+    let lastProgress = -1;
+    let lastVw = -1;
 
     // 通栏图宽度用不含滚动条的视口宽度
-    const setVw = () => document.documentElement.style.setProperty('--d-vw', `${document.documentElement.clientWidth}px`);
-    setVw();
-    window.addEventListener('resize', setVw, { passive: true, signal });
+    const updateVw = () => {
+      const vw = document.documentElement.clientWidth;
+      if (vw !== lastVw) {
+        document.documentElement.style.setProperty('--d-vw', `${vw}px`);
+        lastVw = vw;
+      }
+    };
+
+    const refreshMetrics = () => {
+      viewportHeight = window.innerHeight;
+      docHeight = document.documentElement.scrollHeight - viewportHeight;
+    };
 
     // TOC Active Scroll Spy
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
@@ -376,68 +393,130 @@ function formatDate(d: Date) {
       .map((a) => document.getElementById(a.dataset.tocLink || ''))
       .filter((el): el is HTMLElement => Boolean(el));
     const currentLabel = document.querySelector<HTMLElement>('[data-toc-current]');
-
-    if (headingEls.length) {
-      let raf = 0;
-      const updateCurrent = () => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          let cur = headingEls[0];
-          for (const el of headingEls) {
-            if (el.getBoundingClientRect().top <= 140) cur = el;
-            else break;
-          }
-          let label = '';
-          links.forEach((l) => {
-            const on = l.dataset.tocLink === cur.id;
-            l.classList.toggle('is-current', on);
-            if (on && !label) label = l.textContent ?? '';
-          });
-          if (currentLabel && label) currentLabel.textContent = label;
-        });
-      };
-      window.addEventListener('scroll', updateCurrent, { passive: true, signal });
-      window.addEventListener('resize', updateCurrent, { passive: true, signal });
-      updateCurrent();
-      signal.addEventListener('abort', () => cancelAnimationFrame(raf));
-    }
+    let lastActiveId: string | null = null;
+    let lastLabel = currentLabel?.textContent ?? '';
 
     // 专题版式：悬浮目录
     const toc = document.querySelector<HTMLElement>('[data-feature-toc]');
+    let prose: HTMLElement | null = null;
+    let tocHideEls: HTMLElement[] = [];
+    let setOpen: ((open: boolean) => void) | null = null;
+    let lastTocHidden: boolean | null = toc ? toc.hidden : null;
+
     if (toc) {
       const btn = toc.querySelector<HTMLButtonElement>('.feature-toc-btn')!;
       const panel = toc.querySelector<HTMLElement>('.feature-toc-panel')!;
-      const prose = document.querySelector<HTMLElement>('.feature-prose');
-      const setOpen = (open: boolean) => {
+      prose = document.querySelector<HTMLElement>('.feature-prose');
+      tocHideEls = Array.from(document.querySelectorAll<HTMLElement>('[data-toc-hide]'));
+      setOpen = (open: boolean) => {
         btn.setAttribute('aria-expanded', String(open));
         panel.hidden = !open;
       };
-      btn.addEventListener('click', () => setOpen(panel.hidden), { signal });
+      btn.addEventListener('click', () => setOpen!(panel.hidden), { signal });
       panel.addEventListener('click', (ev) => {
-        if ((ev.target as HTMLElement).closest('a')) setOpen(false);
+        if ((ev.target as HTMLElement).closest('a')) setOpen!(false);
       }, { signal });
-      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } }, { signal });
-      document.addEventListener('click', (ev) => { if (!toc.contains(ev.target as Node)) setOpen(false); }, { signal });
-
-      let showRaf = 0;
-      const show = () => {
-        cancelAnimationFrame(showRaf);
-        showRaf = requestAnimationFrame(() => {
-          const started = prose ? prose.getBoundingClientRect().top < window.innerHeight * 0.4 : false;
-          let covered = false;
-          document.querySelectorAll('[data-toc-hide]').forEach((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15) covered = true;
-          });
-          toc.hidden = !started || covered;
-          if (toc.hidden) setOpen(false);
-        });
-      };
-      window.addEventListener('scroll', show, { passive: true, signal });
-      window.addEventListener('resize', show, { passive: true, signal });
-      show();
-      signal.addEventListener('abort', () => cancelAnimationFrame(showRaf));
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !panel.hidden) { setOpen!(false); btn.focus(); } }, { signal });
+      document.addEventListener('click', (ev) => { if (!toc.contains(ev.target as Node)) setOpen!(false); }, { signal });
     }
+
+    const updateFrame = () => {
+      // 1. Batch all DOM/geometry reads before any writes
+      const scrollTop = window.scrollY;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+
+      let curHeading: HTMLElement | null = null;
+      if (headingEls.length) {
+        curHeading = headingEls[0];
+        for (const el of headingEls) {
+          if (el.getBoundingClientRect().top <= 140) curHeading = el;
+          else break;
+        }
+      }
+
+      let nextTocHidden = true;
+      if (toc) {
+        const started = prose ? prose.getBoundingClientRect().top < viewportHeight * 0.4 : false;
+        let covered = false;
+        if (started) {
+          for (const el of tocHideEls) {
+            const r = el.getBoundingClientRect();
+            if (r.top < viewportHeight * 0.85 && r.bottom > viewportHeight * 0.15) {
+              covered = true;
+              break;
+            }
+          }
+        }
+        nextTocHidden = !started || covered;
+      }
+
+      // 2. Batch all DOM writes, skipping unchanged state
+      if (progressBar && ratio !== lastProgress) {
+        progressBar.style.transform = `scaleX(${ratio})`;
+        lastProgress = ratio;
+      }
+
+      if (curHeading && curHeading.id !== lastActiveId) {
+        lastActiveId = curHeading.id;
+        let label = '';
+        links.forEach((l) => {
+          const on = l.dataset.tocLink === curHeading!.id;
+          l.classList.toggle('is-current', on);
+          if (on && !label) label = l.textContent ?? '';
+        });
+        if (currentLabel && label && label !== lastLabel) {
+          currentLabel.textContent = label;
+          lastLabel = label;
+        }
+      }
+
+      if (toc && nextTocHidden !== lastTocHidden) {
+        toc.hidden = nextTocHidden;
+        lastTocHidden = nextTocHidden;
+        if (nextTocHidden) setOpen?.(false);
+      }
+    };
+
+    let scrollRaf = 0;
+    const scheduleScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateFrame();
+      });
+    };
+
+    let resizeRaf = 0;
+    const scheduleResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        updateVw();
+        refreshMetrics();
+        updateFrame();
+      });
+    };
+
+    window.addEventListener('scroll', scheduleScroll, { passive: true, signal });
+    window.addEventListener('resize', scheduleResize, { passive: true, signal });
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => {
+        refreshMetrics();
+        scheduleScroll();
+      });
+      ro.observe(document.documentElement);
+      signal.addEventListener('abort', () => ro.disconnect());
+    }
+
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(scrollRaf);
+      cancelAnimationFrame(resizeRaf);
+    });
+
+    updateVw();
+    refreshMetrics();
+    updateFrame();
 
     // Accessible Click/Keyboard-to-Zoom for High-Res Essay Figures（仅限段落里的插图按钮；交互图自己处理）
     document.querySelectorAll<HTMLButtonElement>('.prose button.figure-zoom-trigger').forEach((btn) => {
@@ -476,9 +555,12 @@ function formatDate(d: Date) {
 
   .progress-bar {
     height: 100%;
-    width: 0%;
+    width: 100%;
     background: var(--signal);
-    transition: width 0.08s linear;
+    transform: scaleX(0);
+    transform-origin: left;
+    will-change: transform;
+    transition: transform 0.08s linear;
   }
 
   .essay-header {
