@@ -118,16 +118,6 @@
   color: var(--ink-secondary);
 }
 
-.feature-prose > section[data-footnotes] .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 .feature-prose > section[data-footnotes]::before {
   content: 'SOURCES // 来源';
   display: block;

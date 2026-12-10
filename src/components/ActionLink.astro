@@ -1,0 +1,26 @@
+---
+export interface Props {
+  href: string;
+  label: string;
+  context: string;
+  external?: boolean;
+  icon?: string;
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  context,
+  external = false,
+  icon,
+  class: className,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class={className}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+><span>{label}<span class="sr-only">：{context}</span>{icon && (<>{' '}<span aria-hidden="true">{icon}</span></>)}</span></a>
