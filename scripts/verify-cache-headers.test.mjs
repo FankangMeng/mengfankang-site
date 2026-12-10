@@ -12,8 +12,8 @@ const DIST_DIR = join(ROOT_DIR, 'dist');
 const DIST_HEADERS_PATH = join(DIST_DIR, '_headers');
 
 const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
-const IMAGE_BRAND_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
-const AUDIO_CACHE_CONTROL = 'public, max-age=2592000, stale-while-revalidate=604800';
+const IMAGE_BRAND_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate=86400';
+const AUDIO_CACHE_CONTROL = 'public, max-age=86400, stale-while-revalidate=604800';
 const DEFAULT_HTML_CACHE_CONTROL = 'public, max-age=0, must-revalidate';
 
 const EXPECTED_RULES = new Map([
@@ -256,7 +256,7 @@ describe('Local Wrangler static asset Cache-Control responses', () => {
     }
   });
 
-  test('unhashed /images/*, /brand/*, /og/*, and /favicon.svg return 7-day SWR Cache-Control', async () => {
+  test('unhashed /images/*, /brand/*, /og/*, and /favicon.svg return 1-hour SWR Cache-Control', async () => {
     const samplePaths = [
       '/images/fankang-avatar.webp',
       '/brand/regenesis-L1-primary-solid-ink.svg',
@@ -268,7 +268,7 @@ describe('Local Wrangler static asset Cache-Control responses', () => {
     }
   });
 
-  test('podcast /audio/* files return 30-day SWR Cache-Control', async () => {
+  test('podcast /audio/* files return 1-day SWR Cache-Control', async () => {
     const audioFiles = listFilesRecursive(join(DIST_DIR, 'audio'), DIST_DIR);
     assert.ok(audioFiles.length > 0, 'dist/audio must contain podcast recordings');
 

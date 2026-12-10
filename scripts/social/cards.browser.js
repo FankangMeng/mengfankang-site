@@ -321,7 +321,19 @@ window.__socialCompose = async function (data) {
   /* ---- 地形 ---- */
   const truthInner = $('#daap-truth').innerHTML;
   const frameInner = $('#daap-frame').innerHTML;
-  const scaleMarks = (html, k) => (k === 1 ? html : html.replace(/transform="translate\(([^)]*)\)"/g, (m, t) => `transform="translate(${t}) scale(${k})"`));
+  const scaleUse = (attrs, close, k) => {
+    const xm = attrs.match(/\bx="([^"]*)"/);
+    const ym = attrs.match(/\by="([^"]*)"/);
+    if (!xm || !ym) return `<use${attrs}${close}>`;
+    const cleaned = attrs.replace(/\s*\bx="[^"]*"/, '').replace(/\s*\by="[^"]*"/, '');
+    return `<use${cleaned} transform="translate(${xm[1]} ${ym[1]}) scale(${k})"${close}>`;
+  };
+  const scaleMarks = (html, k) =>
+    k === 1
+      ? html
+      : html
+          .replace(/transform="translate\(([^)]*)\)"/g, (m, t) => `transform="translate(${t}) scale(${k})"`)
+          .replace(/<use\b([^>]*?)(\s*\/?)>/g, (m, attrs, close) => scaleUse(attrs, close, k));
   const thicken = (html, k) => (k === 1 ? html : html.replace(/stroke-width:\s*([\d.]+)/g, (m, v) => `stroke-width:${(Number(v) * k).toFixed(2)}`));
   const mapSvg = ({ model = '', marks = '', fresh = '', k = 1, lw = 1 }) =>
     `<svg class="sc-map" viewBox="0 0 800 600"><rect width="800" height="600" style="fill:#f7f7f2"></rect><g clip-path="url(#daap-clip)">${thicken(truthInner, lw)}${thicken(model, lw)}</g>${scaleMarks(marks, k)}${thicken(fresh, lw).replace(/ r="11"/g, ` r="${(11 * Math.max(1, k * 0.95)).toFixed(1)}"`)}${frameInner}</svg>`;
@@ -467,7 +479,12 @@ window.__socialCompose = async function (data) {
   const enlarge = (map) =>
     map
       .replace(/ r="5\.4"/g, ' r="8.4"')
-      .replace(/(<path[^>]*transform="translate\([^)]*)\)"/g, '$1) scale(1.45)"');
+      .replace(/(<path[^>]*transform="translate\([^)]*)\)"/g, '$1) scale(1.45)"')
+      .replace(/<use\b([^>]*?)(\s*\/?)>/g, (m, attrs, close) => {
+        if (attrs.includes('"#daap-m-hist"')) return scaleUse(attrs, close, 1.55);
+        if (attrs.includes('"#daap-m-well"')) return scaleUse(attrs, close, 1.45);
+        return m;
+      });
   std({
     id: 'fig4', figNo: 4, no: '图 4', kicker: F4.kicker, title: F4.title, dek: F4.dek, tag: '二维示意模型', footnote: noteOf(F4),
     body: `${panels
