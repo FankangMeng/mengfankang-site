@@ -1,7 +1,8 @@
 ---
 import Figure from './Figure.astro';
-import { buildFormsScene, markPath, VIEW, type Mark } from '../../lib/daap/scenes.ts';
-import { STY, markStyle } from '../../lib/daap/svg-style.ts';
+import { buildFormsScene, markPath, VIEW } from '../../lib/daap/scenes.ts';
+import { STY } from '../../lib/daap/svg-style.ts';
+import { markDefId } from '../../lib/daap/draw.ts';
 import { PRODUCT_ANCHORS } from '../../lib/daap/sim.ts';
 
 const scene = buildFormsScene();
@@ -69,8 +70,6 @@ const steps = [
     body: `${PRODUCT_ANCHORS} 个内参锚点（红色三角）每轮重复测定，共占 ${PRODUCT_ANCHORS * 4} 个孔，用于扣除各轮随机批次偏移；其余名额由模型按不确定性与预测边界分轮选取。模型据此勾勒出主峰与失活边界的大致轮廓。`,
   },
 ] as const;
-
-const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 : 5.8), style: markStyle(m.shape, m.filled) });
 ---
 
 <Figure
@@ -95,12 +94,11 @@ const markOf = (m: Mark) => ({ d: markPath(m.shape, m.shape === 'anchor' ? 4.8 :
         {scene.forms.map((f) => (
           <g id={`f2-marks-${f.key}`}>
             {f.unrecorded.map((m) => (
-              <path d={markPath('cross', 5.6)} transform={`translate(${m.x} ${m.y})`} style={STY.cross}></path>
+              <use href="#daap-m-cross" x={m.x} y={m.y}></use>
             ))}
-            {f.marks.map((m) => {
-              const o = markOf(m);
-              return <path d={o.d} transform={`translate(${m.x} ${m.y})`} style={o.style}></path>;
-            })}
+            {f.marks.map((m) => (
+              <use href={`#${markDefId(m.shape, m.filled)}`} x={m.x} y={m.y}></use>
+            ))}
           </g>
         ))}
       </defs>

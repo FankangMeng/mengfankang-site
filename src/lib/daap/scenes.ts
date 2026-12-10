@@ -56,7 +56,7 @@ export function truthLayers(t: Terrain): TruthLayers {
     else if (Math.round((p.level - 0.125) / 0.05) % 5 === 0) major.push(p.d);
     else minor.push(p.d);
   }
-  const layers = { land: regionPath(field, t.tau, VIEW.w, VIEW.h), shore, minor: minor.join(''), major: major.join(''), field };
+  const layers = { land: shore, shore, minor: minor.join(''), major: major.join(''), field };
   truthCache.set(t.seed, layers);
   return layers;
 }
@@ -108,32 +108,50 @@ export function crosses(points: Point[]): Mark[] {
   return points.map((p) => ({ x: px(p.x), y: py(p.y), filled: false, shape: 'cross', batch: 0 }));
 }
 
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
 /** 标记的 SVG path（中心在 0,0，半径 r），由模板 translate 到位。 */
 export function markPath(shape: Mark['shape'], r: number): string {
   switch (shape) {
-    case 'square':
-      return `M${-r},${-r}h${2 * r}v${2 * r}h${-2 * r}Z`;
-    case 'diamond':
-      return `M0,${-r * 1.25}L${r * 1.25},0L0,${r * 1.25}L${-r * 1.25},0Z`;
+    case 'square': {
+      const a = r1(r);
+      const d = r1(2 * r);
+      return `M${-a},${-a}h${d}v${d}h${-d}Z`;
+    }
+    case 'diamond': {
+      const a = r1(r * 1.25);
+      return `M0,${-a}L${a},0L0,${a}L${-a},0Z`;
+    }
     case 'hex': {
       const pts = Array.from({ length: 6 }, (_, i) => {
         const a = (Math.PI / 3) * i + Math.PI / 6;
-        return `${Math.round(Math.cos(a) * r * 1.15 * 10) / 10},${Math.round(Math.sin(a) * r * 1.15 * 10) / 10}`;
+        return `${r1(Math.cos(a) * r * 1.15)},${r1(Math.sin(a) * r * 1.15)}`;
       });
       return `M${pts.join('L')}Z`;
     }
-    case 'cross':
-      return `M${-r * 0.8},${-r * 0.8}L${r * 0.8},${r * 0.8}M${-r * 0.8},${r * 0.8}L${r * 0.8},${-r * 0.8}`;
+    case 'cross': {
+      const a = r1(r * 0.8);
+      return `M${-a},${-a}L${a},${a}M${-a},${a}L${a},${-a}`;
+    }
     case 'anchor': {
       const R = r * 1.75;
-      return `M0,${-R}L${R * 0.9},${R * 0.55}L${-R * 0.9},${R * 0.55}Z`;
+      const top = r1(R);
+      const rx = r1(R * 0.9);
+      const by = r1(R * 0.55);
+      return `M0,${-top}L${rx},${by}L${-rx},${by}Z`;
     }
     case 'anchor-down': {
       const R = r * 1.75;
-      return `M0,${R}L${R * 0.9},${-R * 0.55}L${-R * 0.9},${-R * 0.55}Z`;
+      const bot = r1(R);
+      const rx = r1(R * 0.9);
+      const ty = r1(R * 0.55);
+      return `M0,${bot}L${rx},${-ty}L${-rx},${-ty}Z`;
     }
-    default:
-      return `M${-r},0a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
+    default: {
+      const a = r1(r);
+      const d = r1(2 * r);
+      return `M${-a},0a${a},${a} 0 1,0 ${d},0a${a},${a} 0 1,0 ${-d},0`;
+    }
   }
 }
 
