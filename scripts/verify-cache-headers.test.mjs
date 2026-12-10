@@ -15,6 +15,7 @@ const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const IMAGE_BRAND_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate=86400';
 const AUDIO_CACHE_CONTROL = 'public, max-age=86400, stale-while-revalidate=604800';
 const DEFAULT_HTML_CACHE_CONTROL = 'public, max-age=0, must-revalidate';
+const EXPECTED_HSTS = 'max-age=31536000; includeSubDomains';
 
 const EXPECTED_RULES = new Map([
   ['/_astro/*', IMMUTABLE_CACHE_CONTROL],
@@ -243,6 +244,11 @@ describe('Local Wrangler static asset Cache-Control responses', () => {
       res.headers['x-content-type-options'],
       'nosniff',
       `${method} ${path} should preserve /* security headers`,
+    );
+    assert.equal(
+      res.headers['strict-transport-security'],
+      EXPECTED_HSTS,
+      `${method} ${path} should include /* Strict-Transport-Security header`,
     );
   }
 
