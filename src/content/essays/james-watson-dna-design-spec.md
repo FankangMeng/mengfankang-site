@@ -11,7 +11,7 @@ sourceUrl: 'https://mp.weixin.qq.com/s/jwXmKJEXa3Ldhur_iVVYrw'
 coverImage: '/images/essays/james-watson-dna-design-spec/fig_01.webp'
 ---
 
-![配图 1](/images/essays/james-watson-dna-design-spec/fig_01.webp)
+![年轻时期的詹姆斯·沃森在实验室中的黑白肖像](/images/essays/james-watson-dna-design-spec/fig_01.webp)
 
 DNA 结构的共同发现者之一、诺贝尔奖得主詹姆斯·沃森（James Watson），于 2025 年 11 月 7 日逝世，享年 97 岁。当我们纪念这位诺贝尔奖得主时，对于合成生物学领域的我们来说，他（与克里克、富兰克林和威尔金斯等）的贡献远不止于一个优美的“双螺旋”分子结构。
 
@@ -19,7 +19,7 @@ DNA 结构的共同发现者之一、诺贝尔奖得主詹姆斯·沃森（James
 
 在 1953 年之前，生物学在很大程度上是一门“观察科学”。我们知道孟德尔的遗传因子，也知道 DNA 是遗传物质，但它是一个“黑匣子”。我们知道信息在传递，却不知道其“如何”传递。对于工程师而言，一个行为不可预测的“黑匣子”是无法被设计的。
 
-![配图 2](/images/essays/james-watson-dna-design-spec/fig_02.webp)
+![1953 年 4 月 25 日《自然》杂志 DNA 双螺旋论文首页截图](/images/essays/james-watson-dna-design-spec/fig_02.webp)
 
 而沃森和克里克的那篇短小精悍的《自然》论文，彻底改变了这一切。它提供的不是一个简单的形状，而是一套严格的规则。
 
@@ -51,11 +51,11 @@ DNA 结构的共同发现者之一、诺贝尔奖得主詹姆斯·沃森（James
 
 那天我也很荣幸见到了杨振宁先生，他就坐在我的前排，而沃森先生则在我的右前方——那是我离两位诺贝尔奖得主最近的一次。现场气氛活跃，饶毅老师一如既往地成为讨论的焦点：饶毅先是与沃森就冷泉港的相关议题展开讨论。后续饶毅老师还与杨振宁先生一道，就中美文化差异以及数理科学在生物学中的地位，与施一公等老师进行了多轮交流。场面热烈，令人难忘。
 
-![配图 3](/images/essays/james-watson-dna-design-spec/fig_03.webp)
+![2017 年詹姆斯·沃森清华大学演讲会现场，前排就座的杨振宁与沃森、施一公等](/images/essays/james-watson-dna-design-spec/fig_03.webp)
 
-![配图 4](/images/essays/james-watson-dna-design-spec/fig_04.webp)
+![2017 年清华大学演讲会上作者站在杨振宁后排手持话筒向沃森提问](/images/essays/james-watson-dna-design-spec/fig_04.webp)
 
-![配图 5](/images/essays/james-watson-dna-design-spec/fig_05.webp)
+![清华大学演讲会台上詹姆斯·沃森与施一公就座、台下作者起身交流的现场照片](/images/essays/james-watson-dna-design-spec/fig_05.webp)
 
 ## 第二件事：向经典句式的致敬
 
@@ -67,6 +67,6 @@ DNA 结构的共同发现者之一、诺贝尔奖得主詹姆斯·沃森（James
 
 > “It has not escaped our notice that, in the work presented here, we had to reintroduce feedback control into the signaling in our base strains to achieve the most effective multicellular behaviors.（我们并未忽视，我们必须重新将反馈控制引入到基础菌株的信号调控中，以实现最有效的多细胞行为。）”
 
-![配图 6](/images/essays/james-watson-dna-design-spec/fig_06.webp)
+![1953 年《自然》论文中的 DNA 双螺旋示意图与标出经典复制机制句式的正文截图](/images/essays/james-watson-dna-design-spec/fig_06.webp)
 
-![配图 7](/images/essays/james-watson-dna-design-spec/fig_07.webp)
+![2025 年《细胞》酵母多细胞系统论文截图，框出致敬经典句式的反馈调控段落](/images/essays/james-watson-dna-design-spec/fig_07.webp)

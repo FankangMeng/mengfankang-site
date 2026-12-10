@@ -227,3 +227,40 @@ test('rehypeArticleKit skips .mdx feature essays', () => {
   assert.equal(imgNode.properties.width, undefined);
   assert.equal(imgNode.properties.height, undefined);
 });
+
+test('rehypeArticleKit guards figure-zoom-trigger ariaLabel against placeholder alt text', () => {
+  const transform = rehypeArticleKit();
+  const makeParagraphImg = (alt) => ({
+    type: 'element',
+    tagName: 'p',
+    properties: {},
+    children: [
+      {
+        type: 'element',
+        tagName: 'img',
+        properties: { src: '/images/essays/demo/fig.webp', alt },
+        children: [],
+      },
+    ],
+  });
+
+  const tree = {
+    type: 'root',
+    children: [
+      makeParagraphImg('DBTL 周期时间尺度与成本对比'),
+      makeParagraphImg('配图 1'),
+      makeParagraphImg('fig_02.webp'),
+      makeParagraphImg('   '),
+    ],
+  };
+
+  transform(tree, { path: 'src/content/essays/demo.md' });
+
+  assert.equal(
+    tree.children[0].children[0].properties.ariaLabel,
+    '放大查看插图：DBTL 周期时间尺度与成本对比'
+  );
+  assert.equal(tree.children[1].children[0].properties.ariaLabel, '放大查看插图');
+  assert.equal(tree.children[2].children[0].properties.ariaLabel, '放大查看插图');
+  assert.equal(tree.children[3].children[0].properties.ariaLabel, '放大查看插图');
+});

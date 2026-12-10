@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1 --port 4321",
     "og": "python3 scripts/generate_og.py",
-    "build": "python3 scripts/generate_og.py && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "check:alt": "node scripts/check-essay-alt.mjs",
+    "build": "npm run check:alt && python3 scripts/generate_og.py && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
     "deploy": "npm run build && wrangler deploy",
+    "test:alt": "node --test src/lib/figure-alt.test.mjs",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
     "test:math": "node --test src/lib/remark-detect-math.test.mjs",

@@ -15,11 +15,11 @@ coverImage: '/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp'
 
 2026 年 2 月 5 日，OpenAI 与 Ginkgo Bioworks 发布的最新研究，将战场转移到了生物学领域的测试/制造环节——无细胞蛋白合成（CFPS）。通过 6 个月、580 块孔板、36,000 个反应条件的闭环迭代，AI 宣称将无细胞蛋白合成（CFPS）的成本从 SOTA 水平降低了 40%。
 
-![配图 1](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp)
+![OpenAI 官方研究发布页截图：GPT-5 与 Ginkgo 合作将无细胞蛋白合成成本降低 40%](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp)
 
 对于合成生物学而言，CFPS 是 AI 验证其“科学推理能力”的最佳沙盒（Sandbox）。它比单纯的化学反应复杂，包含了转录翻译所需的数百种酶和辅因子；但又比完整的活细胞简单，去除了细胞膜和生长代谢的黑箱干扰。Ginkgo 的 RAC（Reconfigurable Automation Carts）自动化集群提供了执行力，而 GPT-5 提供了高维搜索能力。两者结合，试图解决 CFPS 的“不可能三角”：高产率、低成本与通用性。
 
-![配图 2](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_02.webp)
+![AI 驱动自动化实验室闭环架构图：GPT-5 推理设计与 Ginkgo RAC 自动化集群执行循环](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_02.webp)
 
 最终，论文宣称 GPT-5 将 sfGFP（绿色荧光蛋白）的生产成本降至 \$422/g，相比于 SOTA（Olsen et al., 2025）的 \$698/g，实现了 40% 的成本削减。但这真的全是 AI 的功劳吗？当我们剥开这一光鲜的结论，很多细节值得关注。在这一数字背后，我看到了 AI 对人类知识的依赖、对数据的视觉修饰，以及商业落地时的巨大反差。
 
@@ -29,11 +29,11 @@ coverImage: '/images/essays/gpt5-autonomous-lab-cfps-cost/fig_01.webp'
 
 在实验的前两个阶段（Step 0–2），GPT-5 仅仅依靠自身的推理进行“盲搜”。结果如何？成本高达数万美元/克，产率惨不忍睹。这时候的 AI，像是一个在迷宫里乱撞的莽夫。
 
-![配图 3](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_03.webp)
+![Step 0 至 Step 5 样本单位体积成本与蛋白产率的帕累托前沿对比图](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_03.webp)
 
 真正的变化发生在 Step 3。为什么？因为研究人员在这时做了一件事：允许 GPT-5 阅读最新的 SOTA 文献——即 Olsen et al. (2025) 发表于半年前的文章。在这篇文章被输入模型后，AI 的实验性能瞬间出现了断崖式的提升（成本骤降，产率飙升）。
 
-![配图 4](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_04.webp)
+![Olsen 等人 2025 年 bioRxiv 预印本首页：低成本高产率无细胞基因表达试剂配方优化](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_04.webp)
 
 仔细分析 GPT-5 最终给出的最优配方，其核心逻辑是：用廉价的 NMPs（核苷单磷酸）替换昂贵的 NTPs（核苷三磷酸），并下调部分过剩试剂的浓度。但这恰恰就是 Olsen et al. (2025) 一文的核心创新点。
 
@@ -68,7 +68,7 @@ OpenAI 拿自己的最优数据与 Olsen 的数据对比时，存在明显的场
 
 ### 图表的视觉误导
 
-![配图 5](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_05.webp)
+![各迭代步骤最优蛋白生产成本对数折线图（含 SOTA 384 孔板虚线与评分方式标注）](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_05.webp)
 
 再看那张展示“成本极速下降”的趋势图（Figure 2C），堪称“作图艺术”的典范：
 
@@ -84,16 +84,16 @@ OpenAI 拿自己的最优数据与 Olsen 的数据对比时，存在明显的场
 
 在 Ginkgo 发布的宣传视频中，为了展示绿色荧光的培养平板，我们看到了一块呈现深绿色的孔板。但稍微做过实验的人都知道，即便 GFP 表达量再高，在自然光下也很难呈现出那种仿佛滴加了色素般的深绿。这更像是一种为了视觉效果的“艺术加工”。
 
-![配图 6](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_06.webp)
+![Ginkgo 宣传视频截图：机械臂夹持装有深绿色液体的微孔板](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_06.webp)
 
 ### 惊人的价格差
 
 还有就是 Ginkgo 也顺势推出了这款优化的无细胞系统的试剂，用户可以订购，但是这价格实在奇葩。
 
-![配图 7](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_07.webp)
+![Ginkgo Bioworks 推文截图：宣布开放 GPT-5 优化的 CFPS 试剂测试版订购](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_07.webp)
 
 论文里信誓旦旦地说，成本已经降到了 \$422/g（约合 \$120/100mL）。然而，Ginkgo 官网同步上线的这款“优化 CFPS 试剂盒”，售价是多少呢？**\$5,400 / 100mL**。折算下来，每升售价高达 \$54,000，是其论文声称成本的 40 多倍。
 
-![配图 8](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_08.webp)
+![Ginkgo 商城购物车截图：100 mL CFPS Economy kit (Beta) 售价 5,400 美元](/images/essays/gpt5-autonomous-lab-cfps-cost/fig_08.webp)
 
 OpenAI 与 Ginkgo 的这次合作，毫无疑问是“AI + 自动化”的又一次展现。它证明了只要有足够的数据和正确的引导（SOTA 文献），AI 确实能在这个复杂的参数空间里找到优秀的局部最优解。但作为观察者，我们必须保持清醒，持续理性地看待 AI 在生命科学领域的介入，并继续给予其成长的空间。
