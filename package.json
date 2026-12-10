@@ -12,6 +12,7 @@
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
     "test:math": "node --test src/lib/remark-detect-math.test.mjs",
+    "test:cache-headers": "node --test scripts/verify-cache-headers.test.mjs",
     "sweep:daap": "node scripts/daap/sweep.ts",
     "art:daap": "uv run scripts/art/render_terrain.py",
     "social:daap": "node scripts/social/export.mjs"
