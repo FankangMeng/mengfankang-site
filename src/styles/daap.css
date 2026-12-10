@@ -212,9 +212,26 @@
   transition: background-color 0.18s, color 0.18s;
 }
 .daap .daap-seg button + button { border-left: 1px solid var(--d-ink); }
+.daap .daap-seg button:focus-visible { position: relative; z-index: 1; }
 .daap .daap-seg--nowrap button { white-space: nowrap; }
 @media (max-width: 520px) {
-  .daap .daap-seg--nowrap button { padding-inline: 0.55rem; font-size: 0.8rem; }
+  .daap .daap-seg {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    gap: 1px;
+    background: var(--d-ink);
+  }
+  .daap .daap-seg button {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--d-paper);
+    padding: 0.45rem 0.65rem;
+    font-size: 0.82rem;
+  }
+  .daap .daap-seg button + button { border-left: 0; }
+  .daap .daap-seg--nowrap button { white-space: normal; }
 }
 .daap .daap-seg button[aria-pressed='true'] { background: var(--d-ink); color: var(--d-canvas); }
 .daap .daap-seg button:not([aria-pressed='true']):hover { background: var(--bg-recessed); }
