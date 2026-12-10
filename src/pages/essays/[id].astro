@@ -9,6 +9,11 @@ import OneStroke from '../../components/brand/OneStroke.astro';
 import { ESSAY_GLYPHS } from '../../data/essay-glyphs';
 import ZaiChuang from '../../components/brand/ZaiChuang.astro';
 import { columnOf } from '../../data/columns';
+import {
+  FEATURE_HERO_DESKTOP_SIZES,
+  FEATURE_HERO_MOBILE_SIZES,
+  buildResponsiveSrcset,
+} from '../../lib/responsive-images.mjs';
 import '../../styles/feature-prose.css';
 
 export async function getStaticPaths() {
@@ -31,6 +36,8 @@ const { Content, headings, remarkPluginFrontmatter } = await render(essay);
 const tocHeadings = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
 const isFeature = essay.data.presentation === 'feature';
 const hero = essay.data.hero;
+const heroTallSrcset = hero ? buildResponsiveSrcset(hero.tall) : null;
+const heroWideSrcset = hero ? buildResponsiveSrcset(hero.wide) : null;
 const glyph = ESSAY_GLYPHS[essay.id];
 const column = columnOf(essay.data.category);
 const yyyy = String(essay.data.date.getFullYear());
@@ -154,8 +161,23 @@ function formatDate(d: Date) {
         {hero && (
           <figure class="feature-hero lab-shell">
             <picture>
-              <source media="(max-width: 720px)" srcset={hero.tall} width="1080" height="1320" />
-              <img src={hero.wide} alt={hero.alt} width="2400" height="1200" fetchpriority="high" decoding="async" />
+              <source
+                media="(max-width: 720px)"
+                srcset={heroTallSrcset ?? hero.tall}
+                sizes={heroTallSrcset ? FEATURE_HERO_MOBILE_SIZES : undefined}
+                width="1080"
+                height="1320"
+              />
+              <img
+                src={hero.wide}
+                srcset={heroWideSrcset ?? undefined}
+                sizes={heroWideSrcset ? FEATURE_HERO_DESKTOP_SIZES : undefined}
+                alt={hero.alt}
+                width="2400"
+                height="1200"
+                fetchpriority="high"
+                decoding="async"
+              />
             </picture>
             {hero.caption && <figcaption class="feature-hero-cap">{hero.caption}</figcaption>}
           </figure>
@@ -528,7 +550,7 @@ function formatDate(d: Date) {
         const captionEl =
           nextEl?.tagName === 'P' ? nextEl.querySelector<HTMLElement>('em:only-child') : null;
         openFigureLightbox({
-          src: img.currentSrc || img.src,
+          src: img.dataset.fullSrc || img.src || img.currentSrc,
           alt: img.alt,
           caption: captionEl?.textContent?.trim() || undefined,
           trigger: btn,

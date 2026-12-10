@@ -264,3 +264,140 @@ test('rehypeArticleKit guards figure-zoom-trigger ariaLabel against placeholder 
   assert.equal(tree.children[2].children[0].properties.ariaLabel, '放大查看插图');
   assert.equal(tree.children[3].children[0].properties.ariaLabel, '放大查看插图');
 });
+
+test('rehypeArticleKit emits srcset, sizes, and data-full-src for essay WebPs and preserves author overrides', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'rehype-article-kit-responsive-'));
+  try {
+    const imgDir = join(tmp, 'images', 'essays', 'demo');
+    mkdirSync(imgDir, { recursive: true });
+    writeFileSync(join(imgDir, 'wide.webp'), makeVp8Buffer(2400, 1410));
+    writeFileSync(join(imgDir, 'small.webp'), makeVp8Buffer(480, 320));
+    writeFileSync(join(imgDir, 'custom.webp'), makeVp8Buffer(1600, 900));
+
+    const manifest = {
+      version: 1,
+      widths: [480, 800, 1200, 1600],
+      images: {
+        '/images/essays/demo/wide.webp': {
+          width: 2400,
+          height: 1410,
+          variants: [
+            { width: 480, url: '/images/essays/_variants/demo/wide-480w.webp' },
+            { width: 800, url: '/images/essays/_variants/demo/wide-800w.webp' },
+            { width: 1200, url: '/images/essays/_variants/demo/wide-1200w.webp' },
+            { width: 1600, url: '/images/essays/_variants/demo/wide-1600w.webp' },
+          ],
+        },
+        '/images/essays/demo/small.webp': {
+          width: 480,
+          height: 320,
+          variants: [],
+        },
+        '/images/essays/demo/custom.webp': {
+          width: 1600,
+          height: 900,
+          variants: [
+            { width: 480, url: '/images/essays/_variants/demo/custom-480w.webp' },
+            { width: 800, url: '/images/essays/_variants/demo/custom-800w.webp' },
+            { width: 1200, url: '/images/essays/_variants/demo/custom-1200w.webp' },
+          ],
+        },
+      },
+    };
+
+    const transform = rehypeArticleKit({ publicDir: tmp, cache: new Map(), manifest });
+    const tree = {
+      type: 'root',
+      children: [
+        {
+          type: 'element',
+          tagName: 'p',
+          properties: {},
+          children: [
+            {
+              type: 'element',
+              tagName: 'img',
+              properties: { src: '/images/essays/demo/wide.webp', alt: 'Wide figure' },
+              children: [],
+            },
+          ],
+        },
+        {
+          type: 'element',
+          tagName: 'p',
+          properties: {},
+          children: [
+            {
+              type: 'element',
+              tagName: 'img',
+              properties: { src: '/images/essays/demo/small.webp', alt: 'Small figure' },
+              children: [],
+            },
+          ],
+        },
+        {
+          type: 'element',
+          tagName: 'div',
+          properties: {},
+          children: [
+            {
+              type: 'element',
+              tagName: 'img',
+              properties: {
+                src: '/images/essays/demo/custom.webp',
+                srcSet: '/custom-1x.webp 1x, /custom-2x.webp 2x',
+                sizes: '50vw',
+                dataFullSrc: '/images/essays/demo/custom-hires.webp',
+              },
+              children: [],
+            },
+            {
+              type: 'element',
+              tagName: 'img',
+              properties: {
+                src: '/images/essays/demo/custom.webp',
+                sizes: '600px',
+              },
+              children: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    transform(tree, { path: 'src/content/essays/demo.md' });
+
+    // Wide essay image receives full srcset, classic sizes, and data-full-src
+    const wideImg = tree.children[0].children[0].children[0];
+    assert.equal(wideImg.properties.dataFullSrc, '/images/essays/demo/wide.webp');
+    assert.equal(
+      wideImg.properties.srcSet,
+      [
+        '/images/essays/_variants/demo/wide-480w.webp 480w',
+        '/images/essays/_variants/demo/wide-800w.webp 800w',
+        '/images/essays/_variants/demo/wide-1200w.webp 1200w',
+        '/images/essays/_variants/demo/wide-1600w.webp 1600w',
+        '/images/essays/demo/wide.webp 2400w',
+      ].join(', '),
+    );
+    assert.equal(wideImg.properties.sizes, '(max-width: 980px) calc(100vw - 2rem), 740px');
+
+    // <= 480px essay image gets data-full-src without srcset or sizes
+    const smallImg = tree.children[1].children[0].children[0];
+    assert.equal(smallImg.properties.dataFullSrc, '/images/essays/demo/small.webp');
+    assert.equal(smallImg.properties.srcSet, undefined);
+    assert.equal(smallImg.properties.sizes, undefined);
+
+    // Author-supplied srcset, sizes, and data-full-src are preserved
+    const [customFullOverride, customSizesOverride] = tree.children[2].children;
+    assert.equal(customFullOverride.properties.srcSet, '/custom-1x.webp 1x, /custom-2x.webp 2x');
+    assert.equal(customFullOverride.properties.sizes, '50vw');
+    assert.equal(customFullOverride.properties.dataFullSrc, '/images/essays/demo/custom-hires.webp');
+
+    assert.equal(customSizesOverride.properties.sizes, '600px');
+    assert.ok(customSizesOverride.properties.srcSet.includes('custom-1200w.webp 1200w'));
+    assert.equal(customSizesOverride.properties.dataFullSrc, '/images/essays/demo/custom.webp');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
