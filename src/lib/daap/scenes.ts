@@ -2,7 +2,7 @@
  * 图件的构建期场景：用 sim.ts 在固定地形上算出各图需要的等值线、样本与指标。
  * 在 Astro 组件的 frontmatter 里调用；结果直接渲染成静态 SVG，浏览器端不重复计算。
  */
-import { contourPaths, regionPath, sampleField, LEVELS, type Field } from './contours.ts';
+import { contourPaths, regionPath, sampleField, LEVELS, PAD, type Field } from './contours.ts';
 import {
   byproduct,
   commodity,
@@ -10,7 +10,7 @@ import {
   fit,
   makeTerrain,
   predict,
-  predictMean,
+  predictMeanGrid,
   product,
   truth,
   type Model,
@@ -68,7 +68,7 @@ export type ModelLayers = {
 };
 
 export function modelLayers(t: Terrain, model: Model, truthField: Field): ModelLayers {
-  const mu = sampleField((x, y) => predictMean(model, { x: clampUnit(x), y: clampUnit(y) }), GRID.w, GRID.h);
+  const mu = predictMeanGrid(model, GRID.w, GRID.h, PAD);
   const paths = contourPaths(mu, [0.2, 0.5, 0.65, 0.8], VIEW.w, VIEW.h);
   const claimed = contourPaths(mu, [t.tau], VIEW.w, VIEW.h)[0]?.d ?? '';
   // 假高地：模型认为 > τ，而真实 ≤ τ。取 min(μ-τ, τ-f) > 0 的区域。

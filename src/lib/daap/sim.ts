@@ -215,35 +215,92 @@ export function assay(t: Terrain, p: Point, ch: Channel, rand: () => number): nu
 
 /* ------------------------------------------------------------------ 高斯过程 */
 
+const SQRT5 = Math.sqrt(5);
+const THIRD = 1 / 3;
+
 function matern52(d: number, l: number): number {
-  const a = (Math.sqrt(5) * d) / l;
-  return (1 + a + (a * a) / 3) * Math.exp(-a);
+  const a = (SQRT5 * d) / l;
+  return (1 + a + a * a * THIRD) * Math.exp(-a);
 }
 
 function cholesky(K: Float64Array, n: number): boolean {
   for (let j = 0; j < n; j++) {
-    let d = K[j * n + j];
-    for (let k = 0; k < j; k++) d -= K[j * n + k] * K[j * n + k];
+    const jRow = j * n;
+    let d = K[jRow + j];
+    for (let k = 0; k < j; k++) {
+      const v = K[jRow + k];
+      d -= v * v;
+    }
     if (d <= 0) return false;
     const root = Math.sqrt(d);
-    K[j * n + j] = root;
-    for (let i = j + 1; i < n; i++) {
-      let s = K[i * n + j];
-      for (let k = 0; k < j; k++) s -= K[i * n + k] * K[j * n + k];
-      K[i * n + j] = s / root;
+    K[jRow + j] = root;
+    const invRoot = 1 / root;
+    let i = j + 1;
+    for (; i + 3 < n; i += 4) {
+      const r0 = i * n;
+      const r1 = r0 + n;
+      const r2 = r1 + n;
+      const r3 = r2 + n;
+      let s0 = K[r0 + j];
+      let s1 = K[r1 + j];
+      let s2 = K[r2 + j];
+      let s3 = K[r3 + j];
+      for (let k = 0; k < j; k++) {
+        const jk = K[jRow + k];
+        s0 -= K[r0 + k] * jk;
+        s1 -= K[r1 + k] * jk;
+        s2 -= K[r2 + k] * jk;
+        s3 -= K[r3 + k] * jk;
+      }
+      K[r0 + j] = s0 * invRoot;
+      K[r1 + j] = s1 * invRoot;
+      K[r2 + j] = s2 * invRoot;
+      K[r3 + j] = s3 * invRoot;
+    }
+    for (; i < n; i++) {
+      const iRow = i * n;
+      let s = K[iRow + j];
+      for (let k = 0; k < j; k++) s -= K[iRow + k] * K[jRow + k];
+      K[iRow + j] = s * invRoot;
     }
   }
   return true;
 }
 
-function forward(L: Float64Array, n: number, b: Float64Array): Float64Array {
-  const x = new Float64Array(n);
+function forwardInto(L: Float64Array, n: number, b: Float64Array, out: Float64Array): void {
   for (let i = 0; i < n; i++) {
+    const row = i * n;
     let s = b[i];
-    for (let k = 0; k < i; k++) s -= L[i * n + k] * x[k];
-    x[i] = s / L[i * n + i];
+    let k = 0;
+    const limit = i - 3;
+    for (; k < limit; k += 4) {
+      s -=
+        L[row + k] * out[k] +
+        L[row + k + 1] * out[k + 1] +
+        L[row + k + 2] * out[k + 2] +
+        L[row + k + 3] * out[k + 3];
+    }
+    for (; k < i; k++) s -= L[row + k] * out[k];
+    out[i] = s / L[row + i];
   }
-  return x;
+}
+
+function forwardWithInvDiag(L: Float64Array, invDiag: Float64Array, n: number, b: Float64Array, out: Float64Array): void {
+  for (let i = 0; i < n; i++) {
+    const row = i * n;
+    let s = b[i];
+    let k = 0;
+    const limit = i - 3;
+    for (; k < limit; k += 4) {
+      s -=
+        L[row + k] * out[k] +
+        L[row + k + 1] * out[k + 1] +
+        L[row + k + 2] * out[k + 2] +
+        L[row + k + 3] * out[k + 3];
+    }
+    for (; k < i; k++) s -= L[row + k] * out[k];
+    out[i] = s * invDiag[i];
+  }
 }
 
 function backward(L: Float64Array, n: number, b: Float64Array): Float64Array {
@@ -273,6 +330,37 @@ export type Model = {
   alpha: Float64Array;
 };
 
+type PackedModel = {
+  n: number;
+  xs: Float64Array;
+  ys: Float64Array;
+  weights: Float64Array;
+  invDiag: Float64Array;
+  scale: number;
+};
+
+const packedModelCache = new WeakMap<Model, PackedModel>();
+
+function getPackedModel(m: Model): PackedModel {
+  let packed = packedModelCache.get(m);
+  if (packed) return packed;
+  const n = m.alpha.length;
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const weights = new Float64Array(n);
+  const invDiag = new Float64Array(n);
+  const { samples, variance, alpha, L, lengthscale } = m;
+  for (let i = 0; i < n; i++) {
+    xs[i] = samples[i].x;
+    ys[i] = samples[i].y;
+    weights[i] = variance * alpha[i];
+    invDiag[i] = 1 / L[i * n + i];
+  }
+  packed = { n, xs, ys, weights, invDiag, scale: SQRT5 / lengthscale };
+  packedModelCache.set(m, packed);
+  return packed;
+}
+
 export function fit(samples: Sample[], opt: ModelOptions = {}): Model {
   const n = samples.length;
   const noise = opt.noise ?? 0.06;
@@ -281,61 +369,186 @@ export function fit(samples: Sample[], opt: ModelOptions = {}): Model {
   const spread = samples.reduce((s, p) => s + (p.v - mean) ** 2, 0) / Math.max(n, 1);
   const variance = Math.max(spread, 0.04);
   const noiseVar = noise * noise;
-  const y = Float64Array.from(samples, (p) => p.v - mean);
+
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const y = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = samples[i];
+    xs[i] = p.x;
+    ys[i] = p.y;
+    y[i] = p.v - mean;
+  }
 
   const dists = new Float64Array(n * n);
   for (let i = 0; i < n; i++) {
+    const xi = xs[i];
+    const yi = ys[i];
+    const iRow = i * n;
     for (let k = 0; k < i; k++) {
-      dists[i * n + k] = dist(samples[i], samples[k]);
+      const dx = xi - xs[k];
+      const dy = yi - ys[k];
+      dists[iRow + k] = Math.sqrt(dx * dx + dy * dy);
     }
   }
 
-  let best: Model | null = null;
+  let K = new Float64Array(n * n);
+  let bestL = new Float64Array(n * n);
+  let vBuf = new Float64Array(n);
+  let bestV = new Float64Array(n);
   let bestLml = -Infinity;
+  let bestLengthscale = -1;
+  const diag = variance + noiseVar + 1e-8;
+
   for (const l of lengthscales) {
-    const K = new Float64Array(n * n);
+    const scale = SQRT5 / l;
     for (let i = 0; i < n; i++) {
-      for (let k = 0; k <= i; k++) {
-        K[i * n + k] = variance * matern52(dists[i * n + k], l);
+      const iRow = i * n;
+      for (let k = 0; k < i; k++) {
+        const a = dists[iRow + k] * scale;
+        K[iRow + k] = variance * (1 + a + a * a * THIRD) * Math.exp(-a);
       }
-      K[i * n + i] += noiseVar + 1e-8;
+      K[iRow + i] = diag;
     }
     if (!cholesky(K, n)) continue;
-    const alpha = backward(K, n, forward(K, n, y));
+    forwardInto(K, n, y, vBuf);
     let lml = 0;
-    for (let i = 0; i < n; i++) lml -= 0.5 * y[i] * alpha[i] + Math.log(K[i * n + i]);
+    for (let i = 0; i < n; i++) {
+      const vi = vBuf[i];
+      lml -= 0.5 * vi * vi + Math.log(K[i * n + i]);
+    }
     if (lml > bestLml) {
       bestLml = lml;
-      best = { samples, lengthscale: l, mean, variance, noiseVar, L: K, alpha };
+      bestLengthscale = l;
+      const tmpL = bestL;
+      bestL = K;
+      K = tmpL;
+      const tmpV = bestV;
+      bestV = vBuf;
+      vBuf = tmpV;
     }
   }
-  if (!best) throw new Error('GP fit failed');
-  return best;
+  if (bestLengthscale < 0) throw new Error('GP fit failed');
+
+  const alpha = backward(bestL, n, bestV);
+  const weights = new Float64Array(n);
+  const invDiag = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    weights[i] = variance * alpha[i];
+    invDiag[i] = 1 / bestL[i * n + i];
+  }
+  const model: Model = { samples, lengthscale: bestLengthscale, mean, variance, noiseVar, L: bestL, alpha };
+  packedModelCache.set(model, { n, xs, ys, weights, invDiag, scale: SQRT5 / bestLengthscale });
+  return model;
 }
 
-function cross(m: Model, p: Point): Float64Array {
-  const k = new Float64Array(m.samples.length);
-  for (let i = 0; i < k.length; i++) k[i] = m.variance * matern52(dist(p, m.samples[i]), m.lengthscale);
-  return k;
-}
+let predictKBuf = new Float64Array(0);
+let predictVBuf = new Float64Array(0);
 
 export function predictMean(m: Model, p: Point): number {
-  const { samples, variance, lengthscale, alpha } = m;
+  const { n, xs, ys, weights, scale } = getPackedModel(m);
+  const px = p.x;
+  const py = p.y;
   let s = m.mean;
-  for (let i = 0; i < samples.length; i++) {
-    s += variance * matern52(dist(p, samples[i]), lengthscale) * alpha[i];
+  for (let i = 0; i < n; i++) {
+    const dx = px - xs[i];
+    const dy = py - ys[i];
+    const a = Math.sqrt(dx * dx + dy * dy) * scale;
+    s += (1 + a + a * a * THIRD) * Math.exp(-a) * weights[i];
   }
   return s;
 }
 
 export function predict(m: Model, p: Point): { mu: number; sd: number } {
-  const k = cross(m, p);
+  const { n, xs, ys, weights, invDiag, scale } = getPackedModel(m);
+  if (predictKBuf.length < n) {
+    predictKBuf = new Float64Array(n);
+    predictVBuf = new Float64Array(n);
+  }
+  const px = p.x;
+  const py = p.y;
+  const { variance } = m;
   let mu = m.mean;
-  for (let i = 0; i < k.length; i++) mu += k[i] * m.alpha[i];
-  const v = forward(m.L, m.samples.length, k);
-  let q = m.variance;
-  for (let i = 0; i < v.length; i++) q -= v[i] * v[i];
+  for (let i = 0; i < n; i++) {
+    const dx = px - xs[i];
+    const dy = py - ys[i];
+    const a = Math.sqrt(dx * dx + dy * dy) * scale;
+    const base = (1 + a + a * a * THIRD) * Math.exp(-a);
+    predictKBuf[i] = variance * base;
+    mu += base * weights[i];
+  }
+  forwardWithInvDiag(m.L, invDiag, n, predictKBuf, predictVBuf);
+  let q = variance;
+  for (let i = 0; i < n; i++) {
+    const vi = predictVBuf[i];
+    q -= vi * vi;
+  }
   return { mu, sd: Math.sqrt(Math.max(q, 0)) };
+}
+
+export function predictMeanGrid(m: Model, w: number, h: number, pad: number): { w: number; h: number; values: Float64Array } {
+  const values = new Float64Array(w * h);
+  if (w <= 0 || h <= 0) return { w, h, values };
+
+  const { n, xs, ys, weights, scale } = getPackedModel(m);
+  const mean = m.mean;
+  const span = 1 + 2 * pad;
+
+  const gx = new Float64Array(w);
+  for (let i = 0; i < w; i++) gx[i] = clamp(-pad + ((i + 0.5) / w) * span, 0, 1);
+  const gy = new Float64Array(h);
+  for (let j = 0; j < h; j++) gy[j] = clamp(-pad + ((j + 0.5) / h) * span, 0, 1);
+
+  let leftEnd = 0;
+  while (leftEnd + 1 < w && gx[leftEnd + 1] === gx[0]) leftEnd++;
+  let rightStart = w - 1;
+  while (rightStart > leftEnd && gx[rightStart - 1] === gx[w - 1]) rightStart--;
+
+  let topEnd = 0;
+  while (topEnd + 1 < h && gy[topEnd + 1] === gy[0]) topEnd++;
+  let botStart = h - 1;
+  while (botStart > topEnd && gy[botStart - 1] === gy[h - 1]) botStart--;
+
+  const dy2 = new Float64Array(n);
+  for (let j = topEnd; j <= botStart; j++) {
+    const y = gy[j];
+    for (let s = 0; s < n; s++) {
+      const dy = y - ys[s];
+      dy2[s] = dy * dy;
+    }
+    const row = j * w;
+    for (let i = leftEnd; i <= rightStart; i++) {
+      const x = gx[i];
+      let sum = mean;
+      for (let s = 0; s < n; s++) {
+        const dx = x - xs[s];
+        const a = Math.sqrt(dx * dx + dy2[s]) * scale;
+        sum += (1 + a + a * a * THIRD) * Math.exp(-a) * weights[s];
+      }
+      values[row + i] = sum;
+    }
+    if (leftEnd > 0) {
+      const vLeft = values[row + leftEnd];
+      for (let i = 0; i < leftEnd; i++) values[row + i] = vLeft;
+    }
+    if (rightStart < w - 1) {
+      const vRight = values[row + rightStart];
+      for (let i = rightStart + 1; i < w; i++) values[row + i] = vRight;
+    }
+  }
+
+  const topSrcStart = topEnd * w;
+  const topSrcEnd = topSrcStart + w;
+  for (let j = 0; j < topEnd; j++) {
+    values.copyWithin(j * w, topSrcStart, topSrcEnd);
+  }
+  const botSrcStart = botStart * w;
+  const botSrcEnd = botSrcStart + w;
+  for (let j = botStart + 1; j < h; j++) {
+    values.copyWithin(j * w, botSrcStart, botSrcEnd);
+  }
+
+  return { w, h, values };
 }
 
 /* ------------------------------------------------------------------ 网格与指标 */
@@ -379,7 +592,12 @@ export function spearman(a: number[], b: number[]): number {
   return da && db ? num / Math.sqrt(da * db) : 0;
 }
 
-const EVAL = gridPoints(30, 30);
+const EVAL_SIDE = 30;
+const EVAL = gridPoints(EVAL_SIDE, EVAL_SIDE);
+const EVAL_X = Float64Array.from(EVAL, (p) => p.x);
+const EVAL_Y = Float64Array.from(EVAL, (p) => p.y);
+const EVAL_GRID_X = Float64Array.from({ length: EVAL_SIDE }, (_, i) => (i + 0.5) / EVAL_SIDE);
+const EVAL_GRID_Y = Float64Array.from({ length: EVAL_SIDE }, (_, j) => (j + 0.5) / EVAL_SIDE);
 
 /** “盲区”：远离历史项目数据的区域。所有方案用同一个盲区做比较。 */
 export function blindMask(history: Point[], radius = 0.17): boolean[] {
@@ -402,7 +620,7 @@ function evalTruth(t: Terrain): Float64Array {
   if (!cached) {
     cached = new Float64Array(EVAL.length);
     for (let i = 0; i < EVAL.length; i++) {
-      cached[i] = truth(t, EVAL[i].x, EVAL[i].y);
+      cached[i] = truth(t, EVAL_X[i], EVAL_Y[i]);
     }
     evalTruthCache.set(t, cached);
   }
@@ -415,16 +633,35 @@ export function evaluate(t: Terrain, m: Model, mask: boolean[], tested: Point[])
   let claimed = 0;
   let wrong = 0;
   const reals = evalTruth(t);
-  for (let i = 0; i < EVAL.length; i++) {
-    const pred = predictMean(m, EVAL[i]);
-    const real = reals[i];
-    if (pred > t.tau) {
-      claimed++;
-      if (real <= t.tau) wrong++;
+  const { n, xs, ys, weights, scale } = getPackedModel(m);
+  const mean = m.mean;
+  const tau = t.tau;
+  const dy2 = new Float64Array(n);
+  for (let j = 0; j < EVAL_SIDE; j++) {
+    const py = EVAL_GRID_Y[j];
+    for (let s = 0; s < n; s++) {
+      const dy = py - ys[s];
+      dy2[s] = dy * dy;
     }
-    if (mask[i]) {
-      mu.push(pred);
-      fv.push(real);
+    const row = j * EVAL_SIDE;
+    for (let i = 0; i < EVAL_SIDE; i++) {
+      const px = EVAL_GRID_X[i];
+      let pred = mean;
+      for (let s = 0; s < n; s++) {
+        const dx = px - xs[s];
+        const a = Math.sqrt(dx * dx + dy2[s]) * scale;
+        pred += (1 + a + a * a * THIRD) * Math.exp(-a) * weights[s];
+      }
+      const idx = row + i;
+      const real = reals[idx];
+      if (pred > tau) {
+        claimed++;
+        if (real <= tau) wrong++;
+      }
+      if (mask[idx]) {
+        mu.push(pred);
+        fv.push(real);
+      }
     }
   }
   const best = tested.reduce((b, p) => Math.max(b, truth(t, p.x, p.y)), 0);
@@ -496,68 +733,232 @@ const CANDIDATES = (() => {
   const side = 24;
   return gridPoints(side, side).map((p) => inDomain({ x: p.x + (r() - 0.5) / side, y: p.y + (r() - 0.5) / side }));
 })();
+const CAND_X = Float64Array.from(CANDIDATES, (p) => p.x);
+const CAND_Y = Float64Array.from(CANDIDATES, (p) => p.y);
 
 /**
  * 选一批实验。share 是投向“高不确定性与预测边界/阴性区域”的名额比例，
  * 其余名额挑模型预测最好的位置（彼此保持最小间距）。每选一个就更新方差，避免扎堆。
  */
 export function selectBatch(m: Model, count: number, share: number, tested: Point[], tau: number): Pick[] {
-  const n = m.samples.length;
-  const state = CANDIDATES.filter((c) => tested.every((p) => dist(p, c) > 0.022)).map((c) => {
-    const k = cross(m, c);
-    const v = forward(m.L, n, k);
-    let mu = m.mean;
-    for (let i = 0; i < n; i++) mu += k[i] * m.alpha[i];
-    let q = m.variance;
-    for (let i = 0; i < n; i++) q -= v[i] * v[i];
-    return { p: c, mu, q: Math.max(q, 1e-9), v: Array.from(v), used: false };
-  });
-
-  const chosen: Pick[] = [];
-  const take = (best: (typeof state)[number], why: Pick['why']) => {
-    best.used = true;
-    chosen.push({ ...best.p, why });
-    const denom = Math.sqrt(best.q + m.noiseVar);
-    const anchorV = best.v.slice();
-    for (const s of state) {
-      let cov = m.variance * matern52(dist(s.p, best.p), m.lengthscale);
-      for (let i = 0; i < anchorV.length; i++) cov -= s.v[i] * anchorV[i];
-      const c = cov / denom;
-      s.v.push(c);
-      s.q = Math.max(s.q - c * c, 1e-9);
-    }
-  };
-
-  const explore = Math.round(count * share);
-  for (let i = 0; i < explore; i++) {
-    const boundary = i % 2 === 1;
-    let best: (typeof state)[number] | null = null;
-    let score = -Infinity;
-    for (const s of state) {
-      if (s.used) continue;
-      const sd = Math.sqrt(s.q);
-      const val = boundary ? 1.96 * sd - Math.abs(s.mu - tau) : sd;
-      if (val > score) {
-        score = val;
-        best = s;
-      }
-    }
-    if (best) take(best, boundary ? 'boundary' : 'uncertain');
+  const testedLen = tested.length;
+  const tx = new Float64Array(testedLen);
+  const ty = new Float64Array(testedLen);
+  for (let i = 0; i < testedLen; i++) {
+    tx[i] = tested[i].x;
+    ty[i] = tested[i].y;
   }
 
+  const candLen = CAND_X.length;
+  const ax = new Float64Array(candLen);
+  const ay = new Float64Array(candLen);
+  let activeCount = 0;
+  const minDistSq = 0.022 * 0.022;
+  for (let i = 0; i < candLen; i++) {
+    const cx = CAND_X[i];
+    const cy = CAND_Y[i];
+    let ok = true;
+    for (let j = 0; j < testedLen; j++) {
+      const dx = tx[j] - cx;
+      const dy = ty[j] - cy;
+      if (dx * dx + dy * dy <= minDistSq) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) {
+      ax[activeCount] = cx;
+      ay[activeCount] = cy;
+      activeCount++;
+    }
+  }
+
+  const { n, xs, ys, weights, invDiag, scale } = getPackedModel(m);
+  const { mean, variance, noiseVar, L } = m;
+  const explore = Math.round(count * share);
+
+  const mu = new Float64Array(activeCount);
+  const used = new Uint8Array(activeCount);
+  const chosen: Pick[] = [];
+
+  if (explore === 0) {
+    for (let ci = 0; ci < activeCount; ci++) {
+      const cx = ax[ci];
+      const cy = ay[ci];
+      let mVal = mean;
+      for (let i = 0; i < n; i++) {
+        const dx = cx - xs[i];
+        const dy = cy - ys[i];
+        const a = Math.sqrt(dx * dx + dy * dy) * scale;
+        mVal += (1 + a + a * a * THIRD) * Math.exp(-a) * weights[i];
+      }
+      mu[ci] = mVal;
+    }
+  } else {
+    const vStride = n + Math.max(0, explore - 1);
+    const vFlat = new Float64Array(activeCount * vStride);
+    const q = new Float64Array(activeCount);
+
+    for (let ci = 0; ci < activeCount; ci++) {
+      const cx = ax[ci];
+      const cy = ay[ci];
+      const vOff = ci * vStride;
+      let mVal = mean;
+      for (let i = 0; i < n; i++) {
+        const dx = cx - xs[i];
+        const dy = cy - ys[i];
+        const a = Math.sqrt(dx * dx + dy * dy) * scale;
+        const base = (1 + a + a * a * THIRD) * Math.exp(-a);
+        vFlat[vOff + i] = variance * base;
+        mVal += base * weights[i];
+      }
+      mu[ci] = mVal;
+    }
+
+    let ci = 0;
+    for (; ci + 3 < activeCount; ci += 4) {
+      const vOff0 = ci * vStride;
+      const vOff1 = vOff0 + vStride;
+      const vOff2 = vOff1 + vStride;
+      const vOff3 = vOff2 + vStride;
+      let q0 = variance;
+      let q1 = variance;
+      let q2 = variance;
+      let q3 = variance;
+      for (let i = 0; i < n; i++) {
+        const row = i * n;
+        let s0 = vFlat[vOff0 + i];
+        let s1 = vFlat[vOff1 + i];
+        let s2 = vFlat[vOff2 + i];
+        let s3 = vFlat[vOff3 + i];
+        for (let k = 0; k < i; k++) {
+          const lik = L[row + k];
+          s0 -= lik * vFlat[vOff0 + k];
+          s1 -= lik * vFlat[vOff1 + k];
+          s2 -= lik * vFlat[vOff2 + k];
+          s3 -= lik * vFlat[vOff3 + k];
+        }
+        const inv = invDiag[i];
+        const v0 = s0 * inv;
+        const v1 = s1 * inv;
+        const v2 = s2 * inv;
+        const v3 = s3 * inv;
+        vFlat[vOff0 + i] = v0;
+        vFlat[vOff1 + i] = v1;
+        vFlat[vOff2 + i] = v2;
+        vFlat[vOff3 + i] = v3;
+        q0 -= v0 * v0;
+        q1 -= v1 * v1;
+        q2 -= v2 * v2;
+        q3 -= v3 * v3;
+      }
+      q[ci] = q0 > 1e-9 ? q0 : 1e-9;
+      q[ci + 1] = q1 > 1e-9 ? q1 : 1e-9;
+      q[ci + 2] = q2 > 1e-9 ? q2 : 1e-9;
+      q[ci + 3] = q3 > 1e-9 ? q3 : 1e-9;
+    }
+    for (; ci < activeCount; ci++) {
+      const vOff = ci * vStride;
+      let qVal = variance;
+      for (let i = 0; i < n; i++) {
+        const row = i * n;
+        let s = vFlat[vOff + i];
+        for (let k = 0; k < i; k++) s -= L[row + k] * vFlat[vOff + k];
+        const vVal = s * invDiag[i];
+        vFlat[vOff + i] = vVal;
+        qVal -= vVal * vVal;
+      }
+      q[ci] = qVal > 1e-9 ? qVal : 1e-9;
+    }
+
+    for (let step = 0; step < explore; step++) {
+      const boundary = step % 2 === 1;
+      let bestIdx = -1;
+      let score = -Infinity;
+      for (let ci = 0; ci < activeCount; ci++) {
+        if (used[ci]) continue;
+        const sd = Math.sqrt(q[ci]);
+        const val = boundary ? 1.96 * sd - Math.abs(mu[ci] - tau) : sd;
+        if (val > score) {
+          score = val;
+          bestIdx = ci;
+        }
+      }
+      if (bestIdx >= 0) {
+        used[bestIdx] = 1;
+        chosen.push({ x: ax[bestIdx], y: ay[bestIdx], why: boundary ? 'boundary' : 'uncertain' });
+        if (step + 1 < explore) {
+          const vLen = n + step;
+          const invDenom = 1 / Math.sqrt(q[bestIdx] + noiseVar);
+          const bx = ax[bestIdx];
+          const by = ay[bestIdx];
+          const bOff = bestIdx * vStride;
+          for (let ci = 0; ci < activeCount; ci++) {
+            if (used[ci]) continue;
+            const dx = ax[ci] - bx;
+            const dy = ay[ci] - by;
+            const a = Math.sqrt(dx * dx + dy * dy) * scale;
+            let cov = variance * (1 + a + a * a * THIRD) * Math.exp(-a);
+            const cOff = ci * vStride;
+            let k = 0;
+            const limit = vLen - 3;
+            for (; k < limit; k += 4) {
+              cov -=
+                vFlat[cOff + k] * vFlat[bOff + k] +
+                vFlat[cOff + k + 1] * vFlat[bOff + k + 1] +
+                vFlat[cOff + k + 2] * vFlat[bOff + k + 2] +
+                vFlat[cOff + k + 3] * vFlat[bOff + k + 3];
+            }
+            for (; k < vLen; k++) cov -= vFlat[cOff + k] * vFlat[bOff + k];
+            const c = cov * invDenom;
+            vFlat[cOff + vLen] = c;
+            const nq = q[ci] - c * c;
+            q[ci] = nq > 1e-9 ? nq : 1e-9;
+          }
+        }
+      }
+    }
+  }
+
+  const maxExploit = Math.max(0, count - chosen.length);
+  const exploitX = new Float64Array(maxExploit);
+  const exploitY = new Float64Array(maxExploit);
+  let exploitCount = 0;
   let spacing = 0.075;
   while (chosen.length < count) {
-    let best: (typeof state)[number] | null = null;
+    const spacingSq = spacing * spacing;
+    let bestIdx = -1;
     let score = -Infinity;
-    for (const s of state) {
-      if (s.used || s.mu <= score) continue;
-      if (chosen.some((c) => c.why === 'exploit' && dist(c, s.p) < spacing)) continue;
-      score = s.mu;
-      best = s;
+    for (let ci = 0; ci < activeCount; ci++) {
+      if (used[ci] || mu[ci] <= score) continue;
+      const cx = ax[ci];
+      const cy = ay[ci];
+      let tooClose = false;
+      for (let e = 0; e < exploitCount; e++) {
+        const dx = exploitX[e] - cx;
+        const dy = exploitY[e] - cy;
+        if (dx * dx + dy * dy < spacingSq) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+      score = mu[ci];
+      bestIdx = ci;
     }
-    if (best) take(best, 'exploit');
-    else if (spacing > 0.01) spacing *= 0.7;
-    else break;
+    if (bestIdx >= 0) {
+      used[bestIdx] = 1;
+      const bx = ax[bestIdx];
+      const by = ay[bestIdx];
+      chosen.push({ x: bx, y: by, why: 'exploit' });
+      exploitX[exploitCount] = bx;
+      exploitY[exploitCount] = by;
+      exploitCount++;
+    } else if (spacing > 0.01) {
+      spacing *= 0.7;
+    } else {
+      break;
+    }
   }
   return chosen;
 }
