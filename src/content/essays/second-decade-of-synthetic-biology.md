@@ -52,7 +52,7 @@ DNA也成为了一种存储数据的方式，最初只是在体外通过化学�
 
 回顾十年，合成生物学的许多研究里程碑和新研究方向的确令人印象深刻，但是作为合成生物学研究人员，使能技术的进步使我们最为兴奋，因为这些技术可以推动该领域下一步的发展。但是，**如果我们要寻找十年来最大的成就来证明该领域在2010年被炒作是合理的，那么全球数百家合成生物学公司的发展和估值则可以证明。**现在，一个价值数十亿美元的行业立于我们眼前，该行业可以通过工程细胞生产化学药品、生物药物、蛋白质、益生菌，传感器、肥料、纺织品、食品和许多其他东西。**这些不是现有的大公司转向了合成生物学方向，而是在大多数情况下在这一领域工作的博士后、博士和iGEM学生创立、领导和发展的公司。**
 
-特别鸣谢：We wish to thank everyone who engaged with a July 2020 Twitter conversation on the most important achievements in synthetic biology from the last 10 years which helped to shape this article. A link to this conversation is here: https://twitter.com/ProfTomEllis/status/1280982288797446144
+特别鸣谢：<span lang="en">We wish to thank everyone who engaged with a July 2020 Twitter conversation on the most important achievements in synthetic biology from the last 10 years which helped to shape this article. A link to this conversation is here: https://twitter.com/ProfTomEllis/status/1280982288797446144</span>
 
 ## 参考文献
 

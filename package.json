@@ -12,6 +12,7 @@
     "verify:reveal": "node scripts/verify-above-fold-reveal.mjs",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
+    "test:lang-parts": "node --test src/lib/rehype-lang-parts.test.mjs",
     "test:math": "node --test src/lib/remark-detect-math.test.mjs",
     "test:cache-headers": "node --test scripts/verify-cache-headers.test.mjs",
     "test:reveal": "node --test scripts/verify-above-fold-reveal.test.mjs",

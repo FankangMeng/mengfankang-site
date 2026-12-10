@@ -162,13 +162,16 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
           <article class="pub-row">
             <div class="pub-left">
               <span class="mono-label pub-year">{pub.year}</span>
-              <span class={`pub-journal ${pub.featured ? 'pub-journal--featured' : ''}`}>
+              <span
+                class={`pub-journal ${pub.featured ? 'pub-journal--featured' : ''}`}
+                lang={pub.lang ?? 'en'}
+              >
                 {pub.journal}
               </span>
             </div>
 
             <div class="pub-main">
-              <h3 class="pub-title">
+              <h3 class="pub-title" lang={pub.lang ?? 'en'}>
                 <a href={pub.doiUrl} target="_blank" rel="noopener noreferrer">
                   {pub.title}
                 </a>
@@ -210,7 +213,7 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
       </div>
 
       <div class="pub-footer">
-        <span class="mono-label">* Co-first authorship · 完整引用与发表列表见 Google Scholar</span>
+        <span class="mono-label"><span lang="en">* Co-first authorship</span> · 完整引用与发表列表见 Google Scholar</span>
         <a
           href={googleScholarUrl}
           target="_blank"
