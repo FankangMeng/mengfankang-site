@@ -16,7 +16,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
       </div>
       <h1 class="page-title">{podcastShow.name} 播客</h1>
       <p class="page-lead">
-        {podcastShow.tagline}<br />
+        <span lang={podcastShow.taglineLang}>{podcastShow.tagline}</span><br />
         聚焦合成生物学、人工智能与生物技术产业化。
       </p>
     </div>

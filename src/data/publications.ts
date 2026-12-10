@@ -9,6 +9,7 @@ export interface Publication {
   essaySlug?: string;
   essayLabel?: string;
   featured?: boolean;
+  lang?: string;
 }
 
 export const googleScholarUrl =

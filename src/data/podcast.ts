@@ -12,6 +12,7 @@ export interface PodcastEpisode {
 export const podcastShow = {
   name: '再创丨Regenesis',
   tagline: "Let's see “How Synthetic Biology Will Reinvent Nature and Ourselves”. We are all witnesses.",
+  taglineLang: 'en',
 };
 
 export const podcastEpisodes: PodcastEpisode[] = [

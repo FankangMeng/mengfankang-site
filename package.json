@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler deploy",
     "test:daap": "node --test \"scripts/daap/*.test.ts\"",
     "test:article-kit": "node --test src/lib/rehype-article-kit.test.mjs",
+    "test:lang-parts": "node --test src/lib/rehype-lang-parts.test.mjs",
     "test:math": "node --test src/lib/remark-detect-math.test.mjs",
     "sweep:daap": "node scripts/daap/sweep.ts",
     "art:daap": "uv run scripts/art/render_terrain.py",
