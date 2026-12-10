@@ -24,6 +24,8 @@ export const STY = {
   neg: `fill:${PAPER};stroke:${RED};stroke-width:1.9`,
   anchor: `fill:${PAPER};stroke:${RED};stroke-width:2;stroke-linejoin:round`,
   cross: 'fill:none;stroke:#8b867d;stroke-width:1.3;stroke-linecap:round;opacity:.85',
+  hist: `fill:#9d988e;stroke:${PAPER};stroke-width:1.2`,
+  well: `fill:${INK};stroke:${PAPER};stroke-width:1.6;paint-order:stroke`,
   sheet: `fill:${PAPER}`,
 } as const;
 

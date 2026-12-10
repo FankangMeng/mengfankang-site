@@ -5,14 +5,16 @@
  */
 import '../../styles/daap.css';
 import { terrain, truthLayers, VIEW } from '../../lib/daap/scenes.ts';
-import { truthSvg, hatchPattern, frameSvg } from '../../lib/daap/draw.ts';
+import { truthSvg, hatchPattern, frameSvg, markDefsSvg } from '../../lib/daap/draw.ts';
 
 const T = truthLayers(terrain());
 const defs =
   `<clipPath id="daap-clip"><rect x="0" y="0" width="${VIEW.w}" height="${VIEW.h}"/></clipPath>` +
   hatchPattern('daap-hatch') +
-  `<g id="daap-truth" clip-path="url(#daap-clip)">${truthSvg(T)}</g>` +
-  `<g id="daap-frame">${frameSvg()}</g>`;
+  `<path id="daap-shore" fill-rule="evenodd" d="${T.shore}"/>` +
+  `<g id="daap-truth" clip-path="url(#daap-clip)">${truthSvg(T, 'daap-shore', false)}</g>` +
+  `<g id="daap-frame">${frameSvg()}</g>` +
+  markDefsSvg();
 ---
 
 <svg class="daap-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs set:html={defs} /></svg>

@@ -1,7 +1,7 @@
 ---
 import Figure from './Figure.astro';
-import { buildWellsScene, sdLayer, markPath, VIEW, X, Y } from '../../lib/daap/scenes.ts';
-import { INK, PAPER, STY } from '../../lib/daap/svg-style.ts';
+import { buildWellsScene, sdLayer, VIEW, X, Y } from '../../lib/daap/scenes.ts';
+import { STY } from '../../lib/daap/svg-style.ts';
 import { fit, predict, predictMean, truth, type Model } from '../../lib/daap/sim.ts';
 
 const S = buildWellsScene(24);
@@ -46,9 +46,9 @@ const bestMae = Math.min(...panels.map((p) => p.mae));
               <use href="#daap-truth"></use>
               <path d={p.unsure} fill="url(#daap-hatch)" fill-rule="evenodd" style="stroke:#2f5fd6;stroke-width:1.2;opacity:.95"></path>
             </g>
-            {S.hist.map((m) => <circle cx={m.x} cy={m.y} r="5.4" style="fill:#9d988e;stroke:#f7f7f2;stroke-width:1.2"></circle>)}
+            {S.hist.map((m) => <use href="#daap-m-hist" x={m.x} y={m.y}></use>)}
             {p.data.pts.map((pt) => (
-              <path d={markPath('circle', 6.2)} transform={`translate(${X(pt.x)} ${Y(pt.y)})`} style={`fill:${INK};stroke:${PAPER};stroke-width:1.6;paint-order:stroke`}></path>
+              <use href="#daap-m-well" x={X(pt.x)} y={Y(pt.y)}></use>
             ))}
             <use href="#daap-frame"></use>
           </svg>

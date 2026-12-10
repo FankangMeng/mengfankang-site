@@ -5,12 +5,19 @@
 import { markPath, VIEW, X, Y, type ModelLayers, type TruthLayers, type Mark } from './scenes.ts';
 import { STY, markStyle } from './svg-style.ts';
 
-export function truthSvg(T: Pick<TruthLayers, 'land' | 'minor' | 'major' | 'shore'>): string {
+export function truthSvg(
+  T: Pick<TruthLayers, 'land' | 'minor' | 'major' | 'shore'>,
+  shoreId = 'daap-shore-dyn',
+  defineShore = true,
+): string {
+  const shore = T.shore || T.land;
+  const shoreDef = defineShore ? `<defs><path id="${shoreId}" fill-rule="evenodd" d="${shore}"/></defs>` : '';
   return (
-    `<path d="${T.land}" fill-rule="evenodd" style="${STY.land}"/>` +
+    shoreDef +
+    `<use href="#${shoreId}" fill-rule="evenodd" style="${STY.land}"/>` +
     `<path d="${T.minor}" style="${STY.minor}"/>` +
     `<path d="${T.major}" style="${STY.major}"/>` +
-    `<path d="${T.shore}" style="${STY.shore}"/>`
+    `<use href="#${shoreId}" style="${STY.shore}"/>`
   );
 }
 
@@ -22,9 +29,40 @@ export function modelSvg(m: Pick<ModelLayers, 'levels' | 'claimed' | 'phantom'>,
   );
 }
 
+const SHARED_SHAPES = ['circle', 'square', 'diamond', 'hex'] as const;
+
+export function markDefId(shape: Mark['shape'], filled: boolean): string | null {
+  if (shape === 'anchor') return 'daap-m-anchor';
+  if (shape === 'cross') return 'daap-m-cross';
+  if (shape === 'circle' || shape === 'square' || shape === 'diamond' || shape === 'hex') {
+    return `daap-m-${shape}-${filled ? 'pos' : 'neg'}`;
+  }
+  return null;
+}
+
+export function markDefsSvg(): string {
+  const parts: string[] = [];
+  for (const shape of SHARED_SHAPES) {
+    const d = markPath(shape, 5.8);
+    parts.push(`<path id="daap-m-${shape}-pos" d="${d}" style="${STY.pos}"/>`);
+    parts.push(`<path id="daap-m-${shape}-neg" d="${d}" style="${STY.neg}"/>`);
+  }
+  parts.push(`<path id="daap-m-anchor" d="${markPath('anchor', 4.8)}" style="${STY.anchor}"/>`);
+  parts.push(`<path id="daap-m-cross" d="${markPath('cross', 5.6)}" style="${STY.cross}"/>`);
+  parts.push(`<circle id="daap-m-hist" r="5.4" style="${STY.hist}"/>`);
+  parts.push(`<path id="daap-m-well" d="${markPath('circle', 6.2)}" style="${STY.well}"/>`);
+  return parts.join('');
+}
+
 export function marksSvg(marks: Mark[], r = 5.8): string {
   return marks
-    .map((m) => `<path d="${markPath(m.shape, m.shape === 'anchor' ? 4.8 : r)}" transform="translate(${m.x} ${m.y})" style="${markStyle(m.shape, m.filled)}"/>`)
+    .map((m) => {
+      if (r === 5.8) {
+        const id = markDefId(m.shape, m.filled);
+        if (id) return `<use href="#${id}" x="${m.x}" y="${m.y}"/>`;
+      }
+      return `<path d="${markPath(m.shape, m.shape === 'anchor' ? 4.8 : r)}" transform="translate(${m.x} ${m.y})" style="${markStyle(m.shape, m.filled)}"/>`;
+    })
     .join('');
 }
 

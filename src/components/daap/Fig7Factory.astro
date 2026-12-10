@@ -6,8 +6,8 @@ import { contourPaths, sampleField, LEVELS } from '../../lib/daap/contours.ts';
 // 三位客户各自的靶点地块：同一种画法、三块不同的地形（缩略图，纯示意）
 const thumb = (seed: number) => {
   const t = makeTerrain(seed);
-  const f = sampleField((x, y) => truth(t, x, y), 64, 45);
-  return contourPaths(f, [...LEVELS.filter((_, i) => i % 2 === 0), t.tau], 160, 112).map((p) => p.d).join('');
+  const f = sampleField((x, y) => truth(t, x, y), 36, 25);
+  return contourPaths(f, [...LEVELS.filter((_, i) => i % 3 === 0), t.tau], 160, 112, 0.35).map((p) => p.d).join('');
 };
 
 const vaults = [
