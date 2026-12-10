@@ -155,6 +155,7 @@ main#main-content:focus {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+  text-transform: none;
 }
 
 /* Precision Monospace Metadata Label */

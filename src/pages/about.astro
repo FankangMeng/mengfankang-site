@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ActionLink from '../components/ActionLink.astro';
 import RegenesisMark from '../components/RegenesisMark.astro';
 import { googleScholarUrl, selectedPublications } from '../data/publications';
 ---
@@ -185,18 +186,22 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
                 ))}
               </p>
               <div class="pub-links">
-                <a
+                <ActionLink
                   href={pub.doiUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  label="DOI"
+                  context={pub.title}
+                  external
+                  icon="↗"
                   class="mono-label pub-link"
-                >
-                  DOI ↗
-                </a>
+                />
                 {pub.essaySlug && (
-                  <a href={`/essays/${pub.essaySlug}`} class="mono-label pub-link pub-link--essay">
-                    {pub.essayLabel ?? '相关文章'} →
-                  </a>
+                  <ActionLink
+                    href={`/essays/${pub.essaySlug}`}
+                    label={pub.essayLabel ?? '相关文章'}
+                    context={pub.title}
+                    icon="→"
+                    class="mono-label pub-link pub-link--essay"
+                  />
                 )}
               </div>
             </div>
@@ -473,19 +478,19 @@ import { googleScholarUrl, selectedPublications } from '../data/publications';
     align-items: center;
   }
 
-  .pub-link {
+  .pub-links :global(.pub-link) {
     color: var(--ink-primary);
     padding: 0.15rem 0;
     border-bottom: 1px solid var(--rule-mid);
     transition: color 0.15s ease, border-color 0.15s ease;
   }
 
-  .pub-link:hover {
+  .pub-links :global(.pub-link:hover) {
     color: var(--signal);
     border-bottom-color: var(--signal);
   }
 
-  .pub-link--essay {
+  .pub-links :global(.pub-link--essay) {
     color: var(--signal);
     border-bottom-color: var(--signal);
   }

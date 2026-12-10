@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ActionLink from '../components/ActionLink.astro';
 import { podcastEpisodes, podcastShow } from '../data/podcast';
 ---
 
@@ -76,14 +77,14 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
 
               {item.xiaoyuzhouUrl && (
                 <div class="ep-actions">
-                  <a
+                  <ActionLink
                     href={item.xiaoyuzhouUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    label="小宇宙 FM"
+                    context={`${item.ep} ${item.title}`}
+                    external
+                    icon="↗"
                     class="btn-primary ep-cta"
-                  >
-                    <span>小宇宙 FM ↗</span>
-                  </a>
+                  />
                 </div>
               )}
             </div>
@@ -221,7 +222,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
     gap: 0.7rem;
   }
 
-  .ep-cta {
+  .ep-actions :global(.ep-cta) {
     padding: 0.52rem 1.05rem;
     font-size: 0.84rem;
   }
@@ -263,7 +264,7 @@ import { podcastEpisodes, podcastShow } from '../data/podcast';
     .inline-player {
       max-width: 100%;
     }
-    .ep-cta {
+    .ep-actions :global(.ep-cta) {
       width: 100%;
     }
   }

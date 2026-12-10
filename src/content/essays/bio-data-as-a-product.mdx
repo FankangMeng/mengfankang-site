@@ -64,7 +64,7 @@ import Ledger from '../../components/daap/Ledger.astro';
 
 过去两年，通用人工智能领域出现了一个清晰趋势：前沿模型架构与权重的领先窗口正在缩短。Epoch AI 的统计显示，2026 年以来，最强的开源权重模型在综合能力指数上平均仅落后最强闭源模型约四个月（不同评测口径下差距有所波动）。[^epoch] 当模型架构与权重迅速开源，单纯依靠某一代静态权重越来越难守住长期壁垒；真正的竞争优势正转向能够持续产出高质量专有反馈数据的闭环系统。
 
-[^epoch]: Epoch AI，《Open models lag state-of-the-art closed models by 4 months》，2026 年 5 月。[https://epoch.ai/data-insights/open-closed-eci-gap](https://epoch.ai/data-insights/open-closed-eci-gap)
+[^epoch]: Epoch AI，[《Open models lag state-of-the-art closed models by 4 months》](https://epoch.ai/data-insights/open-closed-eci-gap)，2026 年 5 月。
 
 生物学正在经历高度相似的演进。从蛋白质结构预测、蛋白语言模型到跨物种基因组基础模型，主流架构正以极快的速度开源普及。一支具备算法能力的团队，几天之内就能将最新的开源 BioAI 模型部署到自己的 GPU 集群上。
 
@@ -93,9 +93,9 @@ import Ledger from '../../components/daap/Ledger.astro';
 
 生物医药领域确实有跑通的数据业务。例如 Flatiron Health 凭借肿瘤电子病历软件与真实世界证据数据，在 2018 年被罗氏以约 19 亿美元收购；[^flatiron] Tempus 在 2025 年与阿斯利康及 Pathos 达成合作，将获得总额 2 亿美元的数据授权与模型开发费用。[^tempus] 但这两家公司的壁垒在于长期积累的医院渠道与合规病历；前者本质上是医疗软件与服务并购，后者则打包了模型联合开发费用，都不同于实验室主动生成的分子功能数据，无法直接用来锚定序列–功能数据的独立定价。
 
-[^flatiron]: 罗氏新闻稿，2018 年 2 月 15 日，交易价值按完全稀释计为 19 亿美元。[https://www.roche.com/media/releases/med-cor-2018-02-15](https://www.roche.com/media/releases/med-cor-2018-02-15)
+[^flatiron]: [罗氏收购 Flatiron Health 官方新闻稿](https://www.roche.com/media/releases/med-cor-2018-02-15)，2018 年 2 月 15 日，交易价值按完全稀释计为 19 亿美元。
 
-[^tempus]: Tempus 新闻稿，2025 年 4 月 23 日。[https://www.businesswire.com/news/home/20250423683527/en/Tempus-Signs-Expanded-Strategic-Agreements-with-AstraZeneca-and-Pathos-to-Develop-the-Largest-Multimodal-Foundation-Model-in-Oncology](https://www.businesswire.com/news/home/20250423683527/en/Tempus-Signs-Expanded-Strategic-Agreements-with-AstraZeneca-and-Pathos-to-Develop-the-Largest-Multimodal-Foundation-Model-in-Oncology)
+[^tempus]: Tempus 新闻稿，[《Tempus Signs Expanded Strategic Agreements with AstraZeneca and Pathos》](https://www.businesswire.com/news/home/20250423683527/en/Tempus-Signs-Expanded-Strategic-Agreements-with-AstraZeneca-and-Pathos-to-Develop-the-Largest-Multimodal-Foundation-Model-in-Oncology)（Business Wire），2025 年 4 月 23 日。
 
 本文聚焦的是另一类数据：为模型训练与分子设计专门采集的主动实验序列–功能数据。从行业已有实践来看，过去推向市场的多半并非这类工程化数据，而是实验副产品或静态历史档案——最终要么退化成人力密集的 CRO 外包服务，要么在卖完第一轮数据库订阅后增长停滞。
 
@@ -138,9 +138,9 @@ import Ledger from '../../components/daap/Ledger.astro';
 
 通用人工智能领域的重心迁移提供了一个清晰的参照。大语言模型发展早期，行业比拼的是算力规模与公开语料；当互联网存量文本逐渐耗尽，真正拉开前沿模型差距的，转向了高质量后训练数据——领域专家构造的复杂推理轨迹、针对性的对抗样本，以及可验证的代码与数学反馈环境。这一需求推动了一批 AI 数据基础设施公司的崛起，其中最具代表性的 Scale AI 在 2025 年获得 Meta 约 143 亿美元投资，出让 49% 无投票权股份，公司披露估值超过 290 亿美元。[^scale] 不过，创始人加入 Meta 后，据报道多家核心大模型客户随即缩减或终止了与 Scale 的合作[^scale2]——这也从侧面印证了第三方数据基础设施对“中立性”的高度依赖。
 
-[^scale]: Fortune，2025 年 6 月 13 日。估值是 Scale 自己披露的数字，含已融资金额；各媒体报道的投资额略有出入，这里取多数媒体一致的约 143 亿美元。[https://fortune.com/2025/06/13/meta-scale-ai-alexandr-wang-superintelligence-team/](https://fortune.com/2025/06/13/meta-scale-ai-alexandr-wang-superintelligence-team/)
+[^scale]: [Fortune 关于 Meta 投资 Scale AI 的报道](https://fortune.com/2025/06/13/meta-scale-ai-alexandr-wang-superintelligence-team/)，2025 年 6 月 13 日。估值是 Scale 自己披露的数字，含已融资金额；各媒体报道的投资额略有出入，这里取多数媒体一致的约 143 亿美元。
 
-[^scale2]: Bloomberg 经 Investing.com 转载，《Scale AI cuts 14% of staff after Meta's $14.3 billion investment》。报道称 OpenAI 和 Google 减少或终止了与 Scale 的合作；OpenAI 否认这与 Meta 的持股有关。[https://ng.investing.com/news/company-news/scale-ai-cuts-14-of-staff-after-metas-143-billion-investment--bloomberg-93CH-2010484](https://ng.investing.com/news/company-news/scale-ai-cuts-14-of-staff-after-metas-143-billion-investment--bloomberg-93CH-2010484)
+[^scale2]: Bloomberg 经 Investing.com 转载，[《Scale AI cuts 14% of staff after Meta's $14.3 billion investment》](https://ng.investing.com/news/company-news/scale-ai-cuts-14-of-staff-after-metas-143-billion-investment--bloomberg-93CH-2010484)。报道称 OpenAI 和 Google 减少或终止了与 Scale 的合作；OpenAI 否认这与 Meta 的持股有关。
 
 背后的经济学逻辑十分朴素：模型越过存量预训练红利期后，继续堆算力的边际收益递减；此时，在模型最不确定的决策边界上注入高信息密度的专有数据，单位美元的回报更高。
 
@@ -148,7 +148,7 @@ import Ledger from '../../components/daap/Ledger.astro';
 
 在文本世界里，只要资金充足，任何巨头都能招募数千名博士生编写高质量问答与代码评测集，壁垒本质上是组织与流程工程。但在生物世界里，高质量数据无法靠人力“标注”凭空产出，必须通过物理合成与生化反应从自然界实打实地测出来。你无法雇一万名博士生把十万个未知蛋白的折叠稳定性手工标注出来，必须先通过 DNA 合成把序列做出来，再用统一基线的高通量 Assay 把真实分子响应定量测出来。[上一篇提到的 Tsuboyama 等人](/essays/bioai-physical-economics#08-核心权衡辨析测量方差批次偏倚与代理指标崩塌)（Rocklin 实验室，2023）正是这类地形级数据的代表性工作：研究团队利用 cDNA 展示耦合蛋白酶解测序，公开发表了约 77.6 万条蛋白折叠稳定性测定数据（其中 ΔG 为由蛋白酶切动力学推导的代理量）。[^tsuboyama]
 
-[^tsuboyama]: Tsuboyama 等，《Mega-scale experimental analysis of protein folding stability in biology and design》，Nature 620, 434–444 (2023)，发表版本包含 776,298 条绝对折叠稳定性测定数据。[https://www.nature.com/articles/s41586-023-06328-6](https://www.nature.com/articles/s41586-023-06328-6)
+[^tsuboyama]: Tsuboyama 等，[《Mega-scale experimental analysis of protein folding stability in biology and design》](https://www.nature.com/articles/s41586-023-06328-6)，Nature 620, 434–444 (2023)，发表版本包含 776,298 条绝对折叠稳定性测定数据。
 
 因此，我认为工程化生物数据作为产品的核心价值，在于以尽可能低的单位成本消除模型的不确定性（Uncertainty Reduction per Dollar），并实实在在地缩短漫长的研发试错周期。
 
@@ -288,7 +288,7 @@ import Ledger from '../../components/daap/Ledger.astro';
 
 在以上几条中，我认为效用定价的商业接受度与跨客户工艺复利的合同边界，是目前最值得持续跟踪的两项。随着行业内更多真实闭环项目进入交付与复购周期，这些问题的答案会在未来两三年内逐步清晰。
 
-[^ginkgo]: Ginkgo Bioworks，《Launching Ginkgo Datapoints: Transforming AI Model Training in Biology》，2024 年 9 月 18 日。收费方式与数据归属为公司官方公开说明。[https://ginkgobioworks.com/2024/09/18/launching-ginkgo-datapoints-ai-model-training](https://ginkgobioworks.com/2024/09/18/launching-ginkgo-datapoints-ai-model-training)
+[^ginkgo]: Ginkgo Bioworks，[《Launching Ginkgo Datapoints: Transforming AI Model Training in Biology》](https://ginkgobioworks.com/2024/09/18/launching-ginkgo-datapoints-ai-model-training)，2024 年 9 月 18 日。收费方式与数据归属为公司官方公开说明。
 
 ## 结语：让生物数据从实验副产品走向核心资产
 
