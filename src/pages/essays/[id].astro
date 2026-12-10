@@ -87,7 +87,7 @@ function formatDate(d: Date) {
             <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
           </div>
 
-          <div class="col-strip reveal">
+          <div class="col-strip">
             <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={`发布于 ${formatDate(essay.data.date)}`}>
               <span>{mm}</span>
               <span>/{dd}</span>
@@ -103,7 +103,7 @@ function formatDate(d: Date) {
             </div>
           </div>
 
-          <div class="feature-title-block reveal">
+          <div class="feature-title-block">
             {essay.data.series && (
               <div class="series-pill">
                 <span class="signal-dot"></span>
@@ -114,7 +114,7 @@ function formatDate(d: Date) {
             {essay.data.subtitle && <p class="feature-dek">{essay.data.subtitle}</p>}
           </div>
 
-          <dl class="essay-meta-bar reveal reveal-d1">
+          <dl class="essay-meta-bar">
             <div class="meta-cell">
               <dt class="mono-label">DATE</dt>
               <dd>{formatDate(essay.data.date)}</dd>
@@ -209,7 +209,7 @@ function formatDate(d: Date) {
               <span class="mono-label">SPECIMEN // {essay.data.idCode}</span>
             </div>
 
-            <div class="col-strip reveal">
+            <div class="col-strip">
               <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={`发布于 ${formatDate(essay.data.date)}`}>
                 <span>{mm}</span>
                 <span>/{dd}</span>
@@ -225,7 +225,7 @@ function formatDate(d: Date) {
               </div>
             </div>
 
-            <div class="essay-title-col reveal reveal-d1">
+            <div class="essay-title-col">
               {essay.data.series && (
                 <div class="series-pill">
                   <span class="signal-dot"></span>
@@ -239,7 +239,7 @@ function formatDate(d: Date) {
         </div>
 
         <div class="lab-shell">
-          <dl class="essay-meta-bar reveal reveal-d1">
+          <dl class="essay-meta-bar">
             <div class="meta-cell">
               <dt class="mono-label">DATE</dt>
               <dd>{formatDate(essay.data.date)}</dd>
