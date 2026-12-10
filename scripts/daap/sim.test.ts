@@ -17,6 +17,7 @@ import {
   makeTerrain,
   predict,
   predictMean,
+  predictMeanGrid,
   product,
   PRODUCT_ANCHORS,
   randomForm,
@@ -25,8 +26,10 @@ import {
   spearman,
   truth,
   viability,
+  type Model,
   type Terrain,
 } from '../../src/lib/daap/sim.ts';
+import { PAD, sampleField } from '../../src/lib/daap/contours.ts';
 
 const report = JSON.parse(readFileSync(new URL('../../src/data/daap/sweep-report.json', import.meta.url), 'utf8'));
 
@@ -241,4 +244,125 @@ test('手动构造未预计算 cos/sin 的 Terrain 字面量仍能正常计算 t
     assert.equal(viability(stripped, x, y), viability(t, x, y));
     assert.equal(truth(stripped, x, y), truth(t, x, y));
   }
+});
+
+test('predictMeanGrid 与 sampleField + predictMean 在 1e-12 内一致（含 pad=0 与极小网格）', () => {
+  const t = makeTerrain(1118);
+  const eng = createEngine(t, 1118);
+  for (let w = 0; w < 3; w++) eng.step(0.4);
+  const m = eng.weeks[3].model;
+  const clampUnit = (v: number) => Math.max(0, Math.min(1, v));
+
+  // 标准 100x75 网格（PAD = 0.06）
+  const ref = sampleField((x, y) => predictMean(m, { x: clampUnit(x), y: clampUnit(y) }), 100, 75);
+  const fast = predictMeanGrid(m, 100, 75, PAD);
+  assert.equal(fast.w, 100);
+  assert.equal(fast.h, 75);
+  assert.equal(fast.values.length, ref.values.length);
+  for (let i = 0; i < ref.values.length; i++) {
+    assert.ok(Math.abs(fast.values[i] - ref.values[i]) <= 1e-12, `idx=${i}: fast=${fast.values[i]} vs ref=${ref.values[i]}`);
+  }
+
+  // pad = 0 与极小网格边界情况
+  for (const [w, h, pad] of [
+    [12, 9, 0],
+    [1, 1, PAD],
+    [2, 2, PAD],
+    [2, 2, 0],
+    [1, 2, 0.2],
+  ] as const) {
+    const grid = predictMeanGrid(m, w, h, pad);
+    assert.equal(grid.values.length, w * h);
+    const span = 1 + 2 * pad;
+    for (let j = 0; j < h; j++) {
+      const y = clampUnit(-pad + ((j + 0.5) / h) * span);
+      for (let i = 0; i < w; i++) {
+        const x = clampUnit(-pad + ((i + 0.5) / w) * span);
+        const expected = predictMean(m, { x, y });
+        const actual = grid.values[j * w + i];
+        assert.ok(Math.abs(actual - expected) <= 1e-12, `${w}x${h} pad=${pad} (${i},${j}): actual=${actual} vs expected=${expected}`);
+      }
+    }
+  }
+});
+
+test('selectBatch 在 share = 0、0.4、1 下选点确定且探索/利用分配正确', () => {
+  const t = makeTerrain(1118);
+  const past = byproduct(t, 24, 1118);
+  const m = fit(past.recorded);
+
+  for (const [share, expectedExplore] of [
+    [0, 0],
+    [0.4, 4],
+    [1, 10],
+  ] as const) {
+    const a = selectBatch(m, 10, share, past.tested, t.tau);
+    const b = selectBatch(m, 10, share, past.tested, t.tau);
+    assert.deepEqual(a, b, `share=${share} 应可复现`);
+    assert.equal(a.length, 10);
+    assert.equal(new Set(a.map((p) => `${p.x}:${p.y}`)).size, 10);
+    assert.equal(a.filter((p) => p.why !== 'exploit').length, expectedExplore);
+    assert.equal(a.filter((p) => p.why === 'exploit').length, 10 - expectedExplore);
+  }
+});
+
+test('fit 在小样本集上正确拟合 Cholesky 因子并满足手动构造 Model 回退', () => {
+  const samples = [
+    { x: 0.15, y: 0.2, v: 0.85, batch: 0 },
+    { x: 0.35, y: 0.45, v: 0.52, batch: 0 },
+    { x: 0.75, y: 0.8, v: 0.12, batch: 0 },
+    { x: 0.85, y: 0.25, v: 0.3, batch: 0 },
+  ];
+  const m = fit(samples, { noise: 0.03 });
+  assert.equal(m.alpha.length, samples.length);
+  assert.equal(m.L.length, samples.length * samples.length);
+  for (const s of samples) {
+    assert.ok(Math.abs(predictMean(m, s) - s.v) < 0.08);
+  }
+
+  // 手动构造不经过 fit WeakMap 缓存的 Model 浅拷贝
+  const manual: Model = {
+    samples: m.samples.slice(),
+    lengthscale: m.lengthscale,
+    mean: m.mean,
+    variance: m.variance,
+    noiseVar: m.noiseVar,
+    L: new Float64Array(m.L),
+    alpha: new Float64Array(m.alpha),
+  };
+
+  const t = makeTerrain(1118);
+  const mask = blindMask(samples);
+  for (const p of [
+    { x: 0.2, y: 0.3 },
+    { x: 0.6, y: 0.6 },
+    { x: 0.9, y: 0.1 },
+  ]) {
+    assert.ok(Math.abs(predictMean(manual, p) - predictMean(m, p)) <= 1e-12);
+    const p1 = predict(manual, p);
+    const p2 = predict(m, p);
+    assert.ok(Math.abs(p1.mu - p2.mu) <= 1e-12);
+    assert.ok(Math.abs(p1.sd - p2.sd) <= 1e-12);
+  }
+  const g1 = predictMeanGrid(manual, 16, 12, PAD);
+  const g2 = predictMeanGrid(m, 16, 12, PAD);
+  assert.deepEqual(g1.values, g2.values);
+  assert.deepEqual(evaluate(t, manual, mask, samples), evaluate(t, m, mask, samples));
+  assert.deepEqual(selectBatch(manual, 6, 0.5, samples, t.tau), selectBatch(m, 6, 0.5, samples, t.tau));
+});
+
+test('createEngine 第 0 周模型在后续 step 追加 recorded 后预测不变', () => {
+  const t = makeTerrain(1118);
+  const eng = createEngine(t, 1118);
+  const w0Model = eng.weeks[0].model;
+  const before = predictMeanGrid(w0Model, 20, 15, PAD).values.slice();
+  const beforePt = predict(w0Model, { x: 0.5, y: 0.5 });
+
+  eng.step(0.4);
+  eng.step(0.4);
+
+  const after = predictMeanGrid(w0Model, 20, 15, PAD).values;
+  const afterPt = predict(w0Model, { x: 0.5, y: 0.5 });
+  assert.deepEqual(after, before);
+  assert.deepEqual(afterPt, beforePt);
 });
