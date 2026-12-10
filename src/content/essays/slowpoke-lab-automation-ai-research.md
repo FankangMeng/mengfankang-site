@@ -15,11 +15,11 @@ coverImage: '/images/essays/slowpoke-lab-automation-ai-research/fig_01.webp'
 
 我与 Tom Ellis 实验室同事以及法国巴斯德研究所同事合作，近期发表于 *ACS Synthetic Biology* 的「Slowpoke（呆呆兽）」共同一作文章，描述了一个在 Opentrons OT-2 和 Flex 平台上实现的 Golden Gate 组装—Colony PCR 自动化流程。
 
-![配图 1](/images/essays/slowpoke-lab-automation-ai-research/fig_01.webp)
+![ACS Synthetic Biology 论文首页：Slowpoke 自动化 Golden Gate 克隆工作流](/images/essays/slowpoke-lab-automation-ai-research/fig_01.webp)
 
 Slowpoke 是一个开源、用户友好且灵活的自动化工作流程，旨在降低实验室自动化的门槛。其可以执行 Golden Gate 组装反应、大肠杆菌（*E. coli*）转化、平板涂布（Plating）以及菌落 PCR（Colony PCR）筛选。为了简化操作，我们开发了一个免费的在线图形用户界面（`slowpoke.streamlit.app`）。用户只需上传 CSV 文件（定义 DNA 部件和组装组合），即可生成机器人所需的协议脚本，无需编写代码。
 
-![配图 2](/images/essays/slowpoke-lab-automation-ai-research/fig_02.webp)
+![Slowpoke 克隆与菌落 PCR 自动化工作流架构图：从 CSV 输入生成 Opentrons 协议并执行反应](/images/essays/slowpoke-lab-automation-ai-research/fig_02.webp)
 
 Slowpoke 的代码和文档在 GitHub 上开源：<https://github.com/Tom-Ellis-Lab/Slowpoke>。任何拥有 Opentrons 设备的实验室都可以使用，其他平台也可以进行调整后整合。这是我在博士期间发表的第 4 篇文章，其他发表文章包括：
 

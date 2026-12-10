@@ -1,6 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPlaceholderAlt } from './figure-alt.mjs';
 
 /**
  * VI 2.0 文内固定元素（画板 05）：把文章当一段序列来排。
@@ -178,13 +179,14 @@ export default function rehypeArticleKit(options = {}) {
         ) {
           node.children = meaningful.map((imgNode) => {
             const alt = String(imgNode.properties?.alt || '').trim();
+            const hasDescriptiveAlt = !isPlaceholderAlt(alt);
             return {
               type: 'element',
               tagName: 'button',
               properties: {
                 type: 'button',
                 className: ['figure-zoom-trigger'],
-                ariaLabel: alt ? `放大查看插图：${alt}` : '放大查看插图',
+                ariaLabel: hasDescriptiveAlt ? `放大查看插图：${alt}` : '放大查看插图',
               },
               children: [imgNode],
             };

@@ -5,6 +5,8 @@
  * on close, and cleanup on Astro ClientRouter transitions.
  */
 
+import { isPlaceholderAlt } from './figure-alt.mjs';
+
 export interface FigureLightboxOptions {
   src: string;
   alt?: string;
@@ -150,7 +152,9 @@ export function openFigureLightbox(options: FigureLightboxOptions): void {
 
   const altText = (options.alt ?? '').trim();
   const captionText = (options.caption ?? '').trim();
-  const headingText = altText || '放大查看插图';
+  const validAlt = !isPlaceholderAlt(altText) ? altText : '';
+  const validCaption = !isPlaceholderAlt(captionText) ? captionText : '';
+  const headingText = validAlt || validCaption || '放大查看插图';
 
   dialog.dataset.mode = 'figure';
   kicker.textContent = 'FIGURE ZOOM';
@@ -162,11 +166,11 @@ export function openFigureLightbox(options: FigureLightboxOptions): void {
 
   const img = document.createElement('img');
   img.src = options.src;
-  img.alt = altText;
+  img.alt = validAlt || validCaption;
   img.className = 'site-lightbox-img';
   figure.appendChild(img);
 
-  if (captionText && captionText !== altText) {
+  if (captionText && captionText !== headingText) {
     const figcaption = document.createElement('figcaption');
     figcaption.className = 'site-lightbox-caption';
     figcaption.textContent = captionText;

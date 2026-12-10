@@ -13,7 +13,7 @@ coverImage: '/images/essays/synthetic-biology-interstellar-exploration/fig_01.we
 
 最近的航天探索领域十分热闹，比如 SpaceX 与 xAI 合并试图在太空建立算力中心，并即将推动星舰 V3 首飞；美国 Artemis II 任务进行 SLS 火箭“湿彩排”，准备执行载人绕月任务；长征十号与“梦舟”飞船都在取得关键进展，推动中国在 2030 年前实现载人登月。全球的目光都被火箭引擎吸引。
 
-![配图 1](/images/essays/synthetic-biology-interstellar-exploration/fig_01.webp)
+![夜间矗立在肯尼迪航天中心 39B 发射台上的 NASA Artemis II SLS 火箭与猎户座飞船](/images/essays/synthetic-biology-interstellar-exploration/fig_01.webp)
 
 *图源：NASA 官网。在佛罗里达州 NASA 肯尼迪航天中心的 39B 发射台上，即将执行载人绕月任务的 NASA Artemis II SLS（太空发射系统）火箭和猎户座飞船。*
 

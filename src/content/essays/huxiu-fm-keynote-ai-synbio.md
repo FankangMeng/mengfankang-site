@@ -15,7 +15,7 @@ coverImage: '/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp'
 
 2025 年 11 月 22 日，2025 年虎嗅 F&M 创新节，涌源合生的联合创始人兼首席科学家、再创丨Regenesis 的创始人孟凡康在主会场发表了《从“生命代码”到“造物新我”：AI 与合成生物学如何重写世界》的主题演讲。以下为演讲全文回顾。
 
-![配图 1](/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp)
+![孟凡康在 2025 虎嗅 F&M 创新节主会场手持话筒发表主题演讲](/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp)
 
 ## 演讲全文
 
@@ -23,7 +23,7 @@ coverImage: '/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp'
 
 此时此刻，我们都置身于一个被“AI 重构一切”的时代。
 
-![配图 2](/images/essays/huxiu-fm-keynote-ai-synbio/fig_02.webp)
+![2025 虎嗅 F&M 创新节主会场全景，大屏展示「人工智能重构一切」与学科网络图谱](/images/essays/huxiu-fm-keynote-ai-synbio/fig_02.webp)
 
 这个词你一定不陌生。
 
@@ -65,7 +65,7 @@ coverImage: '/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp'
 
 所以在很长的一段时间里，我们在生物学上的探索，更像是“盲人摸象”，或者是“炼金术”——充满了试错和运气。
 
-![配图 3](/images/essays/huxiu-fm-keynote-ai-synbio/fig_03.webp)
+![演讲现场照片，大屏展示「生命 2.0：作者时代」与主动编写生命代码的工具](/images/essays/huxiu-fm-keynote-ai-synbio/fig_03.webp)
 
 而现在，我们进入了“生命 2.0”时代。
 
@@ -81,7 +81,7 @@ coverImage: '/images/essays/huxiu-fm-keynote-ai-synbio/fig_01.webp'
 
 这些前沿的生物 AI 模型，开始在拥有几乎无限可能性的 DNA 和蛋白质空间里，设计自然界从未存在过的分子机器。
 
-![配图 4](/images/essays/huxiu-fm-keynote-ai-synbio/fig_04.webp)
+![演讲现场照片，大屏展示「AI，我们的设计大脑」与 AlphaFold 3、Evo 2 等前沿生物模型](/images/essays/huxiu-fm-keynote-ai-synbio/fig_04.webp)
 
 比如新的抗体、新的药物分子、新的基因编辑工具，甚至整个生物本身。
 
@@ -97,7 +97,7 @@ AI 和合成生物学让一场革命正在发生：我们正从“生命代码�
 
 不，并没有那么简单。如果这真的那么容易，为什么我们还没看到满大街的生物黑科技？
 
-![配图 5](/images/essays/huxiu-fm-keynote-ai-synbio/fig_05.webp)
+![演讲现场照片，大屏以红色波浪线标出「Bio+AI 的飞轮，似乎转不起来」](/images/essays/huxiu-fm-keynote-ai-synbio/fig_05.webp)
 
 这里有一个巨大的、被很多人忽视的“死结”。
 
@@ -115,7 +115,7 @@ AI 的核心是数据。高质量的 AI 模型，需要海量、高质量的生�
 
 但是我们在构建这些复杂的 AI 设计的 DNA 上却十分受限，速度难以满足 AI 的迭代需求。
 
-![配图 6](/images/essays/huxiu-fm-keynote-ai-synbio/fig_06.webp)
+![演讲现场照片，大屏以时钟图示呈现「快速 DNA 制造满足 AI 学习闭环」](/images/essays/huxiu-fm-keynote-ai-synbio/fig_06.webp)
 
 在最前沿的生物大模型 Evo 中，我们可以设计接近几十万的单位的 DNA 序列，然后想要在现实世界中验证设计，可能需要好几年！
 
@@ -139,7 +139,7 @@ AI 在很短的周期内可以生成一万个设计，但我们的实验室一�
 
 这正是我和几位伙伴在涌源合生创业的出发点。也许真的不需要所有人都去开发更好的 AI 模型。
 
-![配图 7](/images/essays/huxiu-fm-keynote-ai-synbio/fig_07.webp)
+![演讲现场照片，大屏强调需要海量高质量湿实验数据并在真实世界测试 AI 设计的 DNA](/images/essays/huxiu-fm-keynote-ai-synbio/fig_07.webp)
 
 **我们有时候更需要解决关键瓶颈所在，让生物 + AI 的飞轮转起来。**
 
@@ -173,7 +173,7 @@ AI 在很短的周期内可以生成一万个设计，但我们的实验室一�
 
 我们给它装上全新的雷达，写入全新的逻辑判断语句：`IF` 遇到癌细胞，`THEN` 摧毁，`ELSE` 休眠。
 
-![配图 8](/images/essays/huxiu-fm-keynote-ai-synbio/fig_08.webp)
+![演讲现场照片，大屏以狙击枪配瞄准镜类比 T 细胞结合 CAR 受体构建 CAR-T 细胞疗法](/images/essays/huxiu-fm-keynote-ai-synbio/fig_08.webp)
 
 然后，把这颗被“重编程”后的细胞输回我的体内。
 
@@ -203,7 +203,7 @@ AI 在很短的周期内可以生成一万个设计，但我们的实验室一�
 
 今天，AI 和合成生物学这对组合，正在把我们从“自然的索取者”，转变为“自然的共创者”。
 
-![配图 9](/images/essays/huxiu-fm-keynote-ai-synbio/fig_09.webp)
+![演讲尾声现场照片，孟凡康立于「成为自然的共创者」大屏标语前](/images/essays/huxiu-fm-keynote-ai-synbio/fig_09.webp)
 
 我们不再只是从地球无限制地索取。
 
