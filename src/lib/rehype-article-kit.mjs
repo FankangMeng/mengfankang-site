@@ -2,6 +2,11 @@ import { closeSync, openSync, readSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isPlaceholderAlt } from './figure-alt.mjs';
+import {
+  CLASSIC_ESSAY_SIZES,
+  buildResponsiveImageData,
+  normalizeEssayWebpUrl,
+} from './responsive-images.mjs';
 
 /**
  * VI 2.0 文内固定元素（画板 05）：把文章当一段序列来排。
@@ -103,7 +108,7 @@ function resolvePublicImagePath(src, publicDir) {
   return resolved;
 }
 
-function annotateImages(node, publicDir, cache) {
+function annotateImages(node, publicDir, cache, responsiveOptions) {
   if (!node || typeof node !== 'object') return;
 
   if (node.type === 'element' && node.tagName === 'img') {
@@ -118,13 +123,35 @@ function annotateImages(node, publicDir, cache) {
         if (props.width == null) props.width = dims.width;
         if (props.height == null) props.height = dims.height;
       }
+
+      const cleanEssayUrl = normalizeEssayWebpUrl(props.src);
+      if (cleanEssayUrl) {
+        if (props.dataFullSrc == null && props['data-full-src'] == null) {
+          props.dataFullSrc = cleanEssayUrl;
+        }
+        const hasAuthorSrcset = props.srcSet != null || props.srcset != null;
+        if (!hasAuthorSrcset) {
+          const responsive = buildResponsiveImageData(cleanEssayUrl, {
+            ...responsiveOptions,
+            publicDir,
+            originalWidth: dims?.width,
+            originalHeight: dims?.height,
+          });
+          if (responsive) {
+            props.srcSet = responsive.srcset;
+            if (props.sizes == null) {
+              props.sizes = CLASSIC_ESSAY_SIZES;
+            }
+          }
+        }
+      }
     }
     return;
   }
 
   if (Array.isArray(node.children)) {
     for (const child of node.children) {
-      annotateImages(child, publicDir, cache);
+      annotateImages(child, publicDir, cache, responsiveOptions);
     }
   }
 }
@@ -144,6 +171,15 @@ const span = (className, value) => ({
 export default function rehypeArticleKit(options = {}) {
   const publicDir = options.publicDir ?? DEFAULT_PUBLIC_DIR;
   const cache = options.cache ?? dimensionCache;
+  const responsiveOptions = {
+    manifest:
+      options.manifest !== undefined
+        ? options.manifest
+        : options.publicDir && !options.manifestPath
+          ? null
+          : undefined,
+    manifestPath: options.manifestPath,
+  };
 
   return (tree, file) => {
     const filePath = String(file?.path || file?.history?.[0] || '');
@@ -193,7 +229,7 @@ export default function rehypeArticleKit(options = {}) {
           });
         }
       }
-      annotateImages(node, publicDir, cache);
+      annotateImages(node, publicDir, cache, responsiveOptions);
       out.push(node);
     }
     tree.children = out;

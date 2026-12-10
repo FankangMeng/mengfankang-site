@@ -1,5 +1,10 @@
 ---
 import '../../styles/daap.css';
+import {
+  DAAP_PLATE_DESKTOP_SIZES,
+  DAAP_PLATE_MOBILE_SIZES,
+  buildResponsiveSrcset,
+} from '../../lib/responsive-images.mjs';
 
 interface Props {
   name: string; // public/images/essays/bio-data-as-a-product/<name>.webp 与 <name>-tall.webp
@@ -11,12 +16,31 @@ interface Props {
 }
 const { name, alt, caption, index, wide = [2160, 600], tall = [1080, 560] } = Astro.props;
 const base = '/images/essays/bio-data-as-a-product';
+const tallSrc = `${base}/${name}-tall.webp`;
+const wideSrc = `${base}/${name}.webp`;
+const tallSrcset = buildResponsiveSrcset(tallSrc);
+const wideSrcset = buildResponsiveSrcset(wideSrc);
 ---
 
 <figure class="daap daap-plate daap-wide">
   <picture>
-    <source media="(max-width: 720px)" srcset={`${base}/${name}-tall.webp`} width={tall[0]} height={tall[1]} />
-    <img src={`${base}/${name}.webp`} alt={alt} width={wide[0]} height={wide[1]} loading="lazy" decoding="async" />
+    <source
+      media="(max-width: 720px)"
+      srcset={tallSrcset ?? tallSrc}
+      sizes={tallSrcset ? DAAP_PLATE_MOBILE_SIZES : undefined}
+      width={tall[0]}
+      height={tall[1]}
+    />
+    <img
+      src={wideSrc}
+      srcset={wideSrcset ?? undefined}
+      sizes={wideSrcset ? DAAP_PLATE_DESKTOP_SIZES : undefined}
+      alt={alt}
+      width={wide[0]}
+      height={wide[1]}
+      loading="lazy"
+      decoding="async"
+    />
   </picture>
   <figcaption class="daap-plate__cap">
     {index && <span class="daap-n">{index}</span>}
