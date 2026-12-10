@@ -15,6 +15,7 @@ import sharp from 'sharp';
 import {
   DEFAULT_MANIFEST_PATH,
   DEFAULT_PUBLIC_DIR,
+  DEFAULT_ROOT_DIR,
   ESSAYS_URL_PREFIX,
   RESPONSIVE_WIDTHS,
   VARIANTS_SUBDIR,
@@ -254,6 +255,9 @@ export async function generateResponsiveImages(options = {}) {
 async function main() {
   const start = Date.now();
   const result = await generateResponsiveImages();
+  if (result.encodedVariants > 0 || result.prunedVariants > 0) {
+    rmSync(join(DEFAULT_ROOT_DIR, 'node_modules', '.astro', 'data-store.json'), { force: true });
+  }
   const elapsedMs = Date.now() - start;
   console.log(
     `[images:responsive] OK (${result.totalSources} source WebPs, ${result.encodedVariants} variants encoded, ${result.cachedSources} cached, ${result.skippedSmallSources} <= ${RESPONSIVE_WIDTHS[0]}px skipped, ${result.prunedVariants} stale pruned in ${elapsedMs}ms).`,
