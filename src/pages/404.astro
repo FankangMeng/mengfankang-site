@@ -8,6 +8,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="mono-label" style="color:var(--signal);margin-bottom:0.85rem;">
         ● STATUS 404 // NOT FOUND
       </div>
+      <!-- 字格：上下两行乱跳，中间一行逐格落定成「再创 REGENESIS」，像一段找不到的序列重新被读出来 -->
+      <rg-chargrid class="nf-grid" aria-hidden="true"></rg-chargrid>
       <h1 style="margin:0 0 1rem;font-family:var(--font-serif);font-size:clamp(2rem,4vw,3rem);line-height:1.2;">
         页面不存在或已迁移
       </h1>
@@ -21,3 +23,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .nf-grid {
+    display: block;
+    width: 100%;
+    margin: 0.4rem 0 2.4rem;
+    color: var(--ink-primary);
+  }
+</style>

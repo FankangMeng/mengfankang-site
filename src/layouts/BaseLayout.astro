@@ -7,6 +7,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import LightboxDialog from '../components/LightboxDialog.astro';
+import HeaderCollapse from '../components/brand/HeaderCollapse.astro';
 import { serializeJsonLd } from '../lib/json-ld';
 import '../styles/global.css';
 
@@ -142,11 +143,8 @@ const jsonLd =
     <header class="site-header">
       <div class="lab-shell header-inner">
         <a href="/" class="brand-lockup">
-          <picture>
-            <source media="(max-width: 640px)" srcset="/brand/regenesis-L1-primary-solid-ink.svg" width="133" height="26" />
-            <img class="brand-logo" src="/brand/regenesis-L2-bilingual-small-ink.svg" alt="再创丨REGENESIS" width="200" height="30" />
-          </picture>
-          <span class="brand-sub">孟凡康 · SYNTHETIC BIOLOGY × AI × SPACE</span>
+          <HeaderCollapse />
+          <span class="brand-sub">再创 · 孟凡康 · SYNTHETIC BIOLOGY × AI × SPACE</span>
           <span class="sr-only">（首页）</span>
         </a>
 
@@ -176,14 +174,18 @@ const jsonLd =
       <div class="lab-shell">
         <div class="footer-grid">
           <div class="footer-cell">
-            <img
-              class="footer-logo"
-              src="/brand/regenesis-L2-bilingual-small-ink.svg"
-              alt="再创丨REGENESIS"
-              width="226"
-              height="34"
-              loading="lazy"
-            />
+            <div class="footer-logo-wrap">
+              <img
+                class="footer-logo"
+                src="/brand/regenesis-L2-bilingual-small-ink.svg"
+                alt="再创丨REGENESIS"
+                width="226"
+                height="34"
+                loading="lazy"
+              />
+              <!-- 页脚进入视口时按笔画写出双语组合；动效脚本没加载时显示上面的静态图 -->
+              <rg-lockup class="footer-lockup" layout="bilingual" aria-label="再创丨REGENESIS"></rg-lockup>
+            </div>
             <p style="margin:0;max-width:38ch;font-size:0.9rem;color:var(--ink-secondary);line-height:1.75;">
               机器，正在生物化；而生物，正在工程化。<br />
               记录合成生物学、人工智能与深空生命工程的长期思考。
@@ -263,6 +265,14 @@ const jsonLd =
       }
       initQrLightbox();
       document.addEventListener('astro:page-load', initQrLightbox);
+
+      // REGENESIS 动态组件（rg-*）按需加载：页面上有这些标签时才下载 regenesis-motion.js
+      const RG_TAGS = 'rg-lockup, rg-tagline, rg-chargrid, rg-mark, rg-wordmark, rg-zh, rg-loader, rg-code, rg-scramble';
+      function loadMotionKit() {
+        if (!document.querySelector(RG_TAGS)) return;
+        import('../lib/brand/regenesis-motion.js');
+      }
+      document.addEventListener('astro:page-load', loadMotionKit);
     </script>
   </body>
 </html>

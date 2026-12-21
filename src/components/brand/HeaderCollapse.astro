@@ -1,0 +1,124 @@
+---
+/**
+ * 页眉标志：顶部显示 REGENESIS 文字标志（GENE 空心），向下滚动后收拢成标志（参考 Anthropic 页眉 ANTHROPIC → A\）。
+ * 服务端先画好完整文字标志（p = 0），脚本 src/lib/brand/collapse.ts 接管后才会动；没有 JS 时就是一枚静态文字标志。
+ * 路径与 public/brand 下的文字标志、regenesis-motion.js 的 WM_S / WM_H 一致。
+ */
+import { CLIP_X, DOT } from '../../lib/brand/collapse';
+
+const SOLID_TRAIN = [
+  'M 159.5 0 H 103.5 V 100 H 161.5 M 103.5 47 H 151.5',
+  'M 651.5 16 C 643.5 0.5 631.5 -1.5 623.5 -1.5 C 605.5 -1.5 595.5 10 595.5 25 C 595.5 42 611.5 47 623.5 50 C 637.5 53 653.5 58 653.5 75 C 653.5 90 641.5 101.5 623.5 101.5 C 613.5 101.5 599.5 97.5 593.5 84',
+  'M 693.5 0 V 100',
+  'M 791.5 16 C 783.5 0.5 771.5 -1.5 763.5 -1.5 C 745.5 -1.5 735.5 10 735.5 25 C 735.5 42 751.5 47 763.5 50 C 777.5 53 793.5 58 793.5 75 C 793.5 90 781.5 101.5 763.5 101.5 C 753.5 101.5 739.5 97.5 733.5 84',
+];
+const GENE =
+  'M 285.8 18.6 A 50 47.75 0 1 0 247.5 97.0 H 437.5 V 3.0 L 497.5 97.0 V 3.0 H 553.5 M 265.5 55 H 297.5 V 97.0 M 397.5 3.0 H 341.5 V 97.0 M 341.5 47 H 389.5 M 497.5 47 H 545.5 M 497.5 97.0 H 555.5';
+// R 写成一笔：竖、横、碗、回到竖笔，再沿横向出腿，与收拢动画的起始形状一致
+const R_LINE = 'M 0 100 V 0 H 38 A 23.5 23.5 0 0 1 38 47 H 0 H 30 L 62 100';
+---
+
+<svg
+  class="rgc"
+  data-rgc-header
+  viewBox="-12 -47 857 174"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role="img"
+  aria-label="再创丨REGENESIS"
+>
+  <defs>
+    <clipPath id="rgc-hdr-c" clipPathUnits="userSpaceOnUse">
+      <rect x={CLIP_X} y="-100" width="2000" height="300"></rect>
+    </clipPath>
+    <mask id="rgc-hdr-m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="300">
+      <rect x="-100" y="-100" width="1100" height="300" fill="#fff"></rect>
+      <path d={GENE} stroke="#000" stroke-width="10"></path>
+    </mask>
+  </defs>
+  <g clip-path="url(#rgc-hdr-c)">
+    <g data-rgc-train stroke="currentColor">
+      {SOLID_TRAIN.map((d) => <path d={d} stroke-width="20"></path>)}
+      <g mask="url(#rgc-hdr-m)"><path d={GENE} stroke-width="26"></path></g>
+    </g>
+  </g>
+  <path data-rgc-line d={R_LINE} stroke="currentColor" stroke-width="20"></path>
+  <circle data-rgc-dot cx={DOT.x.toFixed(2)} cy={DOT.y.toFixed(2)} r="0" fill="var(--signal, #e7141b)"></circle>
+</svg>
+
+<script>
+  import { Collapse } from '../../lib/brand/collapse';
+
+  const COLLAPSE_AT = 72; // 向下滚过这个距离收拢
+  const EXPAND_AT = 24; // 回到这个距离以内展开（两档阈值，避免在临界处来回抖）
+
+  let cleanup: (() => void) | null = null;
+
+  function init() {
+    cleanup?.();
+    cleanup = null;
+    const svg = document.querySelector<SVGSVGElement>('[data-rgc-header]');
+    const header = svg?.closest<HTMLElement>('.site-header');
+    const link = svg?.closest<HTMLElement>('a');
+    if (!svg || !header || !link) return;
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const c = new Collapse(svg, 1000);
+    let compact = window.scrollY > COLLAPSE_AT;
+    let peek = false;
+    c.set(compact ? 1 : 0);
+    header.classList.toggle('is-compact', compact);
+
+    const dur = () => (reduce.matches ? 0 : undefined);
+    const apply = () => {
+      header.classList.toggle('is-compact', compact);
+      c.to(compact && !peek ? 1 : 0, dur());
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        if (!compact && y > COLLAPSE_AT) {
+          compact = true;
+          apply();
+        } else if (compact && y < EXPAND_AT) {
+          compact = false;
+          apply();
+        }
+      });
+    };
+    // 收拢后，鼠标悬停或键盘聚焦到标志上时临时展开成文字标志
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const open = () => {
+      if (!fine.matches && !link.matches(':focus-visible')) return;
+      peek = true;
+      if (compact) c.to(0, reduce.matches ? 0 : 700);
+    };
+    const close = () => {
+      if (!peek) return;
+      peek = false;
+      if (compact) c.to(1, reduce.matches ? 0 : 700);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    link.addEventListener('mouseenter', open);
+    link.addEventListener('mouseleave', close);
+    link.addEventListener('focus', open);
+    link.addEventListener('blur', close);
+    cleanup = () => {
+      c.stop();
+      window.removeEventListener('scroll', onScroll);
+      link.removeEventListener('mouseenter', open);
+      link.removeEventListener('mouseleave', close);
+      link.removeEventListener('focus', open);
+      link.removeEventListener('blur', close);
+    };
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

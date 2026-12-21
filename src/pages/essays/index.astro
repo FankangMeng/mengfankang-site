@@ -46,7 +46,7 @@ function formatDate(d: Date) {
           const col = columnOf(cat);
           const count = allEssays.filter((e) => e.data.category === cat).length;
           return (
-            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} aria-pressed="false">
+            <button type="button" class={`column-card col-theme-${col.theme}`} data-column={cat} data-glyph-live aria-pressed="false">
               <span class="column-card-mark" aria-hidden="true"><CategoryGlyph category={cat} size={246} /></span>
               <span class="column-card-body">
                 <span class="mono-label column-card-en">{col.en}</span>
