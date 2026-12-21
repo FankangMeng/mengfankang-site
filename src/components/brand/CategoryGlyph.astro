@@ -34,7 +34,7 @@ const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
   fill="none"
 >
   {v === 'signal' && (
-    <g stroke-width="9" stroke-dasharray="18 14" style="stroke: var(--glyph-accent, #e7141b)">
+    <g class="cg-rings" stroke-width="9" stroke-dasharray="18 14" style="stroke: var(--glyph-accent, #e7141b)">
       <circle cx="96" cy="232" r="70" />
       <circle cx="96" cy="232" r="108" />
     </g>
@@ -49,7 +49,7 @@ const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
         <path d={D} stroke="#000" stroke-width="26" stroke-linecap="round" />
       </mask>
       <path d={D} stroke="currentColor" stroke-width="46" stroke-linecap="round" mask={`url(#${uid})`} />
-      <path d={D} stroke="currentColor" stroke-width="26" stroke-dasharray="7 13" />
+      <path class="cg-rungs" d={D} stroke="currentColor" stroke-width="26" stroke-dasharray="7 13" />
     </>
   )}
   {v === 'neural' && (
@@ -63,13 +63,13 @@ const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
       <g stroke="currentColor" stroke-width="12" style="fill: var(--glyph-bg, #efefe9)">
         {NODES.map(([cx, cy]) => <circle cx={cx} cy={cy} r="22" />)}
       </g>
-      <circle cx="20" cy="70" r="26" fill="#2b5ce6" />
+      <circle class="cg-pulse" cx="20" cy="70" r="26" fill="#2b5ce6" />
     </>
   )}
   {v === 'peptide' && (
     <>
-      <path d={D} stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-dasharray="0 52" />
-      <path d={D} stroke-width="40" stroke-linecap="round" stroke-dasharray="0 260" stroke-dashoffset="-156" style="stroke: var(--glyph-accent, #e7141b)" />
+      <path class="cg-beads" d={D} stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-dasharray="0 52" />
+      <path class="cg-bead-red" d={D} stroke-width="40" stroke-linecap="round" stroke-dasharray="0 260" stroke-dashoffset="-156" style="stroke: var(--glyph-accent, #e7141b)" />
     </>
   )}
   {v === 'signal' && (
@@ -77,7 +77,7 @@ const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
       <circle cx="96" cy="232" r="34" stroke-width="12" style={`${ACCENT}; stroke: var(--glyph-bg, #efefe9)`} />
     </>
   )}
-  {v !== 'neural' && v !== 'signal' && <circle cx="-20" cy="30" r="22" style={ACCENT} />}
+  {v !== 'neural' && v !== 'signal' && <circle class="cg-pulse" cx="-20" cy="30" r="22" style={ACCENT} />}
 </svg>
 
 <style>
@@ -85,5 +85,57 @@ const ACCENT = 'fill: var(--glyph-accent, #e7141b)';
     flex-shrink: 0;
     vertical-align: -0.15em;
     overflow: visible;
+  }
+
+  /* 活体标志：放在带 data-glyph-live 的容器里时，悬停 / 聚焦让这条线"活"起来
+     （双链的横档流动、串珠沿链移动、信号圈转动、起点呼吸），与 regenesis-motion.js 的 rg-mark 一致 */
+  .cg-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  :global([data-glyph-live]:hover) .cg-rungs,
+  :global([data-glyph-live]:focus-visible) .cg-rungs {
+    animation: cg-rungs 0.8s linear infinite;
+  }
+  :global([data-glyph-live]:hover) .cg-beads,
+  :global([data-glyph-live]:focus-visible) .cg-beads {
+    animation: cg-beads 1s linear infinite;
+  }
+  :global([data-glyph-live]:hover) .cg-bead-red,
+  :global([data-glyph-live]:focus-visible) .cg-bead-red {
+    animation: cg-bead-red 5s linear infinite;
+  }
+  :global([data-glyph-live]:hover) .cg-rings,
+  :global([data-glyph-live]:focus-visible) .cg-rings {
+    animation: cg-rings 1.4s linear infinite;
+  }
+  :global([data-glyph-live]:hover) .cg-pulse,
+  :global([data-glyph-live]:focus-visible) .cg-pulse {
+    animation: cg-pulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  @keyframes cg-rungs {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes cg-beads {
+    to { stroke-dashoffset: -52; }
+  }
+  @keyframes cg-bead-red {
+    from { stroke-dashoffset: -156; }
+    to { stroke-dashoffset: -416; }
+  }
+  @keyframes cg-rings {
+    to { stroke-dashoffset: -64; }
+  }
+  @keyframes cg-pulse {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.18); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cg-rungs, .cg-beads, .cg-bead-red, .cg-rings, .cg-pulse {
+      animation: none !important;
+    }
   }
 </style>

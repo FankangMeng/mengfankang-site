@@ -53,6 +53,9 @@ function formatDate(d: Date) {
             而生物，<span class="hero-highlight">正在工程化。</span>
           </h1>
 
+          <!-- 主视觉：一条线从电路走线（蓝点 = 机器）长成双螺旋（红点 = 生物），与上面的标语对应 -->
+          <rg-tagline class="hero-kv" aria-hidden="true"></rg-tagline>
+
           <p class="hero-lead">
             帝国理工学院生物工程博士，「再创丨Regenesis」创办者与主编，现为涌源合生联合创始人兼首席科学家。长期记录合成生物学、人工智能与深空生命工程的深度思考与一线观察。
           </p>
@@ -387,6 +390,14 @@ function formatDate(d: Date) {
     bottom: 0.08em;
     height: 4px;
     background: var(--signal);
+  }
+
+  .hero-kv {
+    display: block;
+    width: min(100%, 560px);
+    aspect-ratio: 1300 / 220;
+    margin: 1.6rem 0 0;
+    color: var(--ink-primary);
   }
 
   .hero-lead {
