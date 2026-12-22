@@ -1,0 +1,580 @@
+---
+/**
+ * 基因线路沙盒（网站嵌入式版本）：
+ * 与演讲现场离线 Widget #1 保持一致的三套场景（Hello World / 单抗原 CAR-T / SynNotch AND 逻辑门）与生物噪音开关。
+ */
+---
+
+<figure class="ig-widget" data-ig-circuit aria-label="DNA 逻辑线路与 CAR-T 逻辑门交互模拟器">
+  <div class="ig-w-head">
+    <div>
+      <div class="ig-w-kicker">INTERACTIVE 01 // GENETIC CIRCUIT SANDBOX</div>
+      <div class="ig-w-title">DNA 代码编译器：从 Hello World 到 CAR-T 防误杀逻辑门</div>
+    </div>
+    <span class="ig-w-badge" data-chassis>CHASSIS: E. coli K-12</span>
+  </div>
+
+  <div class="ig-w-tabs" role="tablist" aria-label="线路模式切换">
+    <button type="button" class="ig-tab is-active" data-mode="hello" role="tab" aria-selected="true">
+      01 · Hello World (IPTG → GFP)
+    </button>
+    <button type="button" class="ig-tab" data-mode="cart_single" role="tab" aria-selected="false">
+      02 · 单抗原 CAR-T (IF A)
+    </button>
+    <button type="button" class="ig-tab" data-mode="cart_and" role="tab" aria-selected="false">
+      03 · 双输入 AND 门 CAR-T (A ∧ B)
+    </button>
+  </div>
+
+  <div class="ig-w-grid">
+    <div class="ig-col">
+      <div class="ig-note" data-scenario></div>
+      <pre class="ig-code" data-code></pre>
+      <div class="ig-sbol">
+        <div class="ig-sbol-meta">
+          <span>SBOL 基因线路结构</span>
+          <span data-circuit-tag>4 PARTS · 1,180 bp</span>
+        </div>
+        <svg class="ig-sbol-svg" data-sbol viewBox="0 0 640 132" role="img" aria-label="基因线路 SBOL 示意图"></svg>
+      </div>
+
+      <div class="ig-btn-grid">
+        <button type="button" class="ig-toggle is-on" data-in-a>
+          <span data-in-a-label>化学信号 IPTG</span>
+          <strong data-in-a-state>ON</strong>
+        </button>
+        <button type="button" class="ig-toggle" data-in-b>
+          <span data-in-b-label>邻近健康组织</span>
+          <strong data-in-b-state>N/A</strong>
+        </button>
+      </div>
+
+      <div class="ig-action-row">
+        <button type="button" class="ig-btn-primary" data-run>▶ 运行模拟</button>
+        <button type="button" class="ig-toggle ig-toggle--warn" data-noise>
+          <span>生物噪音与泄露</span>
+          <strong data-noise-state>OFF</strong>
+        </button>
+      </div>
+    </div>
+
+    <div class="ig-col">
+      <div class="ig-viewport">
+        <div class="ig-vp-tag" data-overlay>FLUORESCENCE · 488nm GFP</div>
+        <svg class="ig-sim-svg" data-sim viewBox="0 0 720 420" role="img" aria-label="细胞响应可视化模拟"></svg>
+      </div>
+      <div class="ig-metrics">
+        <div class="ig-kpi">
+          <span class="ig-kpi-l" data-k1-l>GFP 平均荧光</span>
+          <strong class="ig-kpi-v" data-k1-v>0%</strong>
+        </div>
+        <div class="ig-kpi">
+          <span class="ig-kpi-l" data-k2-l>激活比例</span>
+          <strong class="ig-kpi-v" data-k2-v>0 / 36</strong>
+        </div>
+        <div class="ig-kpi">
+          <span class="ig-kpi-l" data-k3-l>泄露 / 评估</span>
+          <strong class="ig-kpi-v" data-k3-v>0%</strong>
+        </div>
+      </div>
+      <div class="ig-verdict" data-verdict></div>
+    </div>
+  </div>
+
+  <figcaption class="ig-foot">
+    <details class="ig-details">
+      <summary>模型设定与生物学边界说明</summary>
+      <p>
+        本沙盒用于直观展示合成生物学中的“逻辑抽象—基因元件—细胞响应”映射关系。场景 01 对应经典大肠杆菌 <code>pLac–RBS–sfGFP</code> 诱导表达开关；场景 02 与 03 参照 Wendell Lim 实验室（<em>Cell</em>, 2016）的 SynNotch → CAR 双抗原识别思路。开启“生物噪音与泄露”后，模拟计入了真实湿实验中常见的单细胞表达异质性、启动子本底泄露及偶发功能丢失，数值为教学示意而非特定临床试验统计结果。
+      </p>
+    </details>
+  </figcaption>
+</figure>
+
+<script>
+  import { mountAll } from '../../lib/daap/mount.ts';
+
+  function seededRand(seed: number) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+
+  mountAll('[data-ig-circuit]', (root, signal) => {
+    type Mode = 'hello' | 'cart_single' | 'cart_and';
+    const state = { mode: 'hello' as Mode, inputA: true, inputB: true, noise: false, hasRun: true };
+
+    const q = <T extends HTMLElement | SVGElement>(sel: string) => root.querySelector<T>(sel)!;
+    const MODES: Record<Mode, {
+      chassis: string; overlay: string; scenario: string; code: string;
+      circuitTag: string; inALabel: string; inBLabel: string; inBDisabled: boolean;
+    }> = {
+      hello: {
+        chassis: 'CHASSIS: E. coli K-12',
+        overlay: '488nm GFP CHANNEL',
+        scenario: '用 4 个标准化 DNA 元件拼出生命界的 Hello World：当培养基出现化学诱导剂 <b>IPTG</b>，大肠杆菌激活绿色荧光蛋白 <b>sfGFP</b>。',
+        code: `# Environment: E. coli K-12\nif IPTG == True:\n    express("sfGFP")\nelse:\n    return 0  # LacI 阻遏启动子`,
+        circuitTag: '4 PARTS · 1,180 bp',
+        inALabel: '诱导剂 IPTG',
+        inBLabel: '第二输入（未接入）',
+        inBDisabled: true,
+      },
+      cart_single: {
+        chassis: 'CHASSIS: Primary T-Cell',
+        overlay: 'CO-CULTURE · SINGLE CAR',
+        scenario: '肿瘤细胞同时带 <b>抗原 A + 抗原 B</b>，附近健康组织只带 <b>抗原 A</b>。若只写单条件 <code>if A: kill()</code>，点击运行看后果。',
+        code: `# Single-Antigen CAR-T (单输入开关)\nif cell.has("Antigen_A"):\n    eliminate(cell)  # 无法区分健康 A+ 细胞`,
+        circuitTag: 'SINGLE CAR · 2.4 kb',
+        inALabel: '肿瘤病灶 (A+ B+)',
+        inBLabel: '健康组织 (A+ B-)',
+        inBDisabled: false,
+      },
+      cart_and: {
+        chassis: 'CHASSIS: SynNotch → CAR T',
+        overlay: 'DUAL-ANTIGEN AND GATE',
+        scenario: '升级为双输入 <b>AND 逻辑门</b>：先由 SynNotch 识别抗原 A 释放转录因子，临时合成抗 B 受体；仅当 <b>A 与 B 同时出现</b>才执行清除。',
+        code: `# Biological AND Gate (SynNotch -> CAR)\nif cell.has("Antigen_A") and cell.has("Antigen_B"):\n    express("anti-B_CAR") -> eliminate(cell)\nelse:\n    stand_down()`,
+        circuitTag: '2-MODULE CASCADE · 5.8 kb',
+        inALabel: '肿瘤病灶 (A+ B+)',
+        inBLabel: '健康组织 (A+ B-)',
+        inBDisabled: false,
+      },
+    };
+
+    const renderSBOL = () => {
+      const svg = q<SVGSVGElement>('[data-sbol]');
+      if (state.mode === 'hello') {
+        const col = state.inputA ? '#16a34a' : '#0d0b0b';
+        svg.innerHTML = `
+          <line x1="24" y1="82" x2="616" y2="82" stroke="#0d0b0b" stroke-width="3" />
+          <path d="M 66 82 L 66 40 L 118 40" fill="none" stroke="${col}" stroke-width="3.5" />
+          <polygon points="118,32 134,40 118,48" fill="${col}" />
+          <text x="94" y="110" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">pLac</text>
+          <path d="M 190 82 A 20 20 0 0 1 230 82 Z" fill="#2563eb" stroke="#0d0b0b" stroke-width="2" />
+          <text x="210" y="110" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">RBS</text>
+          <polygon points="280,60 434,60 462,82 434,104 280,104" fill="${state.inputA ? '#4ade80' : '#d6d3cb'}" stroke="#0d0b0b" stroke-width="2.5" />
+          <text x="364" y="87" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700">sfGFP</text>
+          <line x1="538" y1="82" x2="538" y2="42" stroke="#0d0b0b" stroke-width="4" />
+          <line x1="514" y1="42" x2="562" y2="42" stroke="#0d0b0b" stroke-width="5" />
+          <text x="538" y="110" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">Term</text>
+        `;
+      } else if (state.mode === 'cart_single') {
+        svg.innerHTML = `
+          <line x1="24" y1="74" x2="616" y2="74" stroke="#0d0b0b" stroke-width="3" />
+          <path d="M 62 74 L 62 34 L 112 34" fill="none" stroke="#e7141b" stroke-width="3.5" />
+          <polygon points="112,26 128,34 112,42" fill="#e7141b" />
+          <text x="90" y="104" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">pEF1α</text>
+          <polygon points="170,50 390,50 418,74 390,98 170,98" fill="#fca5a5" stroke="#e7141b" stroke-width="2.5" />
+          <text x="288" y="79" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#7f1d1d">anti-A CAR</text>
+          <rect x="446" y="50" width="148" height="48" rx="3" fill="#e7141b" />
+          <text x="520" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">见 A 即清除</text>
+        `;
+      } else {
+        svg.innerHTML = `
+          <line x1="18" y1="68" x2="290" y2="68" stroke="#0d0b0b" stroke-width="2.5" />
+          <path d="M 36 68 L 36 34 L 74 34" fill="none" stroke="#2563eb" stroke-width="3" />
+          <polygon points="74,27 88,34 74,41" fill="#2563eb" />
+          <polygon points="96,48 242,48 262,68 242,88 96,88" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
+          <text x="174" y="73" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#1e3a8a">SynNotch(A)</text>
+          <path d="M 270 68 C 296 20, 330 20, 354 34" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5 3" />
+          <rect x="284" y="6" width="58" height="20" rx="10" fill="#16a34a" />
+          <text x="313" y="20" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#fff">AND</text>
+          <line x1="336" y1="68" x2="622" y2="68" stroke="#0d0b0b" stroke-width="2.5" />
+          <path d="M 360 68 L 360 34 L 400 34" fill="none" stroke="#16a34a" stroke-width="3" />
+          <polygon points="400,27 414,34 400,41" fill="#16a34a" />
+          <polygon points="424,48 584,48 606,68 584,88 424,88" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.5" />
+          <text x="510" y="73" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#14532d">anti-B CAR</text>
+          <text x="155" y="114" text-anchor="middle" font-size="12" fill="#1e3a8a">① 识别抗原 A</text>
+          <text x="488" y="114" text-anchor="middle" font-size="12" fill="#14532d">② 见 B 才激活清除</text>
+        `;
+      }
+    };
+
+    const renderSim = () => {
+      const svg = q<SVGSVGElement>('[data-sim]');
+      const verdict = q('[data-verdict]');
+      const rand = seededRand(state.mode === 'hello' ? 42 : state.mode === 'cart_single' ? 108 : 2027);
+
+      if (state.mode === 'hello') {
+        const on = state.inputA;
+        const noisy = state.noise;
+        let active = 0;
+        let sum = 0;
+        let html = `<rect width="720" height="420" fill="#0d1117" /><circle cx="360" cy="210" r="180" fill="none" stroke="rgba(239,239,233,0.16)" stroke-width="2" />`;
+        for (let i = 0; i < 36; i++) {
+          const ang = (i / 36) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+          const ring = (i % 3 === 0) ? 55 + rand() * 34 : (i % 3 === 1) ? 95 + rand() * 42 : 132 + rand() * 32;
+          const cx = 360 + Math.cos(ang) * ring;
+          const cy = 210 + Math.sin(ang) * ring;
+          const rot = Math.round(rand() * 180);
+          let flu = on ? (noisy ? Math.max(0.15, Math.min(1, 0.72 + (rand() - 0.45) * 0.65)) : 0.96) : (noisy ? (rand() < 0.25 ? 0.16 + rand() * 0.12 : 0.05) : 0);
+          if (on && noisy && rand() < 0.08) flu = 0.06;
+          if (flu >= 0.3) active++;
+          sum += flu;
+          const fill = flu > 0.25 ? `rgba(74,222,128,${0.28 + flu * 0.72})` : flu > 0.08 ? `rgba(74,222,128,${flu * 1.4})` : 'rgba(148,163,184,0.28)';
+          const stroke = flu > 0.25 ? '#86efac' : 'rgba(203,213,225,0.45)';
+          html += `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot})"><rect x="-15" y="-6.5" width="30" height="13" rx="6.5" fill="${fill}" stroke="${stroke}" stroke-width="1.3" /></g>`;
+        }
+        svg.innerHTML = html;
+        q('[data-k1-l]').textContent = 'GFP 平均荧光';
+        q('[data-k1-v]').textContent = `${Math.round((sum / 36) * 100)}%`;
+        q('[data-k2-l]').textContent = '亮起细胞数';
+        q('[data-k2-v]').textContent = `${active} / 36`;
+        q('[data-k3-l]').textContent = '本底泄露/波动';
+        q('[data-k3-v]').textContent = noisy ? (on ? '14%' : '9%') : '0%';
+        verdict.className = `ig-verdict ${on ? 'is-good' : ''}`;
+        verdict.innerHTML = noisy
+          ? (on ? '真实大肠杆菌即使基因完全一致，单细胞荧光也会波动并出现偶发失活——这就是为什么生物电路必须配合定量表征与 DBTL 迭代。' : '未加 IPTG 时启动子依然有微弱本底泄露（Leakiness），工程设计必须提前测出开关动态范围。')
+          : (on ? 'IPTG 解除 LacI 阻遏，RNA 聚合酶顺利读取 sfGFP，菌群点亮稳定绿色荧光。' : 'IPTG 关闭，LacI 蛋白锁死启动子。试试点开 IPTG 或切换“生物噪音”。');
+        return;
+      }
+
+      const isSingle = state.mode === 'cart_single';
+      const showT = state.inputA;
+      const showH = state.inputB;
+      const ran = state.hasRun;
+      const noisy = state.noise;
+      const tumors = Array.from({ length: 12 }, (_, i) => ({
+        x: 112 + (i % 4) * 62 + (rand() - 0.5) * 18,
+        y: 116 + Math.floor(i / 4) * 94 + (rand() - 0.5) * 20,
+        r: 22 + rand() * 5,
+        killed: ran && showT && (noisy ? rand() > 0.08 : true),
+      }));
+      const healthies = Array.from({ length: 18 }, (_, i) => ({
+        x: 424 + (i % 3) * 86 + (rand() - 0.5) * 16,
+        y: 92 + Math.floor(i / 3) * 52 + (rand() - 0.5) * 10,
+        r: 19,
+        killed: ran && showH && (isSingle ? rand() > 0.14 : (noisy ? rand() < 0.09 : false)),
+      }));
+      const tKills = tumors.filter((c) => c.killed).length;
+      const hKills = healthies.filter((c) => c.killed).length;
+      const tRate = showT ? Math.round((tKills / tumors.length) * 100) : 0;
+      const hRate = showH ? Math.round((hKills / healthies.length) * 100) : 0;
+
+      let html = `
+        <rect width="720" height="420" fill="#0d1117" />
+        <rect x="30" y="46" width="322" height="342" rx="6" fill="rgba(231,20,27,0.06)" stroke="rgba(231,20,27,0.36)" stroke-dasharray="6 4" />
+        <text x="46" y="70" font-family="monospace" font-size="13" font-weight="700" fill="#fca5a5">TUMOR [A+ B+]</text>
+        <rect x="370" y="46" width="320" height="342" rx="6" fill="rgba(96,165,250,0.06)" stroke="rgba(96,165,250,0.34)" stroke-dasharray="6 4" />
+        <text x="386" y="70" font-family="monospace" font-size="13" font-weight="700" fill="#93c5fd">HEALTHY [A+ B-]</text>
+      `;
+      if (showT) {
+        tumors.forEach((c) => {
+          html += c.killed
+            ? `<g opacity="0.55"><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.r.toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 4" /><line x1="${(c.x - 8).toFixed(1)}" y1="${(c.y - 8).toFixed(1)}" x2="${(c.x + 8).toFixed(1)}" y2="${(c.y + 8).toFixed(1)}" stroke="#ef4444" stroke-width="2.5" /><line x1="${(c.x + 8).toFixed(1)}" y1="${(c.y - 8).toFixed(1)}" x2="${(c.x - 8).toFixed(1)}" y2="${(c.y + 8).toFixed(1)}" stroke="#ef4444" stroke-width="2.5" /></g>`
+            : `<g><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.r.toFixed(1)}" fill="rgba(231,20,27,0.32)" stroke="#e7141b" stroke-width="2.2" /><text x="${c.x.toFixed(1)}" y="${(c.y + 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#fff">A+B+</text></g>`;
+        });
+      }
+      if (showH) {
+        healthies.forEach((c) => {
+          html += c.killed
+            ? `<g><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.r}" fill="rgba(231,20,27,0.32)" stroke="#e7141b" stroke-width="2.2" stroke-dasharray="4 3" /><text x="${c.x.toFixed(1)}" y="${(c.y + 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#fecaca">误杀</text></g>`
+            : `<g><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.r}" fill="rgba(96,165,250,0.22)" stroke="#60a5fa" stroke-width="2" /><text x="${c.x.toFixed(1)}" y="${(c.y + 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#dbeafe">A+</text></g>`;
+        });
+      }
+      const pts = ran
+        ? (isSingle ? [[132,126],[220,224],[170,305],[450,152],[555,212],[490,300]] : [[124,132],[214,148],[162,226],[274,234],[452,195],[586,255]])
+        : [[360,110],[355,180],[365,250],[358,320]];
+      pts.forEach(([tx, ty]) => {
+        const safe = ran && !isSingle && tx > 370;
+        html += `<g transform="translate(${tx},${ty})"><circle r="13.5" fill="${safe ? '#fbbf24' : '#4ade80'}" stroke="#0d1117" stroke-width="2" /><text y="3.5" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#0d1117">${safe ? '待命' : 'CAR-T'}</text></g>`;
+      });
+      svg.innerHTML = html;
+
+      q('[data-k1-l]').textContent = '肿瘤清除率';
+      q('[data-k1-v]').textContent = ran ? `${tRate}%` : '待运行';
+      q('[data-k2-l]').textContent = '健康组织误杀';
+      q('[data-k2-v]').textContent = ran ? `${hRate}%` : '待运行';
+      q('[data-k3-l]').textContent = '安全评估';
+      q('[data-k3-v]').textContent = !ran ? 'READY' : (hRate > 20 ? '脱靶剧毒' : hRate > 0 ? '需调阈值' : '精准通关');
+
+      verdict.className = `ig-verdict ${!ran ? '' : (hRate > 20 ? 'is-bad' : 'is-good')}`;
+      verdict.innerHTML = !ran
+        ? '点击上方「▶ 运行模拟」，观察该逻辑线路进入真实组织微环境后的清除与误伤结果。'
+        : isSingle
+          ? `单输入 CAR-T 清除了 ${tRate}% 肿瘤，却同时误杀 <b>${hRate}% 的健康组织</b>。请切换到「03 · 双输入 AND 门」给免疫细胞打上逻辑补丁。`
+          : (hRate > 0
+            ? `AND 逻辑门将健康误杀压低至 ${hRate}%，但受启动子本底泄露影响仍有少量误伤——写完逻辑只是起点，真正的工程护城河在后续 DBTL 定量优化。`
+            : `精准清除 ${tRate}% 肿瘤，健康组织误杀率 <b>0%</b>：通过 DNA 编程把免疫细胞升级为带条件判断的活体计算器。`);
+    };
+
+    const sync = () => {
+      const cfg = MODES[state.mode];
+      q('[data-chassis]').textContent = cfg.chassis;
+      q('[data-overlay]').textContent = cfg.overlay;
+      q('[data-scenario]').innerHTML = cfg.scenario;
+      q('[data-code]').textContent = cfg.code;
+      q('[data-circuit-tag]').textContent = cfg.circuitTag;
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+        const on = b.dataset.mode === state.mode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      q('[data-in-a-label]').textContent = cfg.inALabel;
+      q('[data-in-a-state]').textContent = state.inputA ? 'ON' : 'OFF';
+      q('[data-in-a]').classList.toggle('is-on', state.inputA);
+      q('[data-in-b-label]').textContent = cfg.inBLabel;
+      q('[data-in-b-state]').textContent = cfg.inBDisabled ? 'N/A' : (state.inputB ? 'ON' : 'OFF');
+      const bEl = q<HTMLButtonElement>('[data-in-b]');
+      bEl.disabled = cfg.inBDisabled;
+      bEl.classList.toggle('is-on', !cfg.inBDisabled && state.inputB);
+      q('[data-noise-state]').textContent = state.noise ? 'ON' : 'OFF';
+      q('[data-noise]').classList.toggle('is-on', state.noise);
+      q('[data-run]').textContent = state.mode === 'hello' ? (state.inputA ? '关闭 IPTG' : '加入 IPTG 点亮') : '▶ 运行免疫清除模拟';
+      renderSBOL();
+      renderSim();
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.mode = b.dataset.mode as Mode;
+        state.inputA = true;
+        state.inputB = true;
+        state.hasRun = state.mode === 'hello';
+        sync();
+      }, { signal });
+    });
+    q('[data-in-a]').addEventListener('click', () => {
+      state.inputA = !state.inputA;
+      if (state.mode !== 'hello') state.hasRun = false;
+      sync();
+    }, { signal });
+    q('[data-in-b]').addEventListener('click', () => {
+      if (MODES[state.mode].inBDisabled) return;
+      state.inputB = !state.inputB;
+      state.hasRun = false;
+      sync();
+    }, { signal });
+    q('[data-noise]').addEventListener('click', () => {
+      state.noise = !state.noise;
+      sync();
+    }, { signal });
+    q('[data-run]').addEventListener('click', () => {
+      if (state.mode === 'hello') state.inputA = !state.inputA;
+      else state.hasRun = true;
+      sync();
+    }, { signal });
+
+    sync();
+  });
+</script>
+
+<style is:global>
+  .ig-widget {
+    margin: 2rem 0;
+    padding: 1.25rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+  }
+  .ig-w-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .ig-w-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--signal);
+    margin-bottom: 0.25rem;
+  }
+  .ig-w-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .ig-w-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.22rem 0.55rem;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+  .ig-w-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.9rem 0 1rem;
+  }
+  .ig-tab {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.45rem 0.78rem;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ig-tab.is-active {
+    background: var(--ink-primary);
+    color: var(--ink-inverse);
+    border-color: var(--ink-primary);
+  }
+  .ig-w-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .ig-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .ig-note {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-canvas);
+    border-left: 3px solid var(--signal);
+    color: var(--ink-primary);
+  }
+  .ig-code {
+    margin: 0 !important;
+    padding: 0.75rem 0.9rem !important;
+    background: #141210 !important;
+    color: #efefe9 !important;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    border: 1px solid var(--ink-primary);
+  }
+  .ig-sbol {
+    border: 1px solid var(--rule);
+    background: #fff;
+    padding: 0.55rem 0.6rem;
+  }
+  .ig-sbol-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+  .ig-sbol-svg, .ig-sim-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .ig-btn-grid, .ig-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .ig-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.52rem 0.72rem;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    gap: 0.4rem;
+  }
+  .ig-toggle:disabled { opacity: 0.42; cursor: not-allowed; }
+  .ig-toggle.is-on {
+    background: var(--ink-primary);
+    color: var(--ink-inverse);
+    border-color: var(--ink-primary);
+  }
+  .ig-toggle--warn.is-on {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+  }
+  .ig-btn-primary {
+    padding: 0.58rem 0.85rem;
+    border: 1px solid var(--signal);
+    background: var(--signal);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ig-viewport {
+    position: relative;
+    border: 1px solid var(--ink-primary);
+    background: #0d1117;
+    overflow: hidden;
+  }
+  .ig-vp-tag {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 2px 7px;
+    background: rgba(13, 11, 11, 0.76);
+    color: #efefe9;
+    border: 1px solid rgba(239, 239, 233, 0.25);
+  }
+  .ig-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .ig-kpi {
+    border: 1px solid var(--rule);
+    background: var(--bg-canvas);
+    padding: 0.5rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .ig-kpi-l {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+  .ig-kpi-v {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--ink-primary);
+  }
+  .ig-verdict {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--rule-mid);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+  .ig-verdict.is-bad { border-color: var(--signal); background: var(--signal-soft); }
+  .ig-verdict.is-good { border-color: #16a34a; background: rgba(22, 163, 74, 0.08); }
+  .ig-foot {
+    margin-top: 0.9rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule);
+  }
+  .ig-details summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+  .ig-details p {
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.68;
+    color: var(--ink-secondary);
+  }
+  @media (max-width: 820px) {
+    .ig-w-grid { grid-template-columns: 1fr; }
+  }
+</style>

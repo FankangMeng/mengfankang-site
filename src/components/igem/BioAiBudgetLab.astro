@@ -1,0 +1,548 @@
+---
+/**
+ * BioAI 预算与物理墙交互模拟器（网站嵌入式版本）：
+ * 对应演讲现场 Widget #2，在二维 PETase 适应度地形上演示主动学习、失活负样本与物理迭代速度的决定性作用。
+ */
+---
+
+<figure class="ig-widget" data-ig-bioai aria-label="BioAI 100 条 DNA 预算与物理闭环交互模拟器">
+  <div class="ig-w-head">
+    <div>
+      <div class="ig-w-kicker">INTERACTIVE 02 // BIOAI PHYSICAL ECONOMICS</div>
+      <div class="ig-w-title">BioAI 首席科学家挑战：100 条 DNA 预算怎么花？</div>
+    </div>
+    <span class="ig-w-badge" data-round-badge>ROUND 0 / 4 · DNA 0/100</span>
+  </div>
+
+  <div class="ig-w-tabs" role="group" aria-label="采样策略预设">
+    <button type="button" class="ig-tab" data-preset="0">策略 A · 保守赌徒 (0% 探索)</button>
+    <button type="button" class="ig-tab is-active" data-preset="40">策略 B · 主动干预 (40% 边界探索)</button>
+    <button type="button" class="ig-tab" data-god>👁 偷看真实地形</button>
+  </div>
+
+  <div class="ig-w-grid ig-bioai-grid">
+    <div class="ig-col">
+      <div class="ig-map-wrap">
+        <canvas data-canvas width="720" height="540" aria-label="适应度地形与采样点分布画布"></canvas>
+        <span class="ig-map-tag" data-view-tag>AI 视角：蓝斜线 = 预测盲区</span>
+      </div>
+      <div class="ig-legend">
+        <span><i class="ig-dot ig-dot--hist"></i>自然幸存者 (12)</span>
+        <span><i class="ig-dot ig-dot--pos"></i>有效新样本</span>
+        <span><i class="ig-dot ig-dot--neg"></i>失活负样本（悬崖探针）</span>
+        <span><i class="ig-swatch-fog"></i>AI 高不确定性盲区</span>
+      </div>
+    </div>
+
+    <div class="ig-col">
+      <div class="ig-note">
+        自然界只留下左下角 <b>12 个低活性幸存者（~1.4×）</b>。未知区域藏着 <b>8.5× 超级活性峰</b>，但中间隔着一道失活悬崖。调节探索比例与物理闭环速度，观察 AI 能否跨过悬崖。
+      </div>
+
+      <div class="ig-slider-box">
+        <div class="ig-slider-head">
+          <span>边界探索与负样本预算占比</span>
+          <strong data-explore-out>40%</strong>
+        </div>
+        <input type="range" min="0" max="100" step="10" value="40" data-explore-slider aria-label="探索预算占比" />
+      </div>
+
+      <div class="ig-btn-grid">
+        <button type="button" class="ig-toggle is-on" data-speed="4">
+          <span>传统 3 周/轮</span>
+          <strong>4 轮</strong>
+        </button>
+        <button type="button" class="ig-toggle" data-speed="12">
+          <span>下一代 7 天/轮</span>
+          <strong>12 轮</strong>
+        </button>
+      </div>
+
+      <div class="ig-action-row">
+        <button type="button" class="ig-btn-primary" data-step>▶ 合成下一轮 (+25 DNA)</button>
+        <button type="button" class="ig-toggle" data-auto>
+          <span>一键跑完 12 周</span>
+          <strong>⏩</strong>
+        </button>
+      </div>
+
+      <div class="ig-metrics ig-metrics--2">
+        <div class="ig-kpi">
+          <span class="ig-kpi-l">最高实测酶活</span>
+          <strong class="ig-kpi-v" data-best>1.1×</strong>
+        </div>
+        <div class="ig-kpi">
+          <span class="ig-kpi-l">预测盲区占比</span>
+          <strong class="ig-kpi-v" data-fog>82%</strong>
+        </div>
+        <div class="ig-kpi">
+          <span class="ig-kpi-l">全图误差 (MAE)</span>
+          <strong class="ig-kpi-v" data-mae>2.14</strong>
+        </div>
+        <div class="ig-kpi">
+          <span class="ig-kpi-l">失活负样本数</span>
+          <strong class="ig-kpi-v" data-neg>0</strong>
+        </div>
+      </div>
+
+      <div class="ig-verdict" data-readout></div>
+      <button type="button" class="ig-reset-link" data-reset>↺ 重置本轮模拟</button>
+    </div>
+  </div>
+
+  <figcaption class="ig-foot">
+    <details class="ig-details">
+      <summary>模型设定与简化边界说明</summary>
+      <p>
+        本图件在二维连续序列空间上运行精确的 RBF 核高斯过程回归（Gaussian Process Regression），用于教学演示“自然序列幸存者偏差”、“高信息密度负样本”以及“物理闭环迭代速度”对主动学习收敛的影响。预设地形包含左下角自然低峰（约 1.5×）、斜穿中部的折叠失活悬崖（活性骤降近零）以及右上角远端高活性峰（约 8.5×）。真实蛋白质与基因线路的序列空间维度远高于二维，此处仅作直观机制示意。
+      </p>
+    </details>
+  </figcaption>
+</figure>
+
+<script>
+  import { mountAll } from '../../lib/daap/mount.ts';
+
+  function mulberry32(a: number) {
+    return () => {
+      let t = (a += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function trueFitness(x: number, y: number) {
+    const localHill = 1.55 * Math.exp(-((x - 0.22) ** 2 + (y - 0.72) ** 2) / 0.022);
+    const midBump = 2.9 * Math.exp(-((x - 0.30) ** 2 + (y - 0.28) ** 2) / 0.018);
+    const superPeak = 8.6 * Math.exp(-((x - 0.79) ** 2 + (y - 0.25) ** 2) / 0.024);
+    const farRidge = 4.2 * Math.exp(-((x - 0.74) ** 2 + (y - 0.74) ** 2) / 0.022);
+    const dCliff = Math.abs((x - 0.50) * 0.85 + (y - 0.48) * 0.52);
+    const cliffFactor = dCliff < 0.085 ? 0.08 : 1.0;
+    return Math.max(0.05, Math.min(8.6, (localHill + midBump + superPeak + farRidge) * cliffFactor));
+  }
+
+  mountAll('[data-ig-bioai]', (root, signal) => {
+    const NX = 32;
+    const NY = 24;
+    const gridPts: { x: number; y: number }[] = [];
+    const truthGrid = new Float32Array(NX * NY);
+    for (let j = 0; j < NY; j++) {
+      for (let i = 0; i < NX; i++) {
+        const x = (i + 0.5) / NX;
+        const y = (j + 0.5) / NY;
+        gridPts.push({ x, y });
+        truthGrid[j * NX + i] = trueFitness(x, y);
+      }
+    }
+
+    const L_SCALE = 0.135;
+    const SIGMA_F2 = 6.2;
+    const NOISE_VAR = 0.06;
+    const PRIOR_MEAN = 0.6;
+    const kernel = (ax: number, ay: number, bx: number, by: number) =>
+      SIGMA_F2 * Math.exp(-((ax - bx) ** 2 + (ay - by) ** 2) / (2 * L_SCALE * L_SCALE));
+
+    type Sample = { x: number; y: number; yObs: number; round: number; hist: boolean };
+
+    const fitGP = (samples: Sample[]) => {
+      const n = samples.length;
+      const L = Array.from({ length: n }, () => new Float64Array(n));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j <= i; j++) {
+          let sum = kernel(samples[i].x, samples[i].y, samples[j].x, samples[j].y) + (i === j ? NOISE_VAR : 0);
+          for (let k = 0; k < j; k++) sum -= L[i][k] * L[j][k];
+          L[i][j] = i === j ? Math.sqrt(Math.max(1e-9, sum)) : sum / L[j][j];
+        }
+      }
+      const z = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        let sum = samples[i].yObs - PRIOR_MEAN;
+        for (let k = 0; k < i; k++) sum -= L[i][k] * z[k];
+        z[i] = sum / L[i][i];
+      }
+      const alpha = new Float64Array(n);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = z[i];
+        for (let k = i + 1; k < n; k++) sum -= L[k][i] * alpha[k];
+        alpha[i] = sum / L[i][i];
+      }
+      const predMean = new Float32Array(NX * NY);
+      const predSd = new Float32Array(NX * NY);
+      const kVec = new Float64Array(n);
+      const vVec = new Float64Array(n);
+      let maeSum = 0;
+      let fogCount = 0;
+      const fogThreshold = Math.sqrt(SIGMA_F2) * 0.62;
+      for (let g = 0; g < gridPts.length; g++) {
+        const { x, y } = gridPts[g];
+        let mean = PRIOR_MEAN;
+        for (let i = 0; i < n; i++) {
+          const kv = kernel(x, y, samples[i].x, samples[i].y);
+          kVec[i] = kv;
+          mean += kv * alpha[i];
+        }
+        let vNorm2 = 0;
+        for (let i = 0; i < n; i++) {
+          let sum = kVec[i];
+          for (let k = 0; k < i; k++) sum -= L[i][k] * vVec[k];
+          const vi = sum / L[i][i];
+          vVec[i] = vi;
+          vNorm2 += vi * vi;
+        }
+        const sd = Math.sqrt(Math.max(0.01, SIGMA_F2 - vNorm2));
+        predMean[g] = Math.max(0, mean);
+        predSd[g] = sd;
+        maeSum += Math.abs(predMean[g] - truthGrid[g]);
+        if (sd > fogThreshold) fogCount++;
+      }
+      return { predMean, predSd, mae: maeSum / gridPts.length, fogPct: Math.round((fogCount / gridPts.length) * 100), fogThreshold };
+    };
+
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const state = {
+      explorePct: 40,
+      maxRounds: 4,
+      round: 0,
+      showTruth: false,
+      samples: [] as Sample[],
+      gp: null as ReturnType<typeof fitGP> | null,
+      timer: null as ReturnType<typeof setInterval> | null,
+      rng: mulberry32(20261220),
+    };
+
+    const stopAuto = () => {
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    };
+    signal.addEventListener('abort', stopAuto);
+
+    const init = () => {
+      stopAuto();
+      state.rng = mulberry32(20261220);
+      state.round = 0;
+      state.samples = [];
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + (state.rng() - 0.5) * 0.4;
+        const rad = 0.025 + state.rng() * 0.085;
+        const x = Math.max(0.05, Math.min(0.95, 0.22 + Math.cos(ang) * rad));
+        const y = Math.max(0.05, Math.min(0.95, 0.72 + Math.sin(ang) * rad));
+        state.samples.push({ x, y, yObs: trueFitness(x, y), round: 0, hist: true });
+      }
+      state.gp = fitGP(state.samples);
+    };
+
+    const renderCanvas = () => {
+      const canvas = q<HTMLCanvasElement>('[data-canvas]');
+      const ctx = canvas.getContext('2d');
+      if (!ctx || !state.gp) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cw = W / NX;
+      const ch = H / NY;
+      ctx.fillStyle = '#f7f7f2';
+      ctx.fillRect(0, 0, W, H);
+      const field = state.showTruth ? truthGrid : state.gp.predMean;
+
+      for (let j = 0; j < NY; j++) {
+        for (let i = 0; i < NX; i++) {
+          const idx = j * NX + i;
+          const v = field[idx];
+          const norm = Math.max(0, Math.min(1, v / 8.5));
+          const r = v < 0.45 && state.showTruth ? 224 : Math.round(247 - norm * 24);
+          const g = v < 0.45 && state.showTruth ? 225 : Math.round(247 - norm * 165);
+          const b = v < 0.45 && state.showTruth ? 220 : Math.round(242 - norm * 200);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(i * cw, j * ch, cw + 0.8, ch + 0.8);
+
+          const band = Math.floor(v / 1.3);
+          if (i < NX - 1 && Math.floor(field[idx + 1] / 1.3) !== band) {
+            ctx.fillStyle = 'rgba(13,11,11,0.2)';
+            ctx.fillRect((i + 1) * cw - 1, j * ch, 1.4, ch);
+          }
+          if (j < NY - 1 && Math.floor(field[idx + NX] / 1.3) !== band) {
+            ctx.fillStyle = 'rgba(13,11,11,0.2)';
+            ctx.fillRect(i * cw, (j + 1) * ch - 1, cw, 1.4);
+          }
+          if (!state.showTruth && state.gp.predSd[idx] > state.gp.fogThreshold) {
+            ctx.fillStyle = 'rgba(37,99,235,0.13)';
+            ctx.fillRect(i * cw, j * ch, cw + 0.6, ch + 0.6);
+            ctx.strokeStyle = 'rgba(37,99,235,0.34)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(i * cw, j * ch + ch);
+            ctx.lineTo(i * cw + cw, j * ch);
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (state.showTruth) {
+        const px = 0.79 * W;
+        const py = 0.25 * H;
+        ctx.strokeStyle = '#0d0b0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#0d0b0b';
+        ctx.fillRect(px - 84, py - 44, 168, 24);
+        ctx.fillStyle = '#efefe9';
+        ctx.font = '700 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ 隐藏超级峰 (8.5×)', px, py - 28);
+      }
+
+      for (const s of state.samples) {
+        const sx = s.x * W;
+        const sy = s.y * H;
+        const isNeg = s.yObs < 0.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.hist ? 4.5 : 5.2, 0, Math.PI * 2);
+        if (s.hist) {
+          ctx.fillStyle = '#76726b';
+          ctx.fill();
+        } else if (isNeg) {
+          ctx.fillStyle = '#f7f7f2';
+          ctx.fill();
+          ctx.strokeStyle = '#e7141b';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = s.yObs >= 6.0 ? '#16a34a' : '#e7141b';
+          ctx.fill();
+        }
+        if (!s.hist && s.round === state.round) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 8.8, 0, Math.PI * 2);
+          ctx.strokeStyle = '#0d0b0b';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    };
+
+    const render = () => {
+      if (!state.gp) return;
+      renderCanvas();
+      const synth = state.samples.filter((s) => !s.hist);
+      const best = Math.max(...state.samples.map((s) => s.yObs));
+      const negs = synth.filter((s) => s.yObs < 0.5).length;
+
+      q('[data-round-badge]').textContent = `ROUND ${state.round} / ${state.maxRounds} · DNA ${synth.length}/${state.maxRounds * 25}`;
+      q('[data-view-tag]').textContent = state.showTruth ? '上帝视角：真实适应度地形与隐藏高峰' : 'AI 视角：蓝斜线 = 高不确定性盲区';
+      q('[data-explore-out]').textContent = `${state.explorePct}%`;
+      (q<HTMLInputElement>('[data-explore-slider]')).value = String(state.explorePct);
+      q('[data-best]').textContent = `${best.toFixed(1)}×`;
+      q('[data-fog]').textContent = `${state.gp.fogPct}%`;
+      q('[data-mae]').textContent = state.gp.mae.toFixed(2);
+      q('[data-neg]').textContent = String(negs);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.dataset.preset) === state.explorePct);
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => {
+        b.classList.toggle('is-on', Number(b.dataset.speed) === state.maxRounds);
+      });
+      q('[data-god]').classList.toggle('is-active', state.showTruth);
+      q('[data-god]').textContent = state.showTruth ? '🙈 切回 AI 视角' : '👁 偷看真实地形';
+
+      const done = state.round >= state.maxRounds;
+      q<HTMLButtonElement>('[data-step]').disabled = done;
+      q<HTMLButtonElement>('[data-auto]').disabled = done;
+
+      const rd = q('[data-readout]');
+      rd.className = 'ig-verdict';
+      if (state.round === 0) {
+        rd.innerHTML = '选好采样策略后，点击「▶ 合成下一轮」观察 25 条 DNA 如何改写模型认知。';
+      } else if (best >= 6.0) {
+        rd.classList.add('is-good');
+        rd.innerHTML = `第 ${state.round} 轮找到 <b>${best.toFixed(1)}×</b> 超级酶！主动测出的 <b>${negs} 条失活负样本</b>帮 AI 标出了失活悬崖位置，成功跨越局部陷阱。`;
+      } else if (state.explorePct === 0 && state.round >= 2) {
+        rd.classList.add('is-bad');
+        rd.innerHTML = `保守策略把 ${synth.length} 条 DNA 全堆在老山丘旁，活性卡在 <b>${best.toFixed(1)}×</b>，全局仍有 ${state.gp.fogPct}% 处于盲区。`;
+      } else {
+        rd.innerHTML = `第 ${state.round} 轮完成：已测得 ${negs} 条负样本，AI 盲区缩至 <b>${state.gp.fogPct}%</b>，全图误差降至 <b>${state.gp.mae.toFixed(2)}</b>。`;
+      }
+    };
+
+    const step = () => {
+      if (!state.gp || state.round >= state.maxRounds) return false;
+      state.round += 1;
+      const batch = 25;
+      const nExp = Math.round(batch * (state.explorePct / 100));
+      const nExt = batch - nExp;
+      const chosen: { x: number; y: number }[] = [];
+      const minD2 = (x: number, y: number, arr: { x: number; y: number }[]) => {
+        let m = 999;
+        for (const p of arr) {
+          const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+          if (d < m) m = d;
+        }
+        return m;
+      };
+
+      const cand = Array.from({ length: gridPts.length }, (_, i) => i).sort((a, b) => state.gp!.predMean[b] - state.gp!.predMean[a]);
+      for (let k = 0; k < nExt; k++) {
+        let picked: { x: number; y: number } | null = null;
+        for (const idx of cand) {
+          const p = gridPts[idx];
+          const px = Math.max(0.03, Math.min(0.97, p.x + (state.rng() - 0.5) * 0.025));
+          const py = Math.max(0.03, Math.min(0.97, p.y + (state.rng() - 0.5) * 0.025));
+          if (minD2(px, py, chosen) > 0.00045 && minD2(px, py, state.samples) > 0.00025) {
+            picked = { x: px, y: py };
+            break;
+          }
+        }
+        if (!picked) {
+          const base = gridPts[cand[k % 20]];
+          picked = { x: Math.max(0.03, Math.min(0.97, base.x + (state.rng() - 0.5) * 0.06)), y: Math.max(0.03, Math.min(0.97, base.y + (state.rng() - 0.5) * 0.06)) };
+        }
+        chosen.push(picked);
+      }
+
+      for (let k = 0; k < nExp; k++) {
+        let bestIdx = 0;
+        let bestVal = -1e9;
+        for (let i = 0; i < gridPts.length; i++) {
+          const p = gridPts[i];
+          const rep = Math.min(Math.sqrt(minD2(p.x, p.y, chosen)), 0.14) * 5.2 + Math.min(Math.sqrt(minD2(p.x, p.y, state.samples)), 0.1) * 2.5;
+          const sc = state.gp.predSd[i] * 1.9 + state.gp.predMean[i] * 0.25 + rep;
+          if (sc > bestVal) {
+            bestVal = sc;
+            bestIdx = i;
+          }
+        }
+        const base = gridPts[bestIdx];
+        chosen.push({ x: Math.max(0.03, Math.min(0.97, base.x + (state.rng() - 0.5) * 0.02)), y: Math.max(0.03, Math.min(0.97, base.y + (state.rng() - 0.5) * 0.02)) });
+      }
+
+      for (const p of chosen) {
+        const yObs = Math.max(0.05, trueFitness(p.x, p.y) + (state.rng() - 0.5) * 0.2);
+        state.samples.push({ x: p.x, y: p.y, yObs, round: state.round, hist: false });
+      }
+      state.gp = fitGP(state.samples);
+      render();
+      return true;
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.explorePct = Number(b.dataset.preset);
+        init();
+        render();
+      }, { signal });
+    });
+    q<HTMLInputElement>('[data-explore-slider]').addEventListener('input', (e) => {
+      state.explorePct = Number((e.target as HTMLInputElement).value);
+      q('[data-explore-out]').textContent = `${state.explorePct}%`;
+    }, { signal });
+    root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        stopAuto();
+        state.maxRounds = Number(b.dataset.speed);
+        if (state.round > state.maxRounds) init();
+        render();
+      }, { signal });
+    });
+    q('[data-step]').addEventListener('click', () => { stopAuto(); step(); }, { signal });
+    q('[data-auto]').addEventListener('click', () => {
+      stopAuto();
+      if (state.round >= state.maxRounds) return;
+      step();
+      state.timer = setInterval(() => { if (!step()) stopAuto(); }, 340);
+    }, { signal });
+    q('[data-god]').addEventListener('click', () => { state.showTruth = !state.showTruth; render(); }, { signal });
+    q('[data-reset]').addEventListener('click', () => { init(); render(); }, { signal });
+
+    init();
+    render();
+  });
+</script>
+
+<style is:global>
+  .ig-bioai-grid { grid-template-columns: 1.15fr 1fr; }
+  .ig-map-wrap {
+    position: relative;
+    border: 1px solid var(--rule-strong);
+    background: #f7f7f2;
+    overflow: hidden;
+  }
+  .ig-map-wrap canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .ig-map-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    background: rgba(247, 247, 242, 0.92);
+    border: 1px solid var(--ink-primary);
+    color: var(--ink-primary);
+  }
+  .ig-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+  }
+  .ig-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .ig-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .ig-dot--hist { background: #76726b; }
+  .ig-dot--pos { background: var(--signal); }
+  .ig-dot--neg { background: #f7f7f2; border: 2px solid var(--signal); }
+  .ig-swatch-fog {
+    width: 14px; height: 9px; display: inline-block;
+    border: 1px solid #2563eb;
+    background: repeating-linear-gradient(45deg, rgba(37,99,235,0.22), rgba(37,99,235,0.22) 2px, transparent 2px, transparent 5px);
+  }
+  .ig-slider-box {
+    border: 1px solid var(--rule);
+    background: var(--bg-canvas);
+    padding: 0.55rem 0.72rem;
+  }
+  .ig-slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .ig-slider-head strong {
+    font-family: var(--font-mono);
+    color: var(--signal);
+  }
+  .ig-slider-box input[type='range'] {
+    width: 100%;
+    accent-color: var(--ink-primary);
+    cursor: pointer;
+  }
+  .ig-metrics--2 { grid-template-columns: 1fr 1fr; }
+  .ig-reset-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ig-reset-link:hover { color: var(--signal); }
+  @media (max-width: 820px) {
+    .ig-bioai-grid { grid-template-columns: 1fr; }
+  }
+</style>
