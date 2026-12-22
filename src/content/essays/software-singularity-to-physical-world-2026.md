@@ -1,5 +1,5 @@
 ---
-idCode: 'RG-025'
+idCode: 'RG-024'
 title: '从软件奇点到物理世界：2026 岁末的 AI、生物与薄肌'
 date: 2026-12-22
 category: '随笔与演讲'

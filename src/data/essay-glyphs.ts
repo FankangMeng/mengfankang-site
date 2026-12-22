@@ -14,7 +14,6 @@ export const ESSAY_GLYPHS: Record<string, { name: OneStrokeName; label: string }
   'gpt5-autonomous-lab-cfps-cost': { name: 'flask', label: '烧瓶' },
   'hamilton-smith-biotech-revolution': { name: 'plasmid', label: '质粒' },
   'huxiu-fm-keynote-ai-synbio': { name: 'circuit', label: '电路到双链' },
-  'igem-2027-synthetic-biology-primer': { name: 'circuit', label: '基因线路' },
   'james-watson-dna-design-spec': { name: 'helix', label: '双螺旋' },
   'lab-plasmids-50-percent-wrong': { name: 'plasmid', label: '质粒' },
   'my-synthetic-biology-journey': { name: 'flask', label: '烧瓶' },
