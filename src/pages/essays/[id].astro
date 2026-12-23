@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorBanner from '../../components/essay/AuthorBanner.astro';
 import EssayPager from '../../components/essay/EssayPager.astro';
+import StoryPlanet from '../../components/essay/StoryPlanet.astro';
 import EndMark from '../../components/essay/EndMark.astro';
 import CategoryGlyph from '../../components/brand/CategoryGlyph.astro';
 import OneStroke from '../../components/brand/OneStroke.astro';
@@ -15,6 +16,7 @@ import {
   buildResponsiveSrcset,
 } from '../../lib/responsive-images.mjs';
 import '../../styles/feature-prose.css';
+import '../../styles/fiction-prose.css';
 
 export async function getStaticPaths() {
   const essays = (await getCollection('essays')).sort(
@@ -43,6 +45,11 @@ const column = columnOf(essay.data.category);
 const yyyy = String(essay.data.date.getFullYear());
 const mm = String(essay.data.date.getMonth() + 1).padStart(2, '0');
 const dd = String(essay.data.date.getDate()).padStart(2, '0');
+const isFiction = essay.data.category === '科幻小说';
+// 科幻小说的日期块写故事里的日期（VI 2.1 · 6.6），发布日期放在下方信息栏
+const storyDate = essay.data.storyDate?.split('-') ?? null;
+const [tubeYear, tubeMonth, tubeDay] = storyDate ?? [yyyy, mm, dd];
+const tubeLabel = storyDate ? `故事日期 ${storyDate.join('.')}` : `发布于 ${formatDate(essay.data.date)}`;
 
 function getSafeHttpUrl(raw?: string): string | null {
   if (!raw) return null;
@@ -221,8 +228,8 @@ function formatDate(d: Date) {
       <!-- Essay Header：VI 2.0 栏目页头（画板 04）——底色随栏目，右侧是该栏目的活体标志 -->
       <header class={`essay-header col-theme-${column.theme}`}>
         <div class="essay-cover">
-          <div class="essay-cover-mark" aria-hidden="true">
-            <CategoryGlyph category={essay.data.category} size={440} />
+          <div class:list={['essay-cover-mark', isFiction && 'essay-cover-mark--planet']} aria-hidden="true">
+            {isFiction ? <StoryPlanet size={560} /> : <CategoryGlyph category={essay.data.category} size={440} />}
           </div>
 
           <div class="lab-shell essay-cover-inner">
@@ -232,10 +239,10 @@ function formatDate(d: Date) {
             </div>
 
             <div class="col-strip">
-              <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={`发布于 ${formatDate(essay.data.date)}`}>
-                <span>{mm}</span>
-                <span>/{dd}</span>
-                <span class="date-tube-yr">{yyyy}</span>
+              <div class="date-tube" style={`--cap: ${column.cap}`} aria-label={tubeLabel}>
+                <span>{tubeMonth}</span>
+                <span>/{tubeDay}</span>
+                <span class="date-tube-yr">{tubeYear}</span>
               </div>
               <div class="col-strip-text">
                 <div class="col-strip-name">
@@ -262,8 +269,14 @@ function formatDate(d: Date) {
 
         <div class="lab-shell">
           <dl class="essay-meta-bar">
+            {storyDate && (
+              <div class="meta-cell">
+                <dt class="mono-label">STORY DATE</dt>
+                <dd>{storyDate.join('.')}</dd>
+              </div>
+            )}
             <div class="meta-cell">
-              <dt class="mono-label">DATE</dt>
+              <dt class="mono-label">{storyDate ? 'PUBLISHED' : 'DATE'}</dt>
               <dd>{formatDate(essay.data.date)}</dd>
             </div>
             <div class="meta-cell">
@@ -358,7 +371,7 @@ function formatDate(d: Date) {
               </details>
             )}
 
-            <div class="prose">
+            <div class:list={['prose', isFiction && 'prose--fiction']}>
               <Content />
             </div>
 
@@ -614,6 +627,13 @@ function formatDate(d: Date) {
     pointer-events: none;
   }
 
+  /* 科幻小说：行星在封面右侧，上下裁切 */
+  .essay-cover-mark--planet {
+    top: 50%;
+    right: max(-150px, calc((100vw - var(--max-w)) / 2 - 150px));
+    transform: translateY(-50%);
+  }
+
   .essay-cover-mark :global(svg) {
     display: block;
   }
@@ -744,6 +764,18 @@ function formatDate(d: Date) {
       top: -30px;
       right: -150px;
       opacity: 0.22;
+    }
+    /* 手机上行星缩小，退到右下角，不压标题 */
+    .essay-cover-mark--planet {
+      top: auto;
+      bottom: -120px;
+      right: -120px;
+      opacity: 1;
+      transform: none;
+    }
+    .essay-cover-mark--planet :global(svg) {
+      width: 260px;
+      height: 260px;
     }
     .essay-cover .breadcrumb-bar {
       margin-right: 0;

@@ -1,0 +1,134 @@
+/* 科幻小说正文（VI 2.1 · 5.6 / 6.6），叠加在 .prose 之上 */
+
+/* 小节只有编号，用 Space Grotesk */
+.prose--fiction h2 {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: 1.95rem;
+  line-height: 1;
+}
+
+/* 插图自带墨底或纸底，不再加内边距和正片叠底 */
+.prose--fiction p:has(> button.figure-zoom-trigger) {
+  padding: 0;
+}
+
+.prose--fiction img {
+  display: block;
+  mix-blend-mode: normal;
+}
+
+.prose--fiction p:has(> button.figure-zoom-trigger) + p em:only-child {
+  margin-top: -1.5rem;
+}
+
+/* 分隔符 F「发射窗口」：竖线间隔越来越长，最后是红点，用于时间跳跃 */
+.prose--fiction hr.rule-window {
+  height: 30px;
+  max-width: 540px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 60'%3E%3Cpath d='M 6 44 V 16 M 15 44 V 16 M 24.73 44 V 16 M 35.26 44 V 16 M 46.64 44 V 16 M 58.96 44 V 16 M 72.27 44 V 16 M 86.67 44 V 16 M 102.25 44 V 16 M 119.09 44 V 16 M 137.31 44 V 16 M 157.01 44 V 16 M 178.32 44 V 16 M 201.37 44 V 16 M 226.29 44 V 16 M 253.24 44 V 16 M 282.39 44 V 16 M 313.92 44 V 16 M 348.01 44 V 16 M 384.89 44 V 16 M 424.77 44 V 16 M 467.89 44 V 16 M 514.54 44 V 16 M 564.98 44 V 16 M 619.54 44 V 16 M 678.55 44 V 16 M 742.36 44 V 16 M 811.37 44 V 16 M 886.01 44 V 16' fill='none' stroke='%230d0b0b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='1068' cy='30' r='9' fill='%23e7141b'/%3E%3C/svg%3E");
+}
+
+/* 文末年鉴：表格排成一条时间线，最后一行的红点是新的行星 */
+.prose--fiction table {
+  display: block;
+  margin: 2.5rem 0 3rem;
+  border: none;
+  background: none;
+  font-size: 1rem;
+}
+
+.prose--fiction thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.prose--fiction tbody {
+  display: block;
+}
+
+.prose--fiction tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  column-gap: 3.5rem;
+  padding-bottom: 2.4rem;
+}
+
+.prose--fiction tbody tr:last-child {
+  padding-bottom: 0;
+}
+
+.prose--fiction tbody td {
+  padding: 0;
+  border: none;
+  line-height: 1.6;
+}
+
+.prose--fiction tbody td:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 2;
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+.prose--fiction tbody tr::before,
+.prose--fiction tbody tr::after {
+  content: '';
+  position: absolute;
+  left: 10.25rem;
+  transform: translateX(-50%);
+}
+
+.prose--fiction tbody tr::before {
+  top: 0.8rem;
+  bottom: -0.8rem;
+  width: 4px;
+  background: var(--ink-primary);
+}
+
+/* 从设计遗传信息到行星繁殖：实线断成点 */
+.prose--fiction tbody tr:nth-last-child(2)::before {
+  background: radial-gradient(circle, var(--ink-primary) 2px, transparent 2.5px) center top / 4px 11px repeat-y;
+}
+
+.prose--fiction tbody tr:last-child::before {
+  display: none;
+}
+
+.prose--fiction tbody tr::after {
+  top: 0.35rem;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--ink-primary);
+  border-radius: 50%;
+  background: var(--bg-canvas);
+}
+
+.prose--fiction tbody tr:last-child::after {
+  top: 0.15rem;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: #e7141b;
+}
+
+@media (max-width: 600px) {
+  .prose--fiction tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 2.2rem;
+  }
+
+  .prose--fiction tbody td:first-child {
+    text-align: left;
+  }
+
+  .prose--fiction tbody tr::before,
+  .prose--fiction tbody tr::after {
+    left: 0.65rem;
+  }
+}

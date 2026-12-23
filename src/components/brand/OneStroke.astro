@@ -83,6 +83,12 @@ const height = Math.round((width * 140) / 200);
         <path d="M 134 52 V 88 M 172 52 V 88" stroke-width="3.5" />
       </>
     )}
+    {name === 'ship' && (
+      <>
+        <path d="M 40 56 L 26 46 V 94 L 40 84 M 40 70 H 48 M 72 70 H 82 M 106 70 H 116 M 140 70 H 150 M 40 50 V 90 M 150 52 V 88 C 168 86 180 78 184 70 C 180 62 168 54 150 52" />
+        <path d="M 48 48 H 72 V 92 H 48 Z M 82 48 H 106 V 92 H 82 Z M 116 48 H 140 V 92 H 116 Z" />
+      </>
+    )}
   </g>
 
   {name === 'cell' && <circle cx="112" cy="54" r="9" fill={RED} />}
@@ -120,6 +126,7 @@ const height = Math.round((width * 140) / 200);
       <circle cx="194" cy="70" r="7" fill={RED} />
     </>
   )}
+  {name === 'ship' && <circle cx="128" cy="70" r="6.5" fill={BLUE} />}
 </svg>
 
 <style>

@@ -1,5 +1,5 @@
 export type OneStrokeName =
-  | 'cell' | 'helix' | 'flask' | 'chip' | 'plasmid' | 'network' | 'reactor' | 'fold' | 'orbit' | 'circuit';
+  | 'cell' | 'helix' | 'flask' | 'chip' | 'plasmid' | 'network' | 'reactor' | 'fold' | 'orbit' | 'circuit' | 'ship';
 
 /** 每篇文章的一笔插图（VI 2.0 · 插图语言）。键为文章 id（文件名）。专题版式文章有自己的题图，不在此列。 */
 export const ESSAY_GLYPHS: Record<string, { name: OneStrokeName; label: string }> = {
@@ -23,6 +23,7 @@ export const ESSAY_GLYPHS: Record<string, { name: OneStrokeName; label: string }
   'second-decade-of-synthetic-biology': { name: 'plasmid', label: '质粒' },
   'slowpoke-lab-automation-ai-research': { name: 'network', label: '网络' },
   'software-singularity-to-physical-world-2026': { name: 'circuit', label: '电路到双链' },
+  'the-last-cargo-ship': { name: 'ship', label: '货船' },
   'synthetic-biologists-should-think-about-future': { name: 'cell', label: '细胞' },
   'synthetic-biology-interstellar-exploration': { name: 'orbit', label: '轨道' },
   'synthetic-biology-mining-bitcoin': { name: 'chip', label: '芯片' },

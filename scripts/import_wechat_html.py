@@ -358,7 +358,7 @@ def main() -> int:
     parser.add_argument("--slug", required=True, help="URL slug (e.g. bioai-physical-economics)")
     parser.add_argument("--id-code", default="RG-007", help="Specimen ID code (e.g. RG-007)")
     parser.add_argument("--date", default="", help="Override publish date YYYY-MM-DD")
-    parser.add_argument("--category", default="深度专题", choices=["深度专题", "科技评论", "前沿进展", "人物史话", "随笔与演讲"])
+    parser.add_argument("--category", default="深度专题", choices=["深度专题", "科技评论", "前沿进展", "人物史话", "随笔与演讲", "科幻小说"])
     parser.add_argument("--tags", default="合成生物学", help="Comma-separated tags")
     parser.add_argument("--title", default="", help="Override extracted title")
     parser.add_argument("--subtitle", default="", help="Optional subtitle")

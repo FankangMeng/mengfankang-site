@@ -340,6 +340,13 @@ def main() -> int:
     # All essays
     for md in sorted([*ESSAYS_DIR.glob("*.md"), *ESSAYS_DIR.glob("*.mdx")]):
         fm = parse_frontmatter(md)
+        # 科幻小说用故事自己的封面（1200 × 630），不套通用卡片
+        share = ART_DIR / md.stem / "share.webp"
+        if share.exists():
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            Image.open(share).convert("RGB").save(OUT_DIR / f"{md.stem}.png", "PNG", optimize=True)
+            print(f"Copied OG cover: {md.stem}.png")
+            continue
         art = ART_DIR / md.stem / "hero-wide.webp"
         if art.exists():
             render_card_art(

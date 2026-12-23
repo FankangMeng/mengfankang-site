@@ -3,7 +3,7 @@
  * 每个栏目对应标志线的一种读法（variant）、一个页头底色（theme）和日期块顶部的色带（cap）。
  * 红色表示生物，蓝色表示机器/评论；红底页头上，红色元素改为墨色。
  */
-export type GlyphVariant = 'helix' | 'neural' | 'peptide' | 'base' | 'signal';
+export type GlyphVariant = 'helix' | 'neural' | 'peptide' | 'base' | 'signal' | 'trajectory';
 export type ColumnTheme = 'paper' | 'ink' | 'red' | 'stone';
 
 export interface Column {
@@ -55,6 +55,14 @@ export const COLUMNS: Record<string, Column> = {
     theme: 'paper',
     cap: '#e7141b',
     blurb: '随笔、访谈与演讲稿',
+  },
+  科幻小说: {
+    en: 'FICTION',
+    variant: 'trajectory',
+    variantLabel: '轨迹 TRAJECTORY',
+    theme: 'ink',
+    cap: '#e7141b',
+    blurb: '还没有发生的事',
   },
 };
 

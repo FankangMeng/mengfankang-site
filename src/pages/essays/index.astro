@@ -10,7 +10,7 @@ const allEssays = (await getCollection('essays')).sort(
 const originalCount = allEssays.filter((e) => e.data.origin === '原创').length;
 const curatedCount = allEssays.length - originalCount;
 
-const categories = ['全部', '深度专题', '科技评论', '前沿进展', '人物史话', '随笔与演讲'];
+const categories = ['全部', '深度专题', '科技评论', '前沿进展', '人物史话', '随笔与演讲', '科幻小说'];
 
 function formatDate(d: Date) {
   const y = d.getFullYear();
@@ -377,10 +377,6 @@ function formatDate(d: Date) {
     transition: transform 0.25s var(--ease-expo), box-shadow 0.25s var(--ease-expo);
   }
 
-  .column-card:first-child {
-    grid-column: span 2;
-  }
-
   .column-card:hover,
   .column-card.is-active {
     transform: translateY(-2px);
@@ -443,9 +439,6 @@ function formatDate(d: Date) {
   @media (max-width: 600px) {
     .column-grid {
       grid-template-columns: 1fr;
-    }
-    .column-card:first-child {
-      grid-column: auto;
     }
     .column-card {
       height: 160px;
